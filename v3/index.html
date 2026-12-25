@@ -100,10 +100,10 @@ section{position:relative}
 /* world 3 */
 #w3{padding:4svh 22px 2svh}
 .pr{display:grid;justify-items:center;margin:54px auto 0;max-width:420px;text-align:center}
-.pr .ph{position:relative;width:min(70vw,310px);background:#f4f0e6;padding:9px 9px 34px;box-shadow:0 22px 34px rgba(0,0,0,.45);will-change:transform;transform:rotate(var(--r))}
-.pr .ph img{display:block;width:100%;height:auto;-webkit-user-drag:none}
-.pr .ph:before{content:"";position:absolute;z-index:2;top:-13px;left:50%;width:96px;height:28px;margin-left:-48px;background:rgba(238,222,160,.72);transform:rotate(-3deg);box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.pr .ph span{position:absolute;left:0;right:0;bottom:4px;color:#2a211a;font-size:23px;line-height:1}
+.pr .ph,.cl .ph{position:relative;width:min(70vw,310px);background:#f4f0e6;padding:9px 9px 34px;box-shadow:0 22px 34px rgba(0,0,0,.45);will-change:transform;transform:rotate(var(--r))}
+.pr .ph img,.cl .ph img{display:block;width:100%;height:auto;-webkit-user-drag:none}
+.pr .ph:before,.cl .ph:before{content:"";position:absolute;z-index:2;top:-13px;left:50%;width:96px;height:28px;margin-left:-48px;background:rgba(238,222,160,.72);transform:rotate(-3deg);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.pr .ph span,.cl .ph span{position:absolute;left:0;right:0;bottom:4px;color:#2a211a;font-size:23px;line-height:1}
 .pr .clap{position:absolute;z-index:1;left:9px;right:9px;top:9px;height:22px;
  background:repeating-linear-gradient(115deg,#111 0 22px,#f4f0e6 22px 44px)}
 .pr h3{font-size:46px;line-height:.95;margin-top:24px}
@@ -113,7 +113,7 @@ section{position:relative}
 .cl p{font-size:15px;opacity:.82;margin-top:6px}
 .cl ul{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid rgba(255,255,255,.22);border-inline-start:1px solid rgba(255,255,255,.22)}
 .cl li{padding:20px 4px;font-weight:600;font-size:14px;letter-spacing:2.2px;white-space:nowrap;text-transform:uppercase;border-bottom:1px solid rgba(255,255,255,.22);border-inline-end:1px solid rgba(255,255,255,.22)}
-.cl.sm{margin-top:34px}.cl.sm ul{margin-top:14px}
+.cl.sm{margin-top:46px}.cl .ph{margin:0 auto 26px;width:min(62vw,270px)}.cl.sm ul{margin-top:14px}
 footer{text-align:center;padding:70px 20px 10px}
 footer .hand{font-size:44px;line-height:1;transform:rotate(-3deg);display:inline-block}
 footer p{font-size:13px;opacity:.55;margin-top:14px}
@@ -149,7 +149,8 @@ footer p{font-size:13px;opacity:.55;margin-top:14px}
  <div class="hd rv"><h2 class="kar">בואו נעבוד יחד</h2><p class="hand">הופעות, משחק, קמפיינים</p></div>
  <div class="pr rv"><div class="ph" style="--r:-4deg"><img src="live.jpg" alt="עידו ברטל על הבמה מול הקהל" width="900" height="779"><span class="hand">על הבמה</span></div>
   <h3 class="kar">הזמנת מופע להקה</h3><p>המופע של MashUps · דרך NMC</p><a class="btn" href="tel:*2033">חיוג <bdo dir="ltr">*2033</bdo></a></div>
- <div class="cl sm rv"><p>בין החברות שהופענו בפניהן</p>
+ <div class="cl sm rv"><div class="ph" style="--r:2.5deg"><img src="corp.jpg" alt="עידו ברטל והלהקה בהופעה באירוע חברה" width="900" height="675"><span class="hand">אירוע חברה</span></div>
+  <p>בין החברות שהופענו בפניהן</p>
   <ul dir="ltr"><li>H&amp;M</li><li>Microsoft</li></ul></div>
  <div class="pr rv"><div class="ph" style="--r:3.5deg"><i class="clap"></i><img src="portrait.jpg" alt="עידו ברטל" width="900" height="804"><span class="hand">מול המצלמה</span></div>
   <h3 class="kar">משחק ומסחרי</h3><p>הצעות משחק ופרסום · דרך ADD Agency</p><a class="btn" href="tel:+97239004500">חיוג <bdo dir="ltr">03-9004500</bdo></a></div>
@@ -207,7 +208,7 @@ function frame(now){const t=now/1000,y=scrollY;vel=lerp(vel,y-sy,.2);sy=y;
  for(const el of prints){const b=el.getBoundingClientRect();if(b.bottom<0||b.top>VH)continue;const k=(b.top+b.height/2-VH/2)/VH;
   el.style.transform='rotate(calc(var(--r) + '+(k*5).toFixed(2)+'deg)) translateY('+(k*-18).toFixed(1)+'px)'}
  sandStep();requestAnimationFrame(frame)}
-const recs=$$('.rec'),prints=$$('.pr .ph');
+const recs=$$('.rec'),prints=$$('.pr .ph,.cl .ph');
 $$('.rv').forEach(el=>{new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){el.classList.add('in');o.disconnect()}},{threshold:.18}).observe(el)});
 /* sand on the cover: grains scatter under the finger and drift back */
 const sand={el:$('#sand'),cv:$('#sand canvas'),zone:$('#sand .zone'),pts:[],live:0,ptr:null,demo:0};

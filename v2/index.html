@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>עידו ברטל</title>
+<meta name="description" content="עידו ברטל: כרטיסים למופע בגריי תל אביב 4.2, שירים, הזמנת מופע, משחק ומסחרי.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c2a33">
+<style>
+@font-face{font-family:Ido;src:url(idohand.ttf);font-display:block}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:Ido,cursive;color:#fff;background:#1c2a33;touch-action:none;user-select:none;-webkit-user-select:none}
+#bg{position:fixed;inset:-20%;z-index:0;filter:blur(60px) saturate(1.15);will-change:transform}
+#bg i{position:absolute;border-radius:50%;will-change:transform,background}
+#grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.glass{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);
+ border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),0 10px 34px rgba(0,0,0,.2)}
+header{position:fixed;z-index:6;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+ padding:7px 26px 9px;border-radius:999px;font-size:30px;line-height:1;white-space:nowrap;letter-spacing:.5px}
+#stage{position:fixed;inset:0;z-index:3;perspective:900px}
+.it{position:absolute;left:0;top:0;width:var(--w);margin:calc(var(--w)/-2) 0 0 calc(var(--w)/-2);cursor:grab;will-change:transform,opacity;
+ transform-style:preserve-3d;transition:opacity .5s,filter .5s}
+.it:active{cursor:grabbing}
+.it .o{transform-style:preserve-3d;will-change:transform;filter:drop-shadow(0 18px 18px rgba(0,0,0,.33))}
+.it .o>*{display:block;width:100%}
+.it b{display:block;margin-top:12px;text-align:center;font-weight:400;font-size:21px;line-height:1;white-space:nowrap;opacity:.92;
+ text-shadow:0 1px 8px rgba(0,0,0,.35);transition:opacity .4s}
+.it.away{opacity:0;pointer-events:none;filter:blur(6px)}
+.it.on b{opacity:0}
+/* record sleeve */
+.sl{position:relative;aspect-ratio:1;border-radius:3px;transform-style:preserve-3d}
+.sl img{position:absolute;inset:0;width:100%;height:100%;border-radius:3px;pointer-events:none;-webkit-user-drag:none}
+.sl:before{content:"";position:absolute;inset:6%;right:auto;left:-27%;width:88%;border-radius:50%;transform:translateZ(-3px);
+ background:radial-gradient(circle,#e9e2d0 0 9%,#161616 9.5% 12%,#2b2b2b 12.5% 30%,#111 30.5% 31%,#262626 31.5% 52%,#0d0d0d 52.5% 53.5%,#222 54% 100%)}
+.sl:after{content:"";position:absolute;inset:0;border-radius:3px;background:linear-gradient(115deg,rgba(255,255,255,.28),transparent 38%,transparent 70%,rgba(0,0,0,.2))}
+/* panel */
+#panel{position:fixed;z-index:8;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));width:min(430px,calc(100vw - 28px));
+ transform:translate(-50%,calc(100% + 80px));transition:transform .7s cubic-bezier(.2,.9,.2,1);border-radius:30px;padding:24px 22px 20px;text-align:center}
+#panel.show{transform:translate(-50%,0)}
+#panel h1{font-weight:400;font-size:44px;line-height:1}
+#panel p{font-size:25px;line-height:1.15;opacity:.85;margin-top:8px}
+#panel a{display:block;margin-top:18px;padding:13px 16px 15px;border-radius:999px;background:#fff;color:#111;text-decoration:none;font-size:31px;line-height:1;
+ box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s}
+#panel a:active{transform:scale(.97)}
+#x{position:fixed;z-index:9;top:calc(14px + env(safe-area-inset-top));right:16px;width:46px;height:46px;border-radius:50%;color:#fff;font:300 26px/44px system-ui;
+ text-align:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s;padding:0}
+#x.show{opacity:1;pointer-events:auto}
+#hint{position:fixed;z-index:4;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));text-align:center;font-size:21px;opacity:.6;transition:opacity .6s;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){#panel{transition:none}}
+</style></head><body>
+<div id="bg"><i></i><i></i><i></i></div><div id="grain"></div>
+<header class="glass">עידו ברטל</header>
+<main id="stage" aria-hidden="true"></main>
+<div id="hint">לגעת, לזרוק, לבחור</div>
+<button id="x" class="glass" aria-label="סגירה">×</button>
+<section id="panel" class="glass" aria-live="polite"><h1></h1><p></p><a target="_blank" rel="noopener"></a></section>
+<nav class="sr" aria-label="קישורים">
+<a href="https://grayclub.co.il/event/397/23118/">כרטיסים למופע בגריי תל אביב, 4.2</a>
+<a href="https://nasich-mechol.netlify.app/">נסיך מחול, השיר החדש</a>
+<a href="https://open.spotify.com/artist/0ApnBLpYB1864LlQ6NV1aW">מפוררת וכל השירים בספוטיפיי</a>
+<a href="tel:*2033">הזמנת מופע</a>
+<a href="tel:+97239004500">משחק ומסחרי</a>
+</nav>
+<script>
+const TICKET=`<svg viewBox="0 0 200 104"><defs><mask id="tm"><rect width="200" height="104" rx="9" fill="#fff"/><circle cx="62" cy="0" r="9"/><circle cx="62" cy="104" r="9"/></mask></defs>
+<g mask="url(#tm)"><rect width="200" height="104" fill="#f3630a"/><rect width="62" height="104" fill="#063b33"/>
+<path d="M62 12v80" stroke="#fff7ea" stroke-width="2" stroke-dasharray="3 6" opacity=".7"/>
+<text x="131" y="60" text-anchor="middle" font-family="Ido" font-size="52" fill="#fff7ea">4.2</text>
+<text x="131" y="88" text-anchor="middle" font-family="Ido" font-size="27" fill="#063b33">גריי</text>
+<text x="131" y="24" text-anchor="middle" font-family="Ido" font-size="17" fill="#063b33">כרטיס</text>
+<g fill="#fff7ea" opacity=".85"><rect x="14" y="20" width="3" height="64"/><rect x="21" y="20" width="6" height="64"/><rect x="31" y="20" width="2" height="64"/><rect x="37" y="20" width="5" height="64"/><rect x="46" y="20" width="3" height="64"/></g>
+<rect width="200" height="104" fill="url(#sh)"/></g>
+<linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></svg>`;
+const PASS=`<svg viewBox="0 0 120 190"><path d="M46 0 L60 42 L74 0" fill="none" stroke="#f3ead6" stroke-width="9" stroke-linejoin="round"/>
+<rect x="8" y="34" width="104" height="150" rx="12" fill="#f3ead6"/><rect x="46" y="44" width="28" height="8" rx="4" fill="#1c2a33" opacity=".55"/>
+<rect x="8" y="66" width="104" height="46" fill="#1f8a70"/>
+<text x="60" y="98" text-anchor="middle" font-family="Ido" font-size="30" fill="#f3ead6">הזמנות</text>
+<text x="60" y="142" text-anchor="middle" font-family="Ido" font-size="23" fill="#1c2a33">מופע</text>
+<text x="60" y="167" text-anchor="middle" font-family="Ido" font-size="23" fill="#1c2a33">להקה</text>
+<rect x="8" y="34" width="104" height="150" rx="12" fill="url(#sh2)"/>
+<linearGradient id="sh2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".14"/></linearGradient></svg>`;
+const CLAP=`<svg viewBox="0 0 180 150"><g transform="rotate(-9 14 40)"><rect x="8" y="14" width="164" height="28" rx="4" fill="#111"/>
+<g fill="#f3ead6"><path d="M22 14h22l-14 28H8z" transform="translate(6 0)"/><path d="M66 14h22L74 42H52z"/><path d="M104 14h22l-14 28H90z"/><path d="M142 14h22l-14 28h-22z"/></g></g>
+<rect x="8" y="46" width="164" height="98" rx="6" fill="#151515"/>
+<g stroke="#f3ead6" stroke-width="1.5" opacity=".5"><path d="M8 78h164M8 110h164M64 78v66M118 78v66"/></g>
+<text x="90" y="71" text-anchor="middle" font-family="Ido" font-size="24" fill="#f3ead6">משחק ומסחרי</text>
+<text x="145" y="102" text-anchor="middle" font-family="Ido" font-size="19" fill="#f3ead6">טייק</text>
+<text x="91" y="102" text-anchor="middle" font-family="Ido" font-size="19" fill="#f3ead6">סצנה</text>
+<text x="36" y="102" text-anchor="middle" font-family="Ido" font-size="19" fill="#f3ead6">1</text>
+<rect x="8" y="46" width="164" height="98" rx="6" fill="url(#sh3)"/>
+<linearGradient id="sh3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></svg>`;
+
+const DATA=[
+ {k:'gray',w:.50,html:TICKET,label:'כרטיסים לגריי',c:['#f3630a','#063b33','#ff9a3d'],x:.5,y:.26,
+  t:'גריי תל אביב',p:'יום חמישי 4.2 · המופע המלא עם הלהקה',cta:'לכרטיסים',href:'https://grayclub.co.il/event/397/23118/'},
+ {k:'nasich',w:.30,html:'<div class="sl"><img src="nasich.jpg" alt=""></div>',label:'נסיך מחול',c:['#b9c4d6','#c9a35a','#e8e4dc'],x:.27,y:.50,
+  t:'נסיך מחול',p:'השיר החדש',cta:'להאזנה',href:'https://nasich-mechol.netlify.app/'},
+ {k:'mef',w:.30,html:'<div class="sl"><img src="mefureret.jpg" alt=""></div>',label:'מפוררת',c:['#8a5a34','#d9a441','#3d2b22'],x:.74,y:.47,
+  t:'מפוררת',p:'וכל שאר השירים',cta:'לספוטיפיי',href:'https://open.spotify.com/artist/0ApnBLpYB1864LlQ6NV1aW'},
+ {k:'pass',w:.24,html:PASS,label:'הזמנת מופע',c:['#1f8a70','#0c3b4a','#7fd1ae'],x:.30,y:.76,
+  t:'הזמנת מופע',p:'מופע להקה לאירועים · חיוג ישיר להזמנות',cta:'להתקשר',href:'tel:*2033',self:1},
+ {k:'clap',w:.34,html:CLAP,label:'משחק ומסחרי',c:['#5b4bd6','#15131f','#c04bd6'],x:.71,y:.74,
+  t:'משחק ומסחרי',p:'להצעות משחק ופרסום · חיוג ישיר לסוכנות',cta:'להתקשר',href:'tel:+97239004500',self:1},
+];
+const BASE=['#27506b','#16242c','#3f6f7a'];
+const $=s=>document.querySelector(s), stage=$('#stage'), panel=$('#panel'), xb=$('#x'), hint=$('#hint');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W=innerWidth,H=innerHeight,U=Math.min(W,H*.62);
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+let cur=BASE.map(hex), tgt=BASE.map(hex);
+const blobs=[...document.querySelectorAll('#bg i')];
+function layoutBlobs(){const s=Math.max(W,H);blobs.forEach((b,i)=>{b.style.width=b.style.height=s*[1.05,1.2,.8][i]+'px';b.style.left=['-12%','38%','22%'][i];b.style.top=['-8%','34%','58%'][i]})}
+layoutBlobs();
+const items=DATA.map((d,i)=>{const el=document.createElement('div');el.className='it';
+ el.innerHTML='<div class="o">'+d.html+'</div><b>'+d.label+'</b>';stage.appendChild(el);
+ return {...d,el,o:el.firstChild,px:d.x*W,py:d.y*H,vx:0,vy:0,ph:i*1.7+1,s:1,ts:1,spin:0,i}});
+function size(){W=innerWidth;H=innerHeight;U=Math.min(W,H*.62);items.forEach(it=>{it.wp=it.w*U*1.05;it.el.style.setProperty('--w',it.wp+'px');it.r=it.wp*.62})}
+size();addEventListener('resize',()=>{size();layoutBlobs()});
+let focus=null,drag=null,tiltX=0,tiltY=0,mx=0,my=0,hover=null;
+function setTarget(c){tgt=(c||BASE).map(hex)}
+function open(it){focus=it;items.forEach(o=>{o.el.classList.toggle('away',o!==it);o.el.classList.toggle('on',o===it)});it.ts=Math.min(2.1,(W*.62)/it.wp);it.spin=1;
+ setTarget(it.c);panel.querySelector('h1').textContent=it.t;panel.querySelector('p').textContent=it.p;const a=panel.querySelector('a');a.textContent=it.cta;a.href=it.href;
+ if(it.self)a.removeAttribute('target');else a.target='_blank';panel.classList.add('show');xb.classList.add('show');hint.style.opacity=0}
+function close(){if(!focus)return;const it=focus;focus=null;it.ts=1;items.forEach(o=>o.el.classList.remove('away','on'));panel.classList.remove('show');xb.classList.remove('show');setTarget(null);
+ items.forEach(o=>{if(o!==it){o.vx+=(o.px-W/2)*.004;o.vy+=(o.py-H/2)*.004}})}
+xb.onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+stage.addEventListener('pointerdown',e=>{const el=e.target.closest('.it');if(!el){if(focus)close();return}
+ const it=items.find(o=>o.el===el);if(focus&&focus!==it)return;drag={it,id:e.pointerId,ox:e.clientX-it.px,oy:e.clientY-it.py,sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,t:performance.now(),moved:0};
+ el.setPointerCapture(e.pointerId);if(!focus)setTarget(it.c);hint.style.opacity=0;askTilt()});
+stage.addEventListener('pointermove',e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5;
+ if(drag&&e.pointerId===drag.id){const it=drag.it;drag.moved=Math.max(drag.moved,Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy));
+  if(!focus){it.vx=(e.clientX-drag.lx)*.9;it.vy=(e.clientY-drag.ly)*.9;it.px=e.clientX-drag.ox;it.py=e.clientY-drag.oy}drag.lx=e.clientX;drag.ly=e.clientY}
+ else if(e.pointerType==='mouse'&&!focus){const el=e.target.closest('.it');const it=el&&items.find(o=>o.el===el);if(it!==hover){hover=it;setTarget(it?it.c:null)}}});
+function up(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;const tap=d.moved<9&&performance.now()-d.t<450;
+ if(tap){if(focus===d.it)close();else if(!focus)open(d.it)}else if(!focus&&!hover)setTarget(null)}
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+let asked=0;function askTilt(){if(asked)return;asked=1;const D=window.DeviceOrientationEvent;if(!D)return;
+ const on=()=>addEventListener('deviceorientation',e=>{if(e.gamma==null)return;tiltX=Math.max(-1,Math.min(1,e.gamma/30));tiltY=Math.max(-1,Math.min(1,(e.beta-45)/30))});
+ if(typeof D.requestPermission==='function')D.requestPermission().then(r=>{if(r==='granted')on()}).catch(()=>{});else on()}
+let last=performance.now();
+function frame(now){const dt=Math.min(2.2,(now-last)/16.67);last=now;const t=now/1000;
+ let ch=false;for(let i=0;i<3;i++)for(let j=0;j<3;j++){const d=tgt[i][j]-cur[i][j];if(Math.abs(d)>.4){cur[i][j]+=d*.045*dt;ch=true}}
+ if(ch||!frame.init){frame.init=1;blobs.forEach((b,i)=>b.style.background='rgb('+cur[i].map(Math.round)+')');document.body.style.background='rgb('+cur[1].map(v=>Math.round(v*.8))+')'}
+ if(!reduce)blobs.forEach((b,i)=>{b.style.transform='translate('+Math.sin(t*.11+i*2)*9+'%,'+Math.cos(t*.09+i*1.3)*8+'%)'});
+ const top=92,bot=H-64,gx=tiltX*.05,gy=tiltY*.05;
+ for(const it of items){
+  if(focus===it){it.px+=(W/2-it.px)*.09*dt;it.py+=(H*.36-it.py)*.09*dt;it.vx=it.vy=0}
+  else if(!(drag&&drag.it===it)){
+   it.vx+=(Math.sin(t*.23+it.ph)*.012+gx)*dt;it.vy+=(Math.cos(t*.19+it.ph*1.3)*.012+gy)*dt;
+   it.vx+=(it.x*W-it.px)*.00035*dt;it.vy+=(it.y*H-it.py)*.00035*dt;
+   for(const o of items){if(o===it)continue;const dx=it.px-o.px,dy=it.py-o.py,d=Math.hypot(dx,dy)||1,m=it.r+o.r;if(d<m){const f=(m-d)/m*.55*dt;it.vx+=dx/d*f;it.vy+=dy/d*f}}
+   const hw=it.wp*.5;if(it.px<hw+8)it.vx+=(hw+8-it.px)*.02*dt;if(it.px>W-hw-8)it.vx-=(it.px-(W-hw-8))*.02*dt;
+   if(it.py<top+hw)it.vy+=(top+hw-it.py)*.02*dt;if(it.py>bot-hw)it.vy-=(it.py-(bot-hw))*.02*dt;
+   const dm=Math.pow(.975,dt);it.vx*=dm;it.vy*=dm;it.px+=it.vx*dt;it.py+=it.vy*dt}
+  it.s+=(it.ts-it.s)*.09*dt;if(it.spin>0)it.spin=Math.max(0,it.spin-.012*dt);
+  const e=it.spin*it.spin*(3-2*it.spin);
+  const ry=Math.sin(t*.45+it.ph)*16+it.vx*3.2+(mx+tiltX)*16+e*360, rx=Math.cos(t*.37+it.ph)*9-it.vy*3.2-(my+tiltY)*12, rz=Math.sin(t*.3+it.ph*2)*5+it.vx*.8;
+  it.el.style.transform='translate3d('+it.px.toFixed(1)+'px,'+it.py.toFixed(1)+'px,0) scale('+it.s.toFixed(3)+')';
+  it.o.style.transform='rotateX('+rx.toFixed(1)+'deg) rotateY('+ry.toFixed(1)+'deg) rotateZ('+rz.toFixed(1)+'deg)';}
+ requestAnimationFrame(frame)}
+document.fonts.ready.then(()=>requestAnimationFrame(frame));
+setTimeout(()=>{hint.style.opacity=0},6000);
+const q=new URLSearchParams(location.search).get('open');if(q){const it=items.find(o=>o.k===q);if(it)setTimeout(()=>open(it),300)}
+</script></body></html>

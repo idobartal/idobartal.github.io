@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>עידו ברטל</title>
+<meta name="description" content="עידו ברטל: כרטיסים למופע בגריי תל אביב 4.2, שירים, הזמנת מופע, משחק ומסחרי.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06302a">
+<style>
+@font-face{font-family:Ido;src:url(idohand.ttf);font-display:block}
+@font-face{font-family:Kar;src:url(kar-he.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Kar;src:url(kar-la.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF}
+@font-face{font-family:Asi;src:url(as-he.woff2) format("woff2");font-weight:400 600;font-display:swap;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Asi;src:url(as-la.woff2) format("woff2");font-weight:400 600;font-display:swap;unicode-range:U+0000-00FF}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Asi,system-ui,sans-serif;color:#fff7ea;background:#06302a;overflow-x:hidden;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+a{color:inherit;text-decoration:none}
+#bg{position:fixed;inset:-25%;z-index:0;filter:blur(70px) saturate(1.1);pointer-events:none}
+#bg i{position:absolute;border-radius:50%;will-change:transform}
+#grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.2;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{position:relative;z-index:2}
+.hand{font-family:Ido,cursive;font-weight:400}
+.kar{font-family:Kar,Asi,sans-serif;font-weight:700;letter-spacing:.5px}
+
+/* world 1 */
+#w1{height:185svh}
+.pin{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.sig{margin-top:calc(14px + env(safe-area-inset-top));font-size:38px;line-height:1;height:42px;transform:rotate(-3deg);will-change:opacity}
+.tkwrap{--W:min(78vw,360px,calc((100svh - 208px)/1.36));width:var(--W);margin-top:22px;height:calc(var(--W)*1.36);flex:none;perspective:900px}
+.tkmain{width:100%;aspect-ratio:900/996;background:url(ticket.jpg) center/cover;position:relative;will-change:transform,opacity,filter;
+ border-radius:10px 10px 0 0;box-shadow:0 26px 40px rgba(0,0,0,.4);
+ -webkit-mask:radial-gradient(circle at 0 100%,#0000 10px,#000 10.6px) left/51% 100% no-repeat,radial-gradient(circle at 100% 100%,#0000 10px,#000 10.6px) right/51% 100% no-repeat;
+ mask:radial-gradient(circle at 0 100%,#0000 10px,#000 10.6px) left/51% 100% no-repeat,radial-gradient(circle at 100% 100%,#0000 10px,#000 10.6px) right/51% 100% no-repeat}
+.tkmain:after,.pr .ph:after,.sleeve .gl{content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(calc(115deg + var(--g,0deg)),rgba(255,255,255,.26),transparent 36%,transparent 68%,rgba(0,0,0,.2))}
+.info{margin-top:16px;font-size:15px;line-height:1.3;text-align:center;opacity:.86;letter-spacing:.2px;will-change:opacity}
+.info b{font-weight:600}
+.cue{margin-top:auto;margin-bottom:calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:2px;font-size:21px;opacity:.75;will-change:opacity}
+.cue svg{width:22px;height:22px;animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+.peek{position:absolute;left:50%;bottom:-150px;width:240px;height:240px;margin-left:-120px;border-radius:50%;z-index:-1;opacity:.55;
+ background:radial-gradient(circle,#e9e2d0 0 8%,#161616 8.5% 11%,#2b2b2b 11.5% 30%,#111 30.5% 31%,#262626 31.5% 52%,#0d0d0d 52.5% 53.5%,#222 54% 100%)}
+/* the stub: torn off on scroll, stays as the buy button */
+#stub{position:fixed;z-index:20;left:0;top:0;display:flex;align-items:center;gap:calc(var(--h)*.2);padding:0 calc(var(--h)*.3);
+ background:#f3630a;color:#fff7ea;will-change:transform,width,height;transform-origin:50% 50%;
+ border-radius:0 0 10px 10px;box-shadow:0 14px 26px rgba(0,0,0,.38);border-top:2px dashed rgba(255,247,234,.65);
+ -webkit-mask:radial-gradient(circle at 0 0,#0000 10px,#000 10.6px) left/51% 100% no-repeat,radial-gradient(circle at 100% 0,#0000 10px,#000 10.6px) right/51% 100% no-repeat;
+ mask:radial-gradient(circle at 0 0,#0000 10px,#000 10.6px) left/51% 100% no-repeat,radial-gradient(circle at 100% 0,#0000 10px,#000 10.6px) right/51% 100% no-repeat}
+#stub .bc{display:flex;gap:calc(var(--h)*.045);height:56%;flex:none}
+#stub .bc i{display:block;background:#06302a;width:calc(var(--h)*.045)}
+#stub .bc i:nth-child(2n){width:calc(var(--h)*.09)}#stub .bc i:nth-child(3n){width:calc(var(--h)*.03)}
+#stub .tx{flex:1;text-align:center;font-size:calc(var(--h)*.5);line-height:1;white-space:nowrap}
+#stub .tx small{display:block;font:600 calc(var(--h)*.2)/1 Asi,sans-serif;letter-spacing:.3px;opacity:.9;margin-top:calc(var(--h)*.06)}
+#stub svg{width:calc(var(--h)*.3);height:calc(var(--h)*.3);fill:currentColor;flex:none}
+#stub:active{filter:brightness(.92)}
+
+/* shared */
+section{position:relative}
+.hd{text-align:center;padding:0 20px}
+.hd h2{font-size:64px;line-height:.9}
+.hd p{font-size:27px;line-height:1.1;opacity:.85;margin-top:6px}
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.btn{display:inline-block;margin-top:14px;padding:11px 26px 12px;border-radius:999px;font:600 17px/1 Asi,sans-serif;letter-spacing:.2px;
+ background:rgba(255,247,234,.14);border:1px solid rgba(255,247,234,.4);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px rgba(0,0,0,.2);transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.solid{background:#fff7ea;color:#14201d;border-color:#fff7ea}
+.btn bdo{font-weight:600;font-size:18px;letter-spacing:1.2px;margin-right:4px}
+
+/* world 2 */
+#w2{padding:6svh 0 9svh}
+.car{display:flex;gap:7vw;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px calc(50% - var(--S)/2) 20px;--S:min(64vw,300px);
+ scrollbar-width:none;-webkit-overflow-scrolling:touch;perspective:1000px}
+.car::-webkit-scrollbar{display:none}
+.rec{flex:none;width:var(--S);scroll-snap-align:center;text-align:center}
+.sleeve{position:relative;width:100%;aspect-ratio:1;will-change:transform;transform-style:preserve-3d;filter:drop-shadow(0 22px 22px rgba(0,0,0,.4))}
+.sleeve .disc{position:absolute;inset:5%;border-radius:50%;transform:translateX(calc(var(--out,0)*-34%));transition:transform .2s linear;
+ background:radial-gradient(circle,#e9e2d0 0 9%,#161616 9.5% 12%,#2b2b2b 12.5% 30%,#111 30.5% 31%,#262626 31.5% 52%,#0d0d0d 52.5% 53.5%,#222 54% 100%)}
+.sleeve .face{position:absolute;inset:0;border-radius:3px;overflow:hidden;background:#ddd center/cover}
+.sleeve canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sleeve .zone{position:absolute;left:24%;top:6%;width:54%;height:54%;touch-action:none;cursor:crosshair}
+.rec h3{font-size:40px;line-height:1;margin-top:20px}
+.rec p{font-size:15px;opacity:.82;margin-top:6px;min-height:20px}
+.tip{font-size:22px;opacity:.75;margin-top:10px}
+/* the sealed next single */
+.pkg .face{background:
+ linear-gradient(135deg,rgba(255,255,255,.16),transparent 40%,rgba(0,0,0,.18)),
+ linear-gradient(45deg,transparent 49.6%,rgba(0,0,0,.14) 50%,transparent 50.6%) 0 0/60% 60% no-repeat,
+ linear-gradient(-45deg,transparent 49.6%,rgba(0,0,0,.12) 50%,transparent 50.6%) 100% 100%/60% 60% no-repeat,
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .12 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),#b78a55}
+.pkg .tw{position:absolute;background:#efe6cf;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.pkg .tw.a{left:0;right:0;top:61%;height:3px}.pkg .tw.b{top:0;bottom:0;left:36%;width:3px}
+.pkg .tag{position:absolute;left:8%;top:10%;padding:9px 16px 11px 22px;background:#f3ead6;color:#2a211a;font-size:36px;line-height:1;transform:rotate(-9deg);
+ border-radius:3px;box-shadow:0 4px 8px rgba(0,0,0,.3);clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%)}
+.pkg .st{position:absolute;right:9%;bottom:10%;width:36%;aspect-ratio:1;border:3px solid #a3261c;color:#a3261c;border-radius:50%;display:grid;place-items:center;
+ font-size:30px;transform:rotate(14deg);opacity:.82}
+
+/* world 3 */
+#w3{padding:4svh 22px 2svh}
+.pr{display:grid;justify-items:center;margin:54px auto 0;max-width:420px;text-align:center}
+.pr .ph{position:relative;width:min(70vw,310px);background:#f4f0e6;padding:9px 9px 34px;box-shadow:0 22px 34px rgba(0,0,0,.45);will-change:transform;transform:rotate(var(--r))}
+.pr .ph img{display:block;width:100%;height:auto;-webkit-user-drag:none}
+.pr .ph:before{content:"";position:absolute;z-index:2;top:-13px;left:50%;width:96px;height:28px;margin-left:-48px;background:rgba(238,222,160,.72);transform:rotate(-3deg);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.pr .ph span{position:absolute;left:0;right:0;bottom:4px;color:#2a211a;font-size:23px;line-height:1}
+.pr .clap{position:absolute;z-index:1;left:9px;right:9px;top:9px;height:22px;
+ background:repeating-linear-gradient(115deg,#111 0 22px,#f4f0e6 22px 44px)}
+.pr h3{font-size:46px;line-height:.95;margin-top:24px}
+.pr p{font-size:15px;opacity:.82;margin-top:6px}
+footer{text-align:center;padding:70px 20px 10px}
+footer .hand{font-size:44px;line-height:1;transform:rotate(-3deg);display:inline-block}
+footer p{font-size:13px;opacity:.55;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.rv{transition:none}.cue svg{animation:none}}
+</style></head><body>
+<div id="bg"><i></i><i></i><i></i></div><div id="grain"></div>
+<a id="stub" class="kar" href="https://grayclub.co.il/event/397/23118/" target="_blank" rel="noopener" aria-label="לרכישת כרטיסים למופע בגריי תל אביב, 4.2">
+ <span class="bc" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+ <span class="tx">לרכישת כרטיסים<small>גריי תל אביב · 4.2</small></span>
+ <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 2v16L3 10z"/></svg></a>
+<main>
+<section id="w1"><div class="pin">
+ <h1 class="sig hand">עידו ברטל</h1>
+ <div class="tkwrap"><div class="tkmain" role="img" aria-label="עידו ברטל, יום חמישי 4.2, גריי תל אביב"></div></div>
+ <p class="info"><b>בדיוק בזמן</b> · המופע המלא עם הלהקה<br>יום חמישי 4.2 · דלתות 21:00 · אבן גבירול 30</p>
+ <div class="cue hand"><span>יש עוד</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 9l7 7 7-7"/></svg><i class="peek"></i></div>
+</div></section>
+
+<section id="w2">
+ <div class="hd rv"><h2 class="kar">המוזיקה</h2><p class="hand">בדיוק בזמן, שיר אחרי שיר</p></div>
+ <div class="car" id="car">
+  <article class="rec"><div class="sleeve" id="sand"><i class="disc"></i><div class="face" style="background-image:url(nasich_clean.jpg)"><canvas></canvas><i class="gl"></i></div><i class="zone"></i></div>
+   <h3 class="hand">נסיך מחול</h3><p>השיר החדש</p><a class="btn solid" href="https://nasich-mechol.netlify.app/" target="_blank" rel="noopener">להאזנה</a>
+   <div class="tip hand">אפשר לגעת בחול</div></article>
+  <article class="rec"><div class="sleeve"><i class="disc"></i><div class="face" style="background-image:url(mefureret.jpg)"><i class="gl"></i></div></div>
+   <h3 class="hand">מפוררת</h3><p>הסינגל הראשון מהאלבום</p><a class="btn solid" href="https://open.spotify.com/track/7LnzEMDhIwsJ0EfWWX3l00" target="_blank" rel="noopener">להאזנה</a></article>
+  <article class="rec pkg"><div class="sleeve"><div class="face"><i class="tw a"></i><i class="tw b"></i><span class="tag hand">31.12</span><span class="st kar">בקרוב</span><i class="gl"></i></div></div>
+   <h3 class="hand">הסינגל הבא</h3><p>עדיין סגור. נפתח ב־31.12</p></article>
+ </div>
+</section>
+
+<section id="w3">
+ <div class="hd rv"><h2 class="kar">מאחורי הקלעים</h2><p class="hand">רוצים לעבוד יחד</p></div>
+ <div class="pr rv"><div class="ph" style="--r:-4deg"><img src="live.jpg" alt="עידו ברטל על הבמה" width="536" height="484"><span class="hand">על הבמה</span></div>
+  <h3 class="kar">הזמנת מופע להקה</h3><p>המופע של MashUps · דרך NMC</p><a class="btn" href="tel:*2033">חיוג <bdo dir="ltr">*2033</bdo></a></div>
+ <div class="pr rv"><div class="ph" style="--r:3.5deg"><i class="clap"></i><img src="portrait.jpg" alt="עידו ברטל" width="536" height="484"><span class="hand">מול המצלמה</span></div>
+  <h3 class="kar">משחק ומסחרי</h3><p>הצעות משחק ופרסום · דרך ADD Agency</p><a class="btn" href="tel:+97239004500">חיוג <bdo dir="ltr">03-9004500</bdo></a></div>
+ <footer><span class="hand">נתראה בגריי</span><p>עידו ברטל · 2026</p></footer>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const stub=$('#stub'),tk=$('.tkmain'),wrap=$('.tkwrap'),sig=$('.sig'),info=$('.info'),cue=$('.cue');
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+let VW,VH,W,mainH,stubH,baseX,baseY,dockW,dockH,dockX,dockY;
+function measure(){VW=innerWidth;VH=innerHeight;W=wrap.offsetWidth;mainH=W*996/900;stubH=W*.24;
+ baseX=wrap.offsetLeft+W/2;baseY=wrap.offsetTop+mainH/2;
+ dockW=Math.min(VW-28,420);dockH=58;dockX=VW/2;
+ const safe=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sab'))||0;dockY=VH-14-safe-dockH/2}
+document.documentElement.style.setProperty('--sab','env(safe-area-inset-bottom)');
+measure();addEventListener('resize',measure);
+/* background palettes per world */
+const PAL=[[[11,84,70],[6,48,42],[243,99,10]],[[112,86,58],[26,34,42],[176,138,74]],[[60,24,14],[14,13,16],[150,62,14]]];
+const blobs=$$('#bg i');
+function layBlobs(){const s=Math.max(innerWidth,innerHeight);blobs.forEach((b,i)=>{b.style.width=b.style.height=s*[1.05,1.25,.62][i]+'px';b.style.left=['-12%','36%','30%'][i];b.style.top=['-10%','30%','62%'][i]})}
+layBlobs();addEventListener('resize',layBlobs);
+const w2=$('#w2'),w3=$('#w3');let lastCol='';
+let px=0,py=0;addEventListener('pointermove',e=>{px=e.clientX/VW-.5;py=e.clientY/VH-.5},{passive:true});
+let sy=scrollY,vel=0;
+function frame(now){const t=now/1000,y=scrollY;vel=lerp(vel,y-sy,.2);sy=y;
+ /* colours */
+ const a=clamp((y-(w2.offsetTop-VH*.75))/(VH*.6)),b=clamp((y-(w3.offsetTop-VH*.75))/(VH*.6));
+ const col=PAL[0].map((c,i)=>c.map((v,j)=>Math.round(lerp(lerp(v,PAL[1][i][j],ease(a)),PAL[2][i][j],ease(b)))));
+ const key=col.join();if(key!==lastCol){lastCol=key;blobs.forEach((el,i)=>el.style.background='rgb('+col[i]+')');
+  blobs[2].style.opacity=.75;document.body.style.backgroundColor='rgb('+col[1].map(v=>Math.round(v*.85))+')'}
+ if(!reduce)blobs.forEach((el,i)=>{el.style.transform='translate('+Math.sin(t*.1+i*2)*8+'%,'+Math.cos(t*.08+i*1.4)*7+'%)'});
+ /* ticket and stub */
+ const p=clamp(y/(VH*.8)),q=ease(clamp((p-.03)/.5));
+ const sway=reduce?0:Math.sin(t*.7)*1.6,rot=lerp(-4,-1,p)+sway+clamp(vel*.06,-4,4),sc=1-.3*p,ty=-p*VH*.16+(reduce?0:Math.sin(t*.9)*5);
+ const ry=px*14+(reduce?0:Math.sin(t*.5)*5),rx=-py*10;
+ if(p<1.2){tk.style.transform='translateY('+ty.toFixed(1)+'px) rotateX('+rx.toFixed(1)+'deg) rotateY('+ry.toFixed(1)+'deg) rotate('+rot.toFixed(2)+'deg) scale('+sc.toFixed(3)+')';
+  tk.style.opacity=(1-.72*p).toFixed(3);tk.style.filter=p>.02?'blur('+(p*5).toFixed(1)+'px)':'none';tk.style.setProperty('--g',(ry*2)+'deg');
+  sig.style.opacity=info.style.opacity=(1-p*1.6).toFixed(2);cue.style.opacity=(.75*(1-p*4)).toFixed(2)}
+ const r=rot*Math.PI/180,d=(mainH/2+stubH/2+2)*sc,ax=baseX-Math.sin(r)*d,ay=baseY+ty+Math.cos(r)*d;
+ const w=lerp(W*sc,dockW,q),h=lerp(stubH*sc,dockH,q),cx=lerp(ax,dockX,q),cy=lerp(ay,dockY,q)-Math.sin(q*Math.PI)*VH*.05;
+ const sr=lerp(rot,0,q)+Math.sin(q*Math.PI)*-13;
+ stub.style.width=w.toFixed(1)+'px';stub.style.height=h.toFixed(1)+'px';stub.style.setProperty('--h',h.toFixed(1)+'px');
+ stub.style.transform='translate('+(cx-w/2).toFixed(1)+'px,'+(cy-h/2).toFixed(1)+'px) rotate('+sr.toFixed(2)+'deg)';
+ /* records */
+ const mid=VW/2;for(const el of recs){const b=el.getBoundingClientRect();if(b.bottom<-200||b.top>VH+200)continue;
+  const dd=clamp((b.left+b.width/2-mid)/(VW*.62),-1,1),ad=Math.abs(dd),s=el.firstElementChild;
+  s.style.transform='rotateY('+(dd*-26+px*8).toFixed(1)+'deg) rotateX('+(-py*6).toFixed(1)+'deg) scale('+(1-.16*ad).toFixed(3)+')';
+  s.style.setProperty('--out',(1-ad).toFixed(2));s.style.setProperty('--g',(dd*40)+'deg');el.style.opacity=(1-.45*ad).toFixed(2);
+  if(el===recs[0]&&ad<.25&&!sand.demo&&b.top<VH*.7){sand.demo=1;setTimeout(()=>gust(),500)}}
+ /* prints drift a little with scroll */
+ for(const el of prints){const b=el.getBoundingClientRect();if(b.bottom<0||b.top>VH)continue;const k=(b.top+b.height/2-VH/2)/VH;
+  el.style.transform='rotate(calc(var(--r) + '+(k*5).toFixed(2)+'deg)) translateY('+(k*-18).toFixed(1)+'px)'}
+ sandStep();requestAnimationFrame(frame)}
+const recs=$$('.rec'),prints=$$('.pr .ph');
+$$('.rv').forEach(el=>{new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){el.classList.add('in');o.disconnect()}},{threshold:.18}).observe(el)});
+/* sand on the cover: grains scatter under the finger and drift back */
+const sand={el:$('#sand'),cv:$('#sand canvas'),zone:$('#sand .zone'),pts:[],live:0,ptr:null,demo:0};
+const sx=sand.cv.getContext('2d');
+function sandSize(){const s=sand.el.offsetWidth,dpr=Math.min(2,devicePixelRatio||1);sand.cv.width=sand.cv.height=Math.round(s*dpr);sand.k=sand.cv.width/sand.S;sand.live=3}
+fetch('sand.json').then(r=>r.json()).then(d=>{sand.S=d.s;sand.pts=d.p.map(([x,y,c])=>({hx:x+.5,hy:y+.5,x:x+.5,y:y+.5,vx:0,vy:0,c,m:.6+Math.random()*.8}));sandSize();addEventListener('resize',sandSize)});
+function zonePos(e){const b=sand.el.getBoundingClientRect();return{x:(e.clientX-b.left)/b.width*sand.S,y:(e.clientY-b.top)/b.height*sand.S}}
+sand.zone.addEventListener('pointerdown',e=>{sand.ptr=zonePos(e);sand.zone.setPointerCapture(e.pointerId);sand.live=240;$('.tip').style.opacity=0});
+sand.zone.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||sand.ptr){const n=zonePos(e);n.dx=sand.ptr?n.x-sand.ptr.x:0;n.dy=sand.ptr?n.y-sand.ptr.y:0;sand.ptr=n;sand.live=240}});
+const endp=()=>{sand.ptr=null};sand.zone.addEventListener('pointerup',endp);sand.zone.addEventListener('pointercancel',endp);sand.zone.addEventListener('pointerleave',endp);
+function gust(){for(const p of sand.pts){p.vx+=(Math.random()-.2)*2.2*p.m;p.vy+=(Math.random()-.6)*1.4*p.m}sand.live=300}
+function sandStep(){if(!sand.pts.length||sand.live<=0)return;sand.live--;const P=sand.ptr,k=sand.k,R=15;
+ sx.clearRect(0,0,sand.cv.width,sand.cv.height);const sz=Math.max(1.5,k*1.25);
+ for(const p of sand.pts){
+  if(P){const dx=p.x-P.x,dy=p.y-P.y,d2=dx*dx+dy*dy;if(d2<R*R){const d=Math.sqrt(d2)||1,f=(1-d/R)*1.5*p.m;p.vx+=dx/d*f+(P.dx||0)*.12;p.vy+=dy/d*f+(P.dy||0)*.12}}
+  p.vx+=(p.hx-p.x)*.006*p.m;p.vy+=(p.hy-p.y)*.006*p.m;p.vx*=.9;p.vy*=.9;p.x+=p.vx;p.y+=p.vy;
+  sx.fillStyle=p.c;sx.fillRect(p.x*k-sz/2,p.y*k-sz/2,sz,sz)}
+ if(P){P.dx=P.dy=0}}
+document.fonts.ready.then(()=>{measure();requestAnimationFrame(frame)});
+</script></body></html>

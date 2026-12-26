@@ -239,51 +239,100 @@ function sandStep(){if(!sand.pts.length||sand.live<=0)return;sand.live--;const P
   p.vx+=(p.hx-p.x)*.006*p.m;p.vy+=(p.hy-p.y)*.006*p.m;p.vx*=.9;p.vy*=.9;p.x+=p.vx;p.y+=p.vy;
   sx.fillStyle=p.c;sx.fillRect(p.x*k-sz/2,p.y*k-sz/2,sz,sz)}
  if(P){P.dx=P.dy=0}}
-/* sand pours from the top of the screen in thin streams, near grains big and fast, far ones small and slow, and heaps up at the bottom */
+/* sand pours from the top of the screen. drawn on the graphics card: every grain is a small lit stone with its own shape, colour and glint,
+   near grains big and soft, far ones small and slow, and the heap at the bottom is shaded from its own slope */
 const fall={cv:$('#fall'),g:[],want:0,amt:0,h:null,ptr:null,t:0,busy:0};
-const fc=fall.cv.getContext('2d'),SAND=['#d8c39a','#c9ae7e','#b59868','#a5875a','#e6d7b6','#8f7348'],CW=3;
+const CW=3,MAXG=7000,SAND=['#d8c39a','#c9ae7e','#b59868','#a5875a','#e6d7b6','#8f7348'];
+const gl=fall.cv.getContext('webgl',{alpha:true,antialias:false,premultipliedAlpha:true}),fc=gl?null:fall.cv.getContext('2d');
+let GP,HP,gbuf,hbuf,htex,garr,harr;
+function prog(v,f){const mk=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn(gl.getShaderInfoLog(o));return o};
+ const pr=gl.createProgram();gl.attachShader(pr,mk(gl.VERTEX_SHADER,v));gl.attachShader(pr,mk(gl.FRAGMENT_SHADER,f));gl.linkProgram(pr);return pr}
+if(gl){
+ GP=prog(`attribute vec4 a;uniform vec2 R;uniform float D;varying float z;varying float sd;
+  void main(){z=a.z;sd=a.w;gl_Position=vec4(a.x/R.x*2.-1.,1.-a.y/R.y*2.,0.,1.);
+   gl_PointSize=(z>1.4?z*5.2:1.1+z*2.5)*D;}`,
+  `precision mediump float;varying float z;varying float sd;
+  void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),an=atan(p.y,p.x);
+   float rad=.74+.17*sin(an*3.+sd*40.)+.08*sin(an*5.+sd*90.);
+   float soft=z>1.4?.75:.22;float al=smoothstep(rad,rad-soft,r);if(al<.01)discard;
+   vec3 n=normalize(vec3(p,sqrt(max(0.,1.-r*r))));vec3 L=normalize(vec3(-.55,-.7,.55));
+   float df=max(dot(n,L),0.);
+   float k=fract(sd*7.13);vec3 c=mix(vec3(.74,.58,.36),vec3(.95,.86,.66),k);
+   float t=fract(sd*13.7);if(t<.09)c=vec3(.38,.28,.17);else if(t>.93)c=vec3(1.,.97,.9);else if(t>.86)c=vec3(.86,.6,.38);
+   c*=.42+.85*df;c+=pow(max(dot(reflect(-L,n),vec3(0.,0.,1.)),0.),18.)*step(.55,fract(sd*31.3))*.7;
+   al*=z>1.4?.5:mix(.55,1.,clamp(z,0.,1.));gl_FragColor=vec4(c*al,al);}`);
+ HP=prog(`attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`,
+  `precision highp float;uniform sampler2D T;uniform vec2 R;uniform float D,N,C;
+  float hh(float x){float f=x/C;float i=floor(f);vec4 A=texture2D(T,vec2((i+.5)/N,.5)),B=texture2D(T,vec2((i+1.5)/N,.5));
+   return mix(A.r*255.+A.g,B.r*255.+B.g,fract(f));}
+  float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+  float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+  void main(){vec2 q=gl_FragCoord.xy/D;float H=hh(q.x);if(q.y>H+1.)discard;float d=H-q.y;
+   float s=(hh(q.x+3.)-hh(q.x-3.))/6.;vec2 nn=normalize(vec2(-s,1.));float lit=clamp(dot(nn,normalize(vec2(-.62,.78))),0.,1.);
+   float sh=mix(.35+.85*lit,.72,smoothstep(0.,46.,d));
+   vec2 g=floor(gl_FragCoord.xy/max(1.,D*.75));float a1=h1(g),a2=h1(g*1.7+9.);
+   float pat=vn(q*.045)*.6+vn(q*.16+7.)*.4;
+   vec3 c=mix(vec3(.66,.51,.31),vec3(.9,.78,.56),pat*.55+a1*.45);
+   if(a2<.045)c*=.6;if(a2>.95)c=mix(c,vec3(1.,.96,.88),.7);
+   c*=sh;c*=1.-.07*sin((d+vn(q*.06)*14.)*.42);
+   c+=smoothstep(4.,0.,d)*.22*lit;c+=step(.992,h1(g+3.3))*lit*.5;
+   c*=mix(1.,.6,smoothstep(0.,170.,d));
+   float al=smoothstep(H+1.,H-.6,q.y);gl_FragColor=vec4(c*al,al);}`);
+ gbuf=gl.createBuffer();hbuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,hbuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ garr=new Float32Array(MAXG*4);gl.bindBuffer(gl.ARRAY_BUFFER,gbuf);gl.bufferData(gl.ARRAY_BUFFER,garr.byteLength,gl.DYNAMIC_DRAW);
+ htex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,htex);[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST));
+ [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(k=>gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE));
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(0,0,0,0)}
 function fallSize(){const d=Math.min(2,devicePixelRatio||1);fall.d=d;fall.cv.width=Math.round(innerWidth*d);fall.cv.height=Math.round(innerHeight*d);
- const n=Math.ceil(innerWidth/CW)+1,o=fall.h;fall.h=new Float32Array(n);if(o)for(let i=0;i<n;i++)fall.h[i]=o[Math.min(o.length-1,Math.round(i*o.length/n))]||0;fall.busy=2}
+ const n=Math.ceil(innerWidth/CW)+2,o=fall.h;fall.h=new Float32Array(n);if(o)for(let i=0;i<n;i++)fall.h[i]=o[Math.min(o.length-1,Math.round(i*o.length/n))]||0;
+ harr=new Uint8Array(n*4);if(gl)gl.viewport(0,0,fall.cv.width,fall.cv.height);fall.busy=2}
 fallSize();addEventListener('resize',fallSize);
 addEventListener('pointerdown',e=>{fall.ptr={x:e.clientX,y:e.clientY}},{passive:true});
-addEventListener('pointermove',e=>{if(fall.ptr||e.pointerType==='mouse')fall.ptr={x:e.clientX,y:e.clientY,m:e.pointerType==='mouse'}},{passive:true});
+addEventListener('pointermove',e=>{if(fall.ptr||e.pointerType==='mouse')fall.ptr={x:e.clientX,y:e.clientY}},{passive:true});
 ['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{if(e.pointerType!=='mouse')fall.ptr=null},{passive:true}));
-function fallStep(){const F=fall,w=innerWidth,H=innerHeight,h=F.h,n=h.length;
+function wipe(){if(gl)gl.clear(gl.COLOR_BUFFER_BIT);else fc.clearRect(0,0,fall.cv.width,fall.cv.height)}
+function fallStep(){const F=fall,w=innerWidth,H=innerHeight,h=F.h,n=h.length,G=F.g;
  F.amt+=(F.want-F.amt)*.04;if(reduce)F.amt=0;
- let top=0;for(let i=0;i<n;i++)if(h[i]>top)top=h[i];
- if(F.amt<.02&&!F.g.length&&top<.5){if(F.busy){fc.clearRect(0,0,F.cv.width,F.cv.height);F.busy=0}return}
- F.busy=1;F.t+=.016;const loud=playing()&&!au.muted?1.9:1,cap=Math.min(H*.215,185);
- /* pour */
- if(F.amt>.05&&F.g.length<760){const k=Math.round(7*F.amt*loud*(w/390+.4));
-  for(let i=0;i<k;i++){const z=Math.random()<.04?1.5+Math.random()*.5:.3+Math.random()*.8,st=(Math.random()*6)|0;
-   const sx=Math.random()<.82?w*((st+.5)/6+Math.sin(F.t*(.21+st*.07)+st*2.1)*.13)+(Math.random()+Math.random()-1)*7*z:Math.random()*w;
-   F.g.push({x:sx,y:-8-Math.random()*30,vx:(Math.random()-.5)*.3,vy:1+Math.random()*2,z,c:(Math.random()*SAND.length)|0})}}
- /* move, land */
- const P=F.ptr;let sum=0;for(let i=0;i<n;i++)sum+=h[i];const full=sum/n>cap*.7;
- for(let i=F.g.length-1;i>=0;i--){const p=F.g[i];p.vy=Math.min(p.vy+.28*p.z,11*p.z+2);
-  if(P){const dx=p.x-P.x,dy=p.y-P.y,d2=dx*dx+dy*dy;if(d2<5200){const d=Math.sqrt(d2)||1,f=(1-d/72)*2.6;p.vx+=dx/d*f;p.vy+=dy/d*f*.4}}
+ let top=0,sum=0;for(let i=0;i<n;i++){if(h[i]>top)top=h[i];sum+=h[i]}
+ if(F.amt<.02&&!G.length&&top<.5){if(F.busy){wipe();F.busy=0}return}
+ F.busy=1;F.t+=.016;const loud=playing()&&!au.muted?1.8:1,cap=Math.min(H*.215,185),full=sum/n>cap*.7,many=gl?MAXG-200:760;
+ /* pour: six thin streams that wander, and a little loose sand between them */
+ if(F.amt>.05&&G.length<many){const k=Math.round((gl?30:7)*F.amt*loud*(w/390*.6+.4));
+  for(let i=0;i<k;i++){const z=Math.random()<.025?1.5+Math.random()*.5:.25+Math.random()*.85,st=(Math.random()*6)|0;
+   const x=Math.random()<.86?w*((st+.5)/6+Math.sin(F.t*(.21+st*.07)+st*2.1)*.13)+(Math.random()+Math.random()+Math.random()-1.5)*6*z:Math.random()*w;
+   G.push({x,y:-6-Math.random()*40,vx:(Math.random()-.5)*.3,vy:1+Math.random()*2,z,s:Math.random(),b:0})}}
+ /* fall, get pushed by a finger, land and sometimes bounce */
+ const P=F.ptr;
+ for(let i=G.length-1;i>=0;i--){const p=G[i];p.vy=Math.min(p.vy+.26*p.z,9*p.z+3);
+  p.vx+=Math.sin(p.y*.021+p.s*40+F.t*1.3)*.012;
+  if(P){const dx=p.x-P.x,dy=p.y-P.y,d2=dx*dx+dy*dy;if(d2<6400){const d=Math.sqrt(d2)||1,f=(1-d/80)*2.8;p.vx+=dx/d*f;p.vy+=dy/d*f*.45}}
   p.vx*=.97;p.x+=p.vx;p.y+=p.vy;
-  const c=Math.max(0,Math.min(n-1,(p.x/CW)|0));
-  if(p.y>=H-h[c]){if(F.amt>.3&&!full&&p.z<1.4)h[c]+=1.5*p.z+.5;F.g[i]=F.g[F.g.length-1];F.g.pop()}
-  else if(p.x<-20||p.x>w+20){F.g[i]=F.g[F.g.length-1];F.g.pop()}}
+  const c=Math.max(0,Math.min(n-1,(p.x/CW)|0));let gone=p.x<-20||p.x>w+20;
+  if(p.y>=H-h[c]&&p.vy>0){if(p.z<1.4&&!p.b&&Math.random()<.16&&p.vy>4){p.b=1;p.y=H-h[c]-1;p.vy=-p.vy*(.12+Math.random()*.2);p.vx+=(Math.random()-.5)*3}
+   else{if(F.amt>.3&&!full&&p.z<1.4)h[c]+=(gl?.8*p.z+.25:1.5*p.z+.5);gone=true}}
+  if(gone){G[i]=G[G.length-1];G.pop()}}
  /* the heap slides like sand, sinks away when we leave, and a finger digs into it */
  for(let k=0;k<3;k++)for(let i=1;i<n;i++){const d=h[i]-h[i-1];if(d>1.6){const m=(d-1.6)*.5;h[i]-=m;h[i-1]+=m}else if(d<-1.6){const m=(-d-1.6)*.5;h[i]+=m;h[i-1]-=m}}
+ for(let i=1;i<n-1;i++)h[i]+=(h[i-1]+h[i+1]-2*h[i])*.11;
  if(F.amt<.3)for(let i=0;i<n;i++)h[i]=Math.max(0,h[i]-1.4-h[i]*.03);
  if(P&&P.y>H-top-26){const c=(P.x/CW)|0,R=11;for(let j=-R;j<=R;j++){const i=c+j;if(i<1||i>n-2)continue;const lim=Math.max(0,H-P.y-18+Math.abs(j)*1.5);
    if(h[i]>lim){const m=(h[i]-lim)*.5;h[i]-=m;const o=Math.max(1,Math.min(n-2,c+(j<0?-R-2:R+2)));h[o]+=m}}}
- /* draw */
- const d=F.d;fc.setTransform(d,0,0,d,0,0);fc.clearRect(0,0,w,H);
- for(let ci=0;ci<SAND.length;ci++){fc.fillStyle=SAND[ci];
-  for(const p of F.g){if(p.c!==ci)continue;
-   if(p.z>1.4){const s=p.z*1.9;fc.globalAlpha=.55;fc.beginPath();fc.ellipse(p.x,p.y,s,s*1.3,0,0,6.3);fc.fill()}
-   else{const s=.9+p.z*1.9;fc.globalAlpha=.4+p.z*.55;fc.fillRect(p.x-s/2,p.y-s/2,s,s*(1+p.vy*.07))}}}
- fc.globalAlpha=1;
- if(top>.5){const gr=fc.createLinearGradient(0,H-top,0,H);gr.addColorStop(0,'#dcc8a0');gr.addColorStop(.5,'#c2a676');gr.addColorStop(1,'#8f7348');
-  fc.fillStyle=gr;fc.beginPath();fc.moveTo(0,H);for(let i=0;i<n;i++)fc.lineTo(i*CW,H-h[i]);fc.lineTo(w,H);fc.closePath();fc.fill();
-  fc.save();fc.clip();fc.fillStyle=F.pat||(F.pat=speck());fc.globalAlpha=.55;fc.fillRect(0,H-top,w,top);fc.restore();
-  fc.globalAlpha=.5;fc.fillStyle='#f3e7cb';for(let i=0;i<n;i+=1)if(h[i]>1)fc.fillRect(i*CW,H-h[i],CW,1.2);fc.globalAlpha=1}}
-function speck(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
- for(let i=0;i<520;i++){x.fillStyle=SAND[(Math.random()*SAND.length)|0];x.globalAlpha=.35+Math.random()*.6;x.fillRect(Math.random()*64,Math.random()*64,1.4,1.4)}return fc.createPattern(c,'repeat')}
+ gl?drawGL(w,H,top):draw2d(w,H,top)}
+function drawGL(w,H,top){const F=fall,h=F.h,n=h.length,G=F.g,d=F.d;gl.clear(gl.COLOR_BUFFER_BIT);
+ if(top>.5){for(let i=0;i<n;i++){const v=Math.min(254.99,h[i]);harr[i*4]=v|0;harr[i*4+1]=(v-(v|0))*255}
+  gl.useProgram(HP);gl.bindTexture(gl.TEXTURE_2D,htex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,n,1,0,gl.RGBA,gl.UNSIGNED_BYTE,harr);
+  gl.uniform2f(gl.getUniformLocation(HP,'R'),w,H);gl.uniform1f(gl.getUniformLocation(HP,'D'),d);gl.uniform1f(gl.getUniformLocation(HP,'N'),n);gl.uniform1f(gl.getUniformLocation(HP,'C'),CW);
+  gl.bindBuffer(gl.ARRAY_BUFFER,hbuf);const a=gl.getAttribLocation(HP,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+  gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,F.cv.width,Math.ceil((top+3)*d));gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST)}
+ const m=Math.min(G.length,MAXG);if(!m)return;for(let i=0;i<m;i++){const p=G[i],o=i*4;garr[o]=p.x;garr[o+1]=p.y;garr[o+2]=p.z;garr[o+3]=p.s}
+ gl.useProgram(GP);gl.bindBuffer(gl.ARRAY_BUFFER,gbuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,garr.subarray(0,m*4));
+ const a=gl.getAttribLocation(GP,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,0,0);
+ gl.uniform2f(gl.getUniformLocation(GP,'R'),w,H);gl.uniform1f(gl.getUniformLocation(GP,'D'),d);gl.drawArrays(gl.POINTS,0,m)}
+/* plain drawing, only for a browser with no graphics card access */
+function draw2d(w,H,top){const F=fall,h=F.h,n=h.length,d=F.d;fc.setTransform(d,0,0,d,0,0);fc.clearRect(0,0,w,H);
+ for(const p of F.g){fc.fillStyle=SAND[(p.s*SAND.length)|0];const s=.9+p.z*1.9;fc.globalAlpha=.4+Math.min(1,p.z)*.55;fc.fillRect(p.x-s/2,p.y-s/2,s,s)}
+ fc.globalAlpha=1;if(top>.5){const gr=fc.createLinearGradient(0,H-top,0,H);gr.addColorStop(0,'#dcc8a0');gr.addColorStop(1,'#8f7348');
+  fc.fillStyle=gr;fc.beginPath();fc.moveTo(0,H);for(let i=0;i<n;i++)fc.lineTo(i*CW,H-h[i]);fc.lineTo(w,H);fc.closePath();fc.fill()}}
 /* a piece of the song plays here, inside the page */
 const au=new Audio();au.preload='none';au.src='nasich_clip.mp3';const playb=$('#playb');let auto=0,open=0;
 const playing=()=>!au.paused&&!au.ended;

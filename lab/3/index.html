@@ -103,8 +103,7 @@ float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vnoise(p);p=p*2.03+17.1;a*=.5;}return s;}
 vec2 fy(vec2 u){return vec2(u.x,1.-u.y);}
 vec3 finish(vec3 c,vec2 uv,float vig){
- vec2 q=uv-.5;c*=1.-vig*dot(q,q)*1.5;
- c+=(hash12(gl_FragCoord.xy+fract(uTime)*91.7)-.5)*.035;
+ 
  return max(c,0.);}
 `;
 const SIMR=`uniform sampler2D uSim;uniform float uEnc;
@@ -132,10 +131,8 @@ void main(){
  float lum=dot(col,vec3(.3,.6,.1));
  col*=smoothstep(1.02,.6,iuv.y)*smoothstep(-.02,.03,iuv.y);
  vec2 lv=(uv-uLight)*vec2(asp,1.);float lf=exp(-dot(lv,lv)*2.4);
- col*=.5+1.05*lf;
- col+=pow(lum,2.2)*lf*vec3(1.,.82,.6)*.45;
- col+=rl*vec3(1.,.8,.55)*(.11+lum*.8);
- col=col*vec3(.94,1.01,.97)+vec3(.006,.022,.019)*(1.-lum);
+ col*=1.+.05*lf;
+ col+=rl*vec3(1.)*(.03+lum*.22);
  vec2 tuv=suv+uPar*vec2(.007,.005);
  vec4 t=texture(uText,tuv);
  vec2 so=normalize(lv+1e-4)*.006/vec2(asp,1.);
@@ -174,15 +171,15 @@ void main(){
  iuv.y+=crowd*uBeat*.0045*(.5+vnoise(vec2(iuv.x*26.,2.)));
  iuv+=(vec2(haze,haze2)-.5)*.004;
  vec3 col=texture(uImg,clamp(iuv,vec2(.002),vec2(.998))).rgb;
- col*=1.+.09*uBeat;
+ col*=1.+.025*uBeat;
  vec3 bg=vec3(.085,.04,.016)+vec3(.16,.075,.025)*haze*smoothstep(1.,.3,uv.y);
  float fade=smoothstep(1.,.56,iuv.y)*mix(1.,.3,smoothstep(.5,.92,uv.y));
  col=mix(bg,col,fade);
  {vec2 tc=(uv-vec2(.5,.64))*vec2(asp*1.3,1.7);col*=1.-.62*exp(-dot(tc,tc)*5.)*smoothstep(.7,1.2,asp);}
- col+=bm*.42;
+ col+=bm*.13*(1.-.6*dot(col,vec3(.3,.6,.1)));
  vec2 tv=(uv-uTouch.xy)*vec2(asp,1.);
  float fl=uTouch.z*(exp(-dot(tv,tv)*90.)*.9+exp(-dot(tv,tv)*9.)*.1+exp(-tv.y*tv.y*1400.-tv.x*tv.x*7.)*.38);
- col+=fl*vec3(1.,.82,.55);
+ col+=fl*vec3(1.,.9,.75)*.35;
  // ticket strip : under-panel, text, paper
  vec2 sl=(uv-uStrip.xy)*vec2(asp,1.);float ca=cos(.035),sa=sin(.035);sl=vec2(ca*sl.x-sa*sl.y,sa*sl.x+ca*sl.y);
  vec2 l=sl/(2.*uStrip.zw)+.5;
@@ -202,8 +199,7 @@ void main(){
  vec3 pc=mix(pk.rgb*keep+pt.rgb*torn*(1.-keep),vec3(.96,.93,.86),fib*.8*smoothstep(0.,.01,gap+away));
  pc*=.74+.6*bl+.35*fl;
  col=mix(col,pc,max(keep,torn));
- col+=bm*.14;
- col=mix(col,.8+.2*(1.-exp(-(col-.8)*2.2)),step(.8,col));
+
  o=vec4(finish(col,uv,.7),1.);
 }`;
 
@@ -269,7 +265,6 @@ vec3 src(vec2 uv){
  vec2 iu=uv*uMapS+uMapO;float out_=max(max(-iu.y,iu.y-1.),0.);
  vec3 c=textureLod(uImg,clamp(iu,vec2(.004),vec2(.996)),min(6.,out_*60.)).rgb;
  c*=mix(1.,.34,smoothstep(0.,.3,out_));
- c*=1.-.5*smoothstep(.62,.98,uv.y);
  vec4 t=texture(uText,uv);return c*(1.-t.a)+t.rgb;}
 float cAt(vec2 uvc){float c=max(simH(uvc),0.);
  c+=.13*exp(-pow((uvc.y-uWave)/.07,2.))*(.4+.6*hash12(floor(uvc*40.)));

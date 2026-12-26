@@ -80,7 +80,16 @@ section{position:relative}
  background:radial-gradient(circle,#e9e2d0 0 9%,#161616 9.5% 12%,#2b2b2b 12.5% 30%,#111 30.5% 31%,#262626 31.5% 52%,#0d0d0d 52.5% 53.5%,#222 54% 100%)}
 .sleeve .face{position:absolute;inset:0;border-radius:3px;overflow:hidden;background:#ddd center/cover}
 .sleeve canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.sleeve .zone{position:absolute;left:24%;top:6%;width:54%;height:54%;touch-action:none;cursor:crosshair}
+.sleeve .zone{position:absolute;left:23%;top:0;width:56%;height:58%;touch-action:none;cursor:crosshair}
+/* נסיך מחול: only the page itself, and sand that pours down the whole screen */
+.sleeve.page{transform-origin:50% 50%;filter:drop-shadow(0 18px 20px rgba(0,0,0,.45))}
+.sleeve.page .face{background:url(nasich_page.webp) center/cover;border-radius:0;inset:-11%}
+.sleeve.page .gl{display:none}
+#fall{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.rec .more{display:block;margin-top:10px;font-size:14px;opacity:.8;text-decoration:underline;text-underline-offset:3px}
+#playb{cursor:pointer;display:inline-flex;align-items:center;gap:9px}
+#playb i{width:0;height:0;border:solid transparent;border-width:7px 0 7px 11px;border-left-color:currentColor}
+#playb.on i{width:11px;height:13px;border:0;border-left:4px solid;border-right:4px solid}
 .rec h3{font-size:40px;line-height:1;margin-top:20px}
 .rec p{font-size:15px;opacity:.82;margin-top:6px;min-height:20px}
 .tip{font-size:22px;opacity:.75;margin-top:10px}
@@ -137,8 +146,8 @@ footer p{font-size:13px;opacity:.55;margin-top:14px}
 <section id="w2">
  <div class="hd rv"><h2 class="kar">המוזיקה</h2><p class="hand">בדיוק בזמן, שיר אחרי שיר</p></div>
  <div class="car" id="car">
-  <article class="rec"><div class="sleeve" id="sand"><i class="disc"></i><div class="face" style="background-image:url(nasich_clean.jpg)"><canvas></canvas><i class="gl"></i></div><i class="zone"></i></div>
-   <h3 class="hand">נסיך מחול</h3><p>השיר החדש</p><a class="btn solid" href="https://nasich-mechol.netlify.app/" target="_blank" rel="noopener">להאזנה</a>
+  <article class="rec"><div class="sleeve page" id="sand"><div class="face"><canvas></canvas><i class="gl"></i></div><i class="zone"></i></div>
+   <h3 class="hand">נסיך מחול</h3><p>השיר החדש</p><button class="btn solid" id="playb" aria-label="ניגון קטע מהשיר"><i></i><span>לשמוע קטע</span></button><a class="more" href="https://nasich-mechol.netlify.app/" target="_blank" rel="noopener">לשיר המלא</a>
    <div class="tip hand">אפשר לגעת בחול</div></article>
   <article class="rec"><div class="sleeve"><i class="disc"></i><div class="face" style="background-image:url(mefureret.jpg)"><i class="gl"></i></div></div>
    <h3 class="hand">מפוררת</h3><p>הסינגל הראשון מהאלבום</p><a class="btn solid" href="https://open.spotify.com/track/7LnzEMDhIwsJ0EfWWX3l00" target="_blank" rel="noopener">להאזנה</a></article>
@@ -161,6 +170,7 @@ footer p{font-size:13px;opacity:.55;margin-top:14px}
  <footer><span class="hand">נתראה בגריי</span><p>עידו ברטל · 2026</p></footer>
 </section>
 </main>
+<canvas id="fall" aria-hidden="true"></canvas>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -201,23 +211,23 @@ function frame(now){const t=now/1000,y=scrollY;vel=lerp(vel,y-sy,.2);sy=y;
  stub.style.width=w.toFixed(1)+'px';stub.style.height=h.toFixed(1)+'px';stub.style.setProperty('--h',h.toFixed(1)+'px');
  stub.style.transform='translate('+(cx-w/2).toFixed(1)+'px,'+(cy-h/2).toFixed(1)+'px) rotate('+sr.toFixed(2)+'deg)';
  /* records */
- const mid=VW/2;for(const el of recs){const b=el.getBoundingClientRect();if(b.bottom<-200||b.top>VH+200)continue;
+ const mid=VW/2;fall.want=0;for(const el of recs){const b=el.getBoundingClientRect();if(b.bottom<-200||b.top>VH+200)continue;
   const dd=clamp((b.left+b.width/2-mid)/(VW*.62),-1,1),ad=Math.abs(dd),s=el.firstElementChild;
   s.style.transform='rotateY('+(dd*-26+px*8).toFixed(1)+'deg) rotateX('+(-py*6).toFixed(1)+'deg) scale('+(1-.16*ad).toFixed(3)+')';
   s.style.setProperty('--out',(1-ad).toFixed(2));s.style.setProperty('--g',(dd*40)+'deg');el.style.opacity=(1-.45*ad).toFixed(2);
-  if(el===recs[0]&&ad<.25&&!sand.demo&&b.top<VH*.7){sand.demo=1;setTimeout(()=>gust(),500)}}
+  if(el===recs[0]){fall.want=ad<.3&&b.top<VH*.72&&b.bottom>VH*.3?1:0;if(ad<.25&&!sand.demo&&b.top<VH*.7){sand.demo=1;setTimeout(()=>gust(),500)}}}
  /* prints drift a little with scroll */
  for(const el of prints){const b=el.getBoundingClientRect();if(b.bottom<0||b.top>VH)continue;const k=(b.top+b.height/2-VH/2)/VH;
   el.style.transform='rotate(calc(var(--r) + '+(k*5).toFixed(2)+'deg)) translateY('+(k*-18).toFixed(1)+'px)'}
- sandStep();requestAnimationFrame(frame)}
+ sandStep();fallStep();requestAnimationFrame(frame)}
 const recs=$$('.rec'),prints=$$('.pr .ph,.cl .ph');
 $$('.rv').forEach(el=>{new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){el.classList.add('in');o.disconnect()}},{threshold:.18}).observe(el)});
 /* sand on the cover: grains scatter under the finger and drift back */
 const sand={el:$('#sand'),cv:$('#sand canvas'),zone:$('#sand .zone'),pts:[],live:0,ptr:null,demo:0};
 const sx=sand.cv.getContext('2d');
-function sandSize(){const s=sand.el.offsetWidth,dpr=Math.min(2,devicePixelRatio||1);sand.cv.width=sand.cv.height=Math.round(s*dpr);sand.k=sand.cv.width/sand.S;sand.live=3}
+function sandSize(){const s=sand.cv.offsetWidth,dpr=Math.min(2,devicePixelRatio||1);sand.cv.width=sand.cv.height=Math.round(s*dpr);sand.k=sand.cv.width/sand.S;sand.live=3}
 fetch('sand.json').then(r=>r.json()).then(d=>{sand.S=d.s;sand.pts=d.p.map(([x,y,c])=>({hx:x+.5,hy:y+.5,x:x+.5,y:y+.5,vx:0,vy:0,c,m:.6+Math.random()*.8}));sandSize();addEventListener('resize',sandSize)});
-function zonePos(e){const b=sand.el.getBoundingClientRect();return{x:(e.clientX-b.left)/b.width*sand.S,y:(e.clientY-b.top)/b.height*sand.S}}
+function zonePos(e){const b=sand.cv.getBoundingClientRect();return{x:(e.clientX-b.left)/b.width*sand.S,y:(e.clientY-b.top)/b.height*sand.S}}
 sand.zone.addEventListener('pointerdown',e=>{sand.ptr=zonePos(e);sand.zone.setPointerCapture(e.pointerId);sand.live=240;$('.tip').style.opacity=0});
 sand.zone.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||sand.ptr){const n=zonePos(e);n.dx=sand.ptr?n.x-sand.ptr.x:0;n.dy=sand.ptr?n.y-sand.ptr.y:0;sand.ptr=n;sand.live=240}});
 const endp=()=>{sand.ptr=null};sand.zone.addEventListener('pointerup',endp);sand.zone.addEventListener('pointercancel',endp);sand.zone.addEventListener('pointerleave',endp);
@@ -229,5 +239,64 @@ function sandStep(){if(!sand.pts.length||sand.live<=0)return;sand.live--;const P
   p.vx+=(p.hx-p.x)*.006*p.m;p.vy+=(p.hy-p.y)*.006*p.m;p.vx*=.9;p.vy*=.9;p.x+=p.vx;p.y+=p.vy;
   sx.fillStyle=p.c;sx.fillRect(p.x*k-sz/2,p.y*k-sz/2,sz,sz)}
  if(P){P.dx=P.dy=0}}
+/* sand pours from the top of the screen in thin streams, near grains big and fast, far ones small and slow, and heaps up at the bottom */
+const fall={cv:$('#fall'),g:[],want:0,amt:0,h:null,ptr:null,t:0,busy:0};
+const fc=fall.cv.getContext('2d'),SAND=['#d8c39a','#c9ae7e','#b59868','#a5875a','#e6d7b6','#8f7348'],CW=3;
+function fallSize(){const d=Math.min(2,devicePixelRatio||1);fall.d=d;fall.cv.width=Math.round(innerWidth*d);fall.cv.height=Math.round(innerHeight*d);
+ const n=Math.ceil(innerWidth/CW)+1,o=fall.h;fall.h=new Float32Array(n);if(o)for(let i=0;i<n;i++)fall.h[i]=o[Math.min(o.length-1,Math.round(i*o.length/n))]||0;fall.busy=2}
+fallSize();addEventListener('resize',fallSize);
+addEventListener('pointerdown',e=>{fall.ptr={x:e.clientX,y:e.clientY}},{passive:true});
+addEventListener('pointermove',e=>{if(fall.ptr||e.pointerType==='mouse')fall.ptr={x:e.clientX,y:e.clientY,m:e.pointerType==='mouse'}},{passive:true});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{if(e.pointerType!=='mouse')fall.ptr=null},{passive:true}));
+function fallStep(){const F=fall,w=innerWidth,H=innerHeight,h=F.h,n=h.length;
+ F.amt+=(F.want-F.amt)*.04;if(reduce)F.amt=0;
+ let top=0;for(let i=0;i<n;i++)if(h[i]>top)top=h[i];
+ if(F.amt<.02&&!F.g.length&&top<.5){if(F.busy){fc.clearRect(0,0,F.cv.width,F.cv.height);F.busy=0}return}
+ F.busy=1;F.t+=.016;const loud=playing()&&!au.muted?1.9:1,cap=Math.min(H*.215,185);
+ /* pour */
+ if(F.amt>.05&&F.g.length<760){const k=Math.round(7*F.amt*loud*(w/390+.4));
+  for(let i=0;i<k;i++){const z=Math.random()<.04?1.5+Math.random()*.5:.3+Math.random()*.8,st=(Math.random()*6)|0;
+   const sx=Math.random()<.82?w*((st+.5)/6+Math.sin(F.t*(.21+st*.07)+st*2.1)*.13)+(Math.random()+Math.random()-1)*7*z:Math.random()*w;
+   F.g.push({x:sx,y:-8-Math.random()*30,vx:(Math.random()-.5)*.3,vy:1+Math.random()*2,z,c:(Math.random()*SAND.length)|0})}}
+ /* move, land */
+ const P=F.ptr;let sum=0;for(let i=0;i<n;i++)sum+=h[i];const full=sum/n>cap*.7;
+ for(let i=F.g.length-1;i>=0;i--){const p=F.g[i];p.vy=Math.min(p.vy+.28*p.z,11*p.z+2);
+  if(P){const dx=p.x-P.x,dy=p.y-P.y,d2=dx*dx+dy*dy;if(d2<5200){const d=Math.sqrt(d2)||1,f=(1-d/72)*2.6;p.vx+=dx/d*f;p.vy+=dy/d*f*.4}}
+  p.vx*=.97;p.x+=p.vx;p.y+=p.vy;
+  const c=Math.max(0,Math.min(n-1,(p.x/CW)|0));
+  if(p.y>=H-h[c]){if(F.amt>.3&&!full&&p.z<1.4)h[c]+=1.5*p.z+.5;F.g[i]=F.g[F.g.length-1];F.g.pop()}
+  else if(p.x<-20||p.x>w+20){F.g[i]=F.g[F.g.length-1];F.g.pop()}}
+ /* the heap slides like sand, sinks away when we leave, and a finger digs into it */
+ for(let k=0;k<3;k++)for(let i=1;i<n;i++){const d=h[i]-h[i-1];if(d>1.6){const m=(d-1.6)*.5;h[i]-=m;h[i-1]+=m}else if(d<-1.6){const m=(-d-1.6)*.5;h[i]+=m;h[i-1]-=m}}
+ if(F.amt<.3)for(let i=0;i<n;i++)h[i]=Math.max(0,h[i]-1.4-h[i]*.03);
+ if(P&&P.y>H-top-26){const c=(P.x/CW)|0,R=11;for(let j=-R;j<=R;j++){const i=c+j;if(i<1||i>n-2)continue;const lim=Math.max(0,H-P.y-18+Math.abs(j)*1.5);
+   if(h[i]>lim){const m=(h[i]-lim)*.5;h[i]-=m;const o=Math.max(1,Math.min(n-2,c+(j<0?-R-2:R+2)));h[o]+=m}}}
+ /* draw */
+ const d=F.d;fc.setTransform(d,0,0,d,0,0);fc.clearRect(0,0,w,H);
+ for(let ci=0;ci<SAND.length;ci++){fc.fillStyle=SAND[ci];
+  for(const p of F.g){if(p.c!==ci)continue;
+   if(p.z>1.4){const s=p.z*1.9;fc.globalAlpha=.55;fc.beginPath();fc.ellipse(p.x,p.y,s,s*1.3,0,0,6.3);fc.fill()}
+   else{const s=.9+p.z*1.9;fc.globalAlpha=.4+p.z*.55;fc.fillRect(p.x-s/2,p.y-s/2,s,s*(1+p.vy*.07))}}}
+ fc.globalAlpha=1;
+ if(top>.5){const gr=fc.createLinearGradient(0,H-top,0,H);gr.addColorStop(0,'#dcc8a0');gr.addColorStop(.5,'#c2a676');gr.addColorStop(1,'#8f7348');
+  fc.fillStyle=gr;fc.beginPath();fc.moveTo(0,H);for(let i=0;i<n;i++)fc.lineTo(i*CW,H-h[i]);fc.lineTo(w,H);fc.closePath();fc.fill();
+  fc.save();fc.clip();fc.fillStyle=F.pat||(F.pat=speck());fc.globalAlpha=.55;fc.fillRect(0,H-top,w,top);fc.restore();
+  fc.globalAlpha=.5;fc.fillStyle='#f3e7cb';for(let i=0;i<n;i+=1)if(h[i]>1)fc.fillRect(i*CW,H-h[i],CW,1.2);fc.globalAlpha=1}}
+function speck(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+ for(let i=0;i<520;i++){x.fillStyle=SAND[(Math.random()*SAND.length)|0];x.globalAlpha=.35+Math.random()*.6;x.fillRect(Math.random()*64,Math.random()*64,1.4,1.4)}return fc.createPattern(c,'repeat')}
+/* a piece of the song plays here, inside the page */
+const au=new Audio();au.preload='none';au.src='nasich_clip.mp3';const playb=$('#playb');let auto=0,open=0;
+const playing=()=>!au.paused&&!au.ended;
+function mark(){const on=playing()&&!au.muted;playb.classList.toggle('on',on);playb.lastChild.textContent=on?'לעצור':'לשמוע קטע'}
+['play','pause','ended'].forEach(n=>au.addEventListener(n,mark));
+function vol(to,ms,then){const from=au.volume,t0=performance.now();(function f(){const k=Math.min(1,(performance.now()-t0)/ms);try{au.volume=from+(to-from)*k}catch(e){}if(k<1)requestAnimationFrame(f);else then&&then()})()}
+function start(){au.muted=false;mark();au.volume=0;if(au.ended||au.currentTime>35)au.currentTime=0;return au.play().then(()=>vol(1,900))}
+function stop(){vol(0,500,()=>au.pause())}
+playb.onclick=()=>{auto=1;playing()&&!au.muted?stop():start().catch(()=>{})};
+/* the first real tap anywhere lets the browser play sound later, so the piece can start by itself when the song is on screen */
+function unlock(){if(open)return;open=1;if(!playing()){au.muted=true;au.play().then(()=>{if(au.muted){au.pause();au.currentTime=0;au.muted=false}}).catch(()=>{open=0})}}
+['pointerup','keydown'].forEach(n=>addEventListener(n,unlock,{passive:true}));
+setInterval(()=>{if(fall.want&&!auto&&open&&!document.hidden){auto=1;start().catch(()=>{auto=0})}else if(!fall.want&&playing()&&!au.muted&&au.volume>.99)stop()},400);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing())au.pause()});
 document.fonts.ready.then(()=>{measure();requestAnimationFrame(frame)});
 </script></body></html>

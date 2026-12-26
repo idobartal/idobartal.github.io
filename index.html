@@ -48,9 +48,13 @@ html.gl .ui{display:block}
   transition:color .7s,background-color .7s,border-color .7s}
 html.gl #buy{display:flex}
 #buy small{font-family:Asi,sans-serif;font-weight:600;font-size:12.5px;opacity:.8;letter-spacing:0}
-#buy{z-index:8;bottom:calc(7px + env(safe-area-inset-bottom))}
+/* the tickets button: the site's main action, full and clear in every station */
+#buy{z-index:8;bottom:calc(8px + env(safe-area-inset-bottom));height:54px;padding:0 24px;gap:12px;max-width:calc(100vw - 20px);
+  font-size:min(25px,6.3vw);color:#fff7ea;background:#f2600c;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 4px 14px #0000004d,inset 0 1px 0 #ffffff3d}
+#buy small{font-size:min(15.5px,4vw);opacity:1;padding-inline-start:12px;border-inline-start:1.5px solid #fff7ea8c;line-height:1.5}
+#buy:active{transform:translateX(-50%) scale(.97)}
 /* the bottom edge mirrors the tab strip: same material, holds the one action of the moment (tickets, or the film's controls) */
-#bbar{position:fixed;z-index:5;left:0;right:0;bottom:0;height:calc(60px + env(safe-area-inset-bottom));display:none;pointer-events:none;background:var(--cb,#00000059);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .7s}
+#bbar{position:fixed;z-index:5;left:0;right:0;bottom:0;height:calc(70px + env(safe-area-inset-bottom));display:none;pointer-events:none;background:var(--cb,#00000059);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .7s}
 html.gl #bbar{display:block}
 #tabs{position:fixed;z-index:9;top:0;left:0;right:0;padding-top:env(safe-area-inset-top);display:none;background:var(--tcb,var(--cb,#00000059));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .7s}
 html.gl #tabs{display:block}
@@ -66,7 +70,7 @@ html.gl .nb{display:flex}
 .nb svg{width:20px;height:20px}
 #rowL,#rowR{width:42px;height:42px;margin-top:-21px}
 #rowL{left:calc(8px + env(safe-area-inset-left))}#rowR{right:calc(8px + env(safe-area-inset-right))}
-#chev{left:50%;margin-left:-22px;bottom:calc(62px + env(safe-area-inset-bottom));width:44px;height:30px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:chev 1.9s ease-in-out infinite}
+#chev{left:50%;margin-left:-22px;bottom:calc(72px + env(safe-area-inset-bottom));width:44px;height:30px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:chev 1.9s ease-in-out infinite}
 #chev svg{width:28px;height:28px;stroke-width:3.2;filter:drop-shadow(var(--ds,0 1px 3px #000a))}
 @keyframes chev{0%,100%{transform:translateY(3px);opacity:.8}50%{transform:translateY(-4px);opacity:1}}
 #dots{position:fixed;z-index:5;left:50%;transform:translateX(-50%);display:none;direction:rtl;padding:0 6px;border-radius:999px;background:var(--cb,#00000059)}
@@ -93,7 +97,7 @@ html.gl body.film #buy,html.gl body.film a.hz[data-ws="8"]{display:none!importan
 body.pd #pv iframe{pointer-events:none}
 .cue{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px;border-radius:50%;background:#fff7ea;pointer-events:none}.cue:after{content:'';position:absolute;left:30px;top:23px;border:solid transparent;border-width:15px 0 15px 24px;border-left-color:#1a0f0b}
 #pcap,#pctl{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center;direction:rtl;opacity:0;pointer-events:none;will-change:opacity,transform}
-#pcap{gap:6px}#pctl{gap:10px;height:44px;bottom:calc(8px + env(safe-area-inset-bottom))}
+#pcap{gap:6px}#pctl{gap:10px;height:44px;bottom:calc(13px + env(safe-area-inset-bottom))}
 #pt{font-family:Ido,Asi,sans-serif;font-size:40px;line-height:1;text-align:center;white-space:nowrap;color:#1d0f0a;margin:0;padding:.16em 18px .52em;border-radius:13px;background:linear-gradient(170deg,#fffdf8,#f3e6d1);box-shadow:0 14px 30px rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.25);rotate:-1.6deg}
 #pt span{display:block;padding:0 3px;-webkit-text-stroke:.9px currentColor}
 #pr{display:block;font-size:.5em;line-height:1.15;margin:.28em auto 0;padding:0 3px;opacity:.82;white-space:normal;max-width:min(66vw,460px);text-wrap:balance}#pr:empty{display:none}
@@ -140,7 +144,7 @@ html.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!import
 <a id="zCall6" class="hz" data-ws="6" href="tel:*2033" draggable="false">הזמנת מופע להקה · חיוג *2033</a>
 <a id="zCall7" class="hz" data-ws="7" href="tel:+97239004500" draggable="false">משחק ומסחרי · חיוג 03-9004500</a>
 <i id="bbar" aria-hidden="true"></i>
-<a id="buy" href="https://grayclub.co.il/event/397/23118/" draggable="false">לרכישת כרטיסים <small>גריי · 4.2</small></a>
+<a id="buy" href="https://grayclub.co.il/event/397/23118/" draggable="false">לרכישת כרטיסים <small>גריי תל אביב · 4.2</small></a>
 <a id="zTear" class="hz w1" href="https://grayclub.co.il/event/397/23118/" draggable="false">לרכישת כרטיסים</a>
 <button id="zPlay" class="hz w2" type="button">לשמוע קטע</button>
 <a id="zFull" class="hz w2" href="https://nasich-mechol.netlify.app/" draggable="false">נסיך מחול · לשיר המלא</a>
@@ -349,9 +353,24 @@ void main(){
 /* world 3 : the cover that crumbles */
 const F3=HEAD+SIMR+`
 uniform sampler2D uImg,uText;uniform vec2 uMapS,uMapO;uniform float uCells;uniform vec3 uBg;
+/* the song takes the whole screen: beside and below the cover its own scene goes on (here the wall of the house and the brick path in front of the porch) */
+vec3 ext(vec2 iu){
+ float d=iu.y-1.;
+ if(iu.y<0.)return textureLod(uImg,vec2(clamp(iu.x,.01,.99),.006),3.).rgb;
+ if(d<0.){float b=fract(iu.y/.085);return vec3(.6,.51,.44)*(.9+.1*vnoise(vec2(iu.x*3.,floor(iu.y/.085))))*(1.-.35*smoothstep(.8,1.,b));}
+ float pz=log(1.+d*1.5)/1.5;vec2 b=vec2((iu.x-.5)/(1.+d*.45)/.112+40.,pz/.05);float row=floor(b.y);b.x+=.5*mod(row,2.);vec2 id=floor(b),f=fract(b);
+ float m=smoothstep(0.,.06,f.x)*smoothstep(1.,.94,f.x)*smoothstep(0.,.13,f.y)*smoothstep(1.,.87,f.y);
+ vec3 br=mix(vec3(.3,.16,.13),vec3(.46,.25,.19),hash12(id))*(.8+.4*vnoise(iu*vec2(38.,52.)))*(.88+.24*vnoise(iu*6.));
+ vec3 c=mix(vec3(.17,.13,.11),br,m*(.9+.1*vnoise(iu*150.)));
+ vec2 pc=iu*9.;vec2 pid=floor(pc);vec2 ph=hash22(pid);float pd=length((fract(pc)-.2-.6*ph)*vec2(1.,1.5));
+ float pm=step(.84,hash12(pid+3.))*(1.-smoothstep(.05,.075,pd))*smoothstep(1.5,.1,d);
+ c=mix(c,mix(vec3(.85,.42,.2),vec3(.82,.5,.45),ph.x),pm);
+ c*=mix(1.,.55,smoothstep(.1,1.4,d))*mix(.45,1.,smoothstep(0.,.14,d)); // the step throws its shadow on the first bricks
+ vec3 e=textureLod(uImg,vec2(clamp(iu.x,.01,.99),.992),2.).rgb;
+ return mix(e,c,smoothstep(0.,.025,d));}
 vec3 src(vec2 uv){
  vec2 iu=uv*uMapS+uMapO;
- vec3 c=(iu.x<0.||iu.x>1.||iu.y<0.||iu.y>1.)?gnd(uBg):texture(uImg,iu).rgb;
+ vec3 c=(iu.x<0.||iu.x>1.||iu.y<0.||iu.y>1.)?ext(iu):texture(uImg,iu).rgb;
  vec4 t=texture(uText,uv);return c*(1.-t.a)+t.rgb;}
 float cAt(vec2 uvc){float c=max(simH(uvc),0.);
  return clamp(c,0.,1.);}
@@ -390,10 +409,24 @@ void main(){
 /* world 4 : the cover that falls asleep while you hold it; the finger is a lamp in the dark */
 const F4=HEAD+`
 uniform sampler2D uImg,uText;uniform vec2 uMapS,uMapO;uniform vec3 uBg,uTouch;uniform float uLid;
+/* the room of the cover goes on: the dark wooden floor running toward us, the light of the window lying on it, the sheets of paper */
+vec3 ext(vec2 iu){float d=iu.y-1.;
+ if(iu.y<0.)return textureLod(uImg,vec2(clamp(iu.x,.01,.99),.006),3.).rgb;
+ if(d<0.)return vec3(.04,.045,.05)*(.8+.4*vnoise(iu*vec2(2.,9.)));
+ float px=(iu.x-.5)/(1.+d*.55);float bx=px/.085;float id=floor(bx),f=fract(bx);
+ vec3 wood=mix(vec3(.075,.055,.04),vec3(.13,.095,.065),hash12(vec2(id,2.)))*(.75+.5*vnoise(vec2(px*140.,d*9.+id*3.)));
+ wood*=smoothstep(0.,.05,f)*smoothstep(1.,.95,f)*.5+.5;
+ float pool=exp(-pow((iu.x-.5)/(.2+d*.35),2.))*exp(-d*2.2);
+ vec3 c=wood*(.5+2.6*pool)+vec3(.2,.17,.1)*pool*.25;
+ vec2 q=vec2(px/.2,d/.16)+3.;vec2 qi=floor(q);vec2 h=hash22(qi);vec2 l=fract(q)-.25-.5*h;float a=(h.x-.5)*2.;l=vec2(cos(a)*l.x-sin(a)*l.y,sin(a)*l.x+cos(a)*l.y);
+ float pm=step(.6,hash12(qi+9.))*step(abs(l.x),.14)*step(abs(l.y),.085);
+ c=mix(c,vec3(.5,.47,.4)*(.4+.9*pool),pm);
+ vec3 e=textureLod(uImg,vec2(clamp(iu.x,.01,.99),.992),2.).rgb;
+ return mix(e,c,smoothstep(0.,.07,d));}
 void main(){
  float asp=uRes.x/uRes.y;vec2 uv=vUv;
  vec2 iu=uv*uMapS+uMapO;
- vec3 col=(iu.x<0.||iu.x>1.||iu.y<0.||iu.y>1.)?gnd(uBg):texture(uImg,iu).rgb;
+ vec3 col=(iu.x<0.||iu.x>1.||iu.y<0.||iu.y>1.)?ext(iu):texture(uImg,iu).rgb;
  vec4 t=texture(uText,uv);col=col*(1.-t.a)+t.rgb;
  if(uLid>.001){
   float cv=cos((uv.x-.5)*PI);
@@ -414,7 +447,23 @@ void main(){
 /* world 5 : the cover that loses it under a moving finger and snaps back sane */
 const F5=HEAD+`
 uniform sampler2D uImg,uText;uniform vec2 uMapS,uMapO;uniform vec3 uBg,uTouch;
-vec3 im(vec2 iu){return (iu.x<0.||iu.x>1.||iu.y<0.||iu.y>1.)?gnd(uBg):texture(uImg,iu).rgb;}
+/* the bed of the cover goes on: the white duvet with its folds, in the same light */
+/* pieces of the cover's own clean duvet, laid one over the other with soft edges */
+vec4 pc(vec2 q,vec2 o){q=q/vec2(.21,.16)+o;vec2 id=floor(q),f=fract(q);vec2 h=hash22(id+o*7.3+2.);
+ vec2 w2=.5-.5*cos(f*6.2832);float w=w2.x*w2.y;w*=w*w;
+ return vec4(texture(uImg,vec2(.03,.4)+h*vec2(.09,.07)+f*vec2(.21,.16)).rgb,1.)*w;}
+vec3 duv(vec2 q){vec4 a=pc(q,vec2(0.))+pc(q,vec2(.5,0.))+pc(q,vec2(0.,.5))+pc(q,vec2(.5));return a.rgb/max(a.a,1e-4);}
+vec3 ext(vec2 iu){float d=iu.y-1.;
+ if(iu.y<0.)return textureLod(uImg,vec2(clamp(iu.x,.01,.99),.006),3.).rgb;
+ vec2 q=iu+vec2(.11,.07);
+ vec3 c=duv(q);
+ vec3 e=textureLod(uImg,clamp(iu,vec2(.06),vec2(.94)),mix(4.,6.,smoothstep(0.,.25,d))).rgb; // the light of the cover goes on over it
+ c*=e/.8*mix(1.,.52,smoothstep(.02,.4,d)); // the foot of the bed falls into shade, as on the cover
+ if(d<0.)return c;
+ vec3 m=texture(uImg,vec2(clamp(iu.x,.002,.998),1.-d)).rgb;
+ return mix(m,c,smoothstep(.01,.085,d));}
+#define OUT(u) (u.x<0.||u.x>1.||u.y<0.||u.y>1.)
+vec3 im(vec2 iu){return (iu.x<0.||iu.x>1.||iu.y<0.||iu.y>1.)?ext(iu):texture(uImg,iu).rgb;}
 void main(){
  float asp=uRes.x/uRes.y;vec2 uv=vUv;float K=uTouch.z;vec3 col;
  if(K>.003){
@@ -428,7 +477,9 @@ void main(){
   float a=(hash12(vec2(ts,5.))-.5)*.16*k;vec2 c=uv-uTouch.xy;c.x*=asp;c=vec2(cos(a)*c.x-sin(a)*c.y,sin(a)*c.x+cos(a)*c.y);c.x/=asp;
   vec2 su=uTouch.xy+c+off;
   vec2 g=vec2(.02+.03*r,.006*(r-.5))*k;
-  vec3 A=im((su+g)*uMapS+uMapO),B=im((su-g)*uMapS+uMapO),C=im(su*uMapS+uMapO);
+  vec2 ia=(su+g)*uMapS+uMapO,ib=(su-g)*uMapS+uMapO,ic=su*uMapS+uMapO;
+  bool oa=OUT(ia),ob=OUT(ib),oc=OUT(ic);vec3 E=(oa||ob||oc)?ext(ic):vec3(0.); // the bed around is worked out once
+  vec3 A=oa?E:texture(uImg,ia).rgb,B=ob?E:texture(uImg,ib).rgb,C=oc?E:texture(uImg,ic).rgb;
   col=vec3(A.r,C.g,B.b);
   col=mix(col,(A+B)*.5,.35*k);
  }else col=im(uv*uMapS+uMapO);
@@ -706,9 +757,9 @@ const CREAM='#fff7ea',ORANGE='#ff6d17',INK='#0f2430';
 const PALN=Math.max(0,Math.min(3,+Q.get('pal')||0));
 const SKY=[[.62,.79,.89],[.09,.27,.34]],ICE=[[.87,.94,.975],[.6,.77,.87]];
 const GND=[null,
- {0:SKY,3:SKY,4:SKY,5:SKY,7:SKY,8:SKY},
- {0:[ICE[0],[.2,.43,.6]],3:ICE,4:ICE,5:ICE,7:ICE,8:ICE},
- {0:[[.66,.82,.93],[.16,.4,.62]],3:[[.76,.91,.5],[.17,.47,.3]],4:[[.5,.86,.82],[.06,.33,.38]],5:[[.99,.76,.85],[.8,.36,.58]],7:[[.82,.77,.96],[.4,.34,.7]],8:[[.6,.8,.9],[.09,.28,.36]]}][PALN];
+ {0:SKY,7:SKY,8:SKY},
+ {0:[ICE[0],[.2,.43,.6]],7:ICE,8:ICE},
+ {0:[[.66,.82,.93],[.16,.4,.62]],7:[[.82,.77,.96],[.4,.34,.7]],8:[[.6,.8,.9],[.09,.28,.36]]}][PALN];
 const gndAt=(w,y)=>{const g=GND&&GND[w];if(!g)return null;const k=Math.max(0,Math.min(1,(y*.6+.25-.12)/.78)),e=k*k*(3-2*k);return g[0].map((a,i)=>a+(g[1][i]-a)*e)};
 const lightAt=(w,y)=>{const c=gndAt(w,y);return !!c&&c[0]*.3+c[1]*.6+c[2]*.1>.56};
 const tcol=(w,y)=>lightAt(w,y)?INK:CREAM;
@@ -720,11 +771,11 @@ function texts(){
  const u=U;
  drawText(0,c=>{
   c.fillStyle=tcol(0,.83);const s=fit(c,'עידו ברטל','700 %px Kar',112*u,W*.9);
-  const y=Math.min(H*.83,H-112);c.fillText('עידו ברטל',W/2,y);
+  const y=Math.min(H*.83,H-122);c.fillText('עידו ברטל',W/2,y);
 
  });
  // show
- const sw=Math.min(W*.74,286*u),shh=sw/2.42,y0=Math.min(H*.66,H-104-58*u-shh),sy=y0+58*u;
+ const sw=Math.min(W*.74,286*u),shh=sw/2.42,y0=Math.min(H*.66,H-114-58*u-shh),sy=y0+58*u;
  LY.strip={x:W/2-sw/2,y:sy,w:sw,h:shh};
  drawText(1,c=>{
   c.fillStyle=CREAM;fit(c,'בדיוק בזמן','700 %px Kar',76*u,W*.9);c.fillText('בדיוק בזמן',W/2,y0);
@@ -757,7 +808,7 @@ function texts(){
  // the three covers: small label, link, and the neighbours' names in his handwriting
  const cb=LY.cover.y+LY.cover.s;LY.listen={};
  for(let n=3;n<=5;n++)drawText(n,c=>{
-  const R=REC[n];c.fillStyle=tcol(n,.76);const ly=Math.min(cb+96*u,H-118);
+  const R=REC[n];c.fillStyle=CREAM;const ly=Math.min(cb+96*u,H-128);
 
   c.font='700 '+(52*u)+'px Kar';const lw=c.measureText('להאזנה').width;c.fillText('להאזנה',W/2+12*u,ly);arrow(c,W/2-lw/2-14*u,ly-17*u,26*u,-1);
 
@@ -822,7 +873,7 @@ function resize(){
   const sw=176,shh=Math.min(512,Math.round(sw/ASP));sand=simPair(sw,shh);
   const cw=56,chh=Math.min(256,Math.round(cw/ASP));crum=simPair(cw,chh)}
  if(IM.portrait){
-  IM.m0=mapFor(IM.portrait,.68,.43,40/H);IM.m6=mapFor(IM.corp,.4,.56,48/H,true);IM.m7=mapFor(IM.portrait,.52,.43,48/H,true);IM.m1=mapFor(IM.live,.58,.585,40/H);{const cy0=Math.max(52,Math.min(H*.085,72)),cs=Math.min(W,H*.62,H-118-100*U-cy0),cx=(W-cs)/2,cy=cy0;LY.cover={x:cx,y:cy,s:cs};IM.mc={S:[W/cs,H/cs],O:[-cx/cs,-cy/cs]}}
+  IM.m0=mapFor(IM.portrait,.68,.43,40/H);IM.m6=mapFor(IM.corp,.4,.56,48/H,true);IM.m7=mapFor(IM.portrait,.52,.43,48/H,true);IM.m1=mapFor(IM.live,.58,.585,40/H);{const cy0=(document.getElementById('tabs').offsetHeight||44),cs=Math.min(W,H*.62,H-128-100*U-cy0),cx=(W-cs)/2,cy=cy0;LY.cover={x:cx,y:cy,s:cs};IM.mc={S:[W/cs,H/cs],O:[-cx/cs,-cy/cs]}}
   texts();texts2();navMeasure();if(booted)setWorld(cur,true)}
 }
 

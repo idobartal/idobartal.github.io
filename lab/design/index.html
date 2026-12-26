@@ -529,22 +529,41 @@ void main(){
  o=vec4(finish(col,uv,0.),1.);
 }`;
 
-/* world 2 : a sand sculpture standing on the room's floor. it is made of grains: a finger knocks them loose, they fall and pile */
+/* world 2 : the sand of the song's own cover (a photograph of real sand) standing in the room. it is made of grains: a finger knocks them loose, they fall and gather on the floor */
 const FSC=HEAD+`
-uniform sampler2D uSand,uText;uniform vec4 uSc;uniform vec2 uGs;
-vec4 sd(vec2 g){return texture(uSand,clamp(g,vec2(.004),vec2(.996)));}
+uniform sampler2D uSand,uPho,uText;uniform vec4 uSc,uPk,uTl;uniform vec3 uGs;uniform float uLod;
+// the photograph: its colour in the left part of the picture, how much sand there is in the part beside it. it stands in the middle of the field of grains
+float phX(float x){return (x*uGs.x-uGs.z)/(uGs.x-2.*uGs.z);}
+vec3 phC(vec2 q,float l){return textureLod(uPho,vec2(clamp(phX(q.x),0.,1.)*uPk.x,clamp(q.y,0.,1.)),l).rgb;}
+float phA(vec2 q,float l){float x=phX(q.x);return textureLod(uPho,vec2(uPk.y+clamp(x,0.,1.)*uPk.x,clamp(q.y,0.,1.)),l).r*smoothstep(0.,.02,x)*smoothstep(1.,.96,x)*smoothstep(1.,.975,q.y);}
 void main(){vec2 uv=vUv;vec3 col=field(uv);
- vec2 g=(uv-uSc.xy)/uSc.zw;vec2 e=1./uGs;float inb=step(0.,g.y)*step(g.y,1.);
- float sh=0.;for(int i=1;i<=5;i++){sh+=sd(g-vec2(1.,.62)*e*float(i)*3.8).r*(1.2-.16*float(i));}
- col*=mix(vec3(1.),vec3(.6,.57,.54),.5*min(sh*.3,1.)*inb);
- vec4 s=sd(g);float m=smoothstep(.3,.7,s.r)*inb;
- float gx=sd(g+vec2(e.x*2.4,0.)).r-sd(g-vec2(e.x*2.4,0.)).r,gy=sd(g+vec2(0.,e.y*2.4)).r-sd(g-vec2(0.,e.y*2.4)).r;
- float rim=dot(vec2(gx,gy),vec2(.6,.8));
- vec3 sc=vec3(.93,.82,.64)*(.26+.8*s.g)*(1.+.5*rim);
- sc*=1.-.05*smoothstep(.36,.5,abs(fract(g.y*uGs.y/11.+.3*vnoise(g*vec2(9.,3.)))-.5)); // the layers the sand was packed in
- float n=hash12(floor(gl_FragCoord.xy/max(1.,uPx*.8))),n2=vnoise(gl_FragCoord.xy/(uPx*5.));
- sc*=.9+.13*n+.07*n2;sc+=step(.988,n)*.1;
- col=mix(col,sc,m);
+ vec2 g=(uv-uSc.xy)/uSc.zw;
+ // where it stands, the floor takes a little of its shade
+ {vec2 q=vec2((phX(g.x)-.5)/.62,(g.y-uPk.w)/.085);col*=mix(vec3(1.),vec3(.6,.57,.54),.2*exp(-2.2*dot(q,q)));}
+ if(g.x>0.&&g.x<1.&&g.y>0.&&g.y<1.){
+  vec2 e=1./uGs.xy,gc=g*uGs.xy;
+  // uSand, a cell of sand: r = the photograph still stands here, g = a loose grain in the same plane (its size), b = a loose grain in front
+  vec4 st=textureLod(uSand,g,0.);
+  // the sand lies a little proud of the wall: the room's one light throws its shadow down and to the right
+  vec2 o1=vec2(.5,.42)*e,o2=vec2(2.4,1.9)*e;
+  float s1=phA(g-o1,uLod+1.)*textureLod(uSand,g-o1,0.).r+textureLod(uSand,g-o1,.5).g;
+  float s2=phA(g-o2,uLod+3.)*textureLod(uSand,g-o2,1.5).r+textureLod(uSand,g-o2,2.).g;
+  col*=mix(vec3(1.),vec3(.6,.57,.54),.3*min(s1,1.)+.24*min(s2,1.));
+  // loose grains and the heaps they make: the same photographed sand, a seamless stretch of it (uTl), seen wherever grains are. its own grains shape the edge
+  vec4 lg=textureLod(uSand,g+(vec2(vnoise(gc*.62+3.),vnoise(gc*.62+23.))-.5)*1.7*e,0.);
+  vec3 mc=vec3(0.);vec2 la=vec2(0.);
+  if(lg.g+lg.b>.02){vec2 tq=uTl.xy+fract(gc/uPk.z+step(.5,vnoise(gc*.043+5.)+(hash12(floor(gc*.9))-.5)*.16)*vec2(.37,.59))*uTl.zw;
+   mc=textureLod(uPho,tq,uLod).rgb;float lm=dot(mc,vec3(.3,.6,.1)),lb=dot(textureLod(uPho,tq,uLod+2.2).rgb,vec3(.3,.6,.1));
+   la=smoothstep(vec2(.24),vec2(.4),lg.gb+((lb-.5)*1.3+(lm-lb)*.9)*(1.-smoothstep(vec2(.55),vec2(1.),lg.gb)))*smoothstep(0.,.05,g.x)*smoothstep(1.,.95,g.x);} // on a wide screen the field of grains has sides
+  col=mix(col,mc,la.x);
+  // the photograph itself, in front, wherever it has not been touched. where a cell was knocked off, whole grains go with it, not a square
+  vec3 hc=phC(g,uLod);float ha=phA(g,uLod),lum=dot(hc,vec3(.3,.6,.1));
+  float keep=smoothstep(.4,.6,st.r+(lum-.55)*.8*smoothstep(1.,.75,st.r)*smoothstep(0.,.25,st.r));
+  col=mix(col,hc,ha*keep);
+  // and what has fallen in front of it, with its own small shade on the sand behind
+  col*=mix(vec3(1.),vec3(.52,.47,.42),.34*min(1.,textureLod(uSand,g-vec2(1.1,.95)*e,.6).b*1.3)*(1.-la.y));
+  col=mix(col,mc,la.y);
+ }
  vec4 t=texture(uText,uv);col=col*(1.-t.a)+t.rgb;o=vec4(finish(col,uv,0.),1.);}`;
 
 /* the matter the worlds are made of: drag / tear / flow composite */
@@ -745,7 +764,8 @@ const LILAC='#c4adff',PEACH='#ffb29b',PINK='#ff94bd',BUTTER='#ffe58c';
 /* per world: [light above, light below] */
 const LIGHTS2={0:[LILAC,PEACH],1:[PEACH,BUTTER],2:[BUTTER,PEACH],3:[BUTTER,PINK],4:[PINK,LILAC],5:[LILAC,PEACH],6:[PINK,LILAC],7:[LILAC,BUTTER],8:[BUTTER,PINK]};
 // one pair of lights for the whole site (it read as six colour schemes when every station had its own); ?turn=1 brings the turning pairs back, ?ls= sets the strength
-for(const k in LIGHTS2)LIGHTS2[k]=['#fbf9f5','#ffe6c4']; // the room has one lightif(Q.has('ls'))PAL.ls=+Q.get('ls');
+for(const k in LIGHTS2)LIGHTS2[k]=['#fbf9f5','#ffe6c4']; // the room has one light
+if(Q.has('ls'))PAL.ls=+Q.get('ls');
 const GL3={base:hx(PAL.base),ink:hx(PAL.ink),acc:hx(PAL.acc)};for(const k in LIGHTS2)GL3[k]=LIGHTS2[k].map(hx);
 const INKC=PAL.ink,ACCINK=PAL.base;
 {const st=document.documentElement.style;st.setProperty('--base',PAL.base);st.setProperty('--fg',PAL.ink);st.setProperty('--gl',PAL.gl);st.setProperty('--gb',PAL.gb);st.setProperty('--bb',PAL.bb);st.setProperty('--bf',PAL.bf);
@@ -781,14 +801,15 @@ function texts(){
  });
  zone('zTear',LY.strip.x,LY.strip.y,sw,shh);
  // sand
- {const b=H-176,h=W*SND.GH/SND.GW;LY.sc={x:0,y:b-h,w:W,h}}
- drawText(2,c=>{ // the song's name in his own hand on the wall, the sculpture under it
+ {const as=TS.act*u,dh=54*u+38,h=Math.max(160,Math.min(H-118-dh-LY.top-4*u,W*SND.GH/SND.PG)),ly=H-118-Math.min(40*u,Math.max(0,H-118-dh-h-LY.top-4*u)*.4),dt=ly-dh+2,bot=dt-2,w=h*SND.PG/SND.GH,ce=w/SND.PG; // dots, action: the same distances as under the three covers
+  LY.dots2=dt;LY.sp={x:(W-w)/2,y:bot-h,w,h};LY.sc={x:(W-w)/2-SND.MX*ce,y:bot-h,w:SND.GW*ce,h}; // sp: the photograph ; sc: the whole field of grains
+ drawText(2,c=>{ // the song's name in his own hand, a word on either side of the crown
   c.fillStyle=INKC;LY.play={x:0,y:0,w:0,h:0};
-  const ty=LY.top+58*u;fit(c,'נסיך מחול','400 %px Ido',66*u,W*.8);c.fillText('נסיך מחול',W/2,ty);
-  c.font='700 '+(27*u)+'px Kar';const fw=c.measureText('לשיר המלא').width;
-  const fy2=ty+44*u;c.fillText('לשיר המלא',W/2+9*u,fy2);arrow(c,W/2-fw/2-8*u,fy2-8*u,15*u,-1);
-  LY.full={x:W/2-fw/2-36*u,y:fy2-32*u,w:fw+72*u,h:46*u};
- });
+  const cx=LY.sp.x+w*.489,hw=w*.125+9*u,m=15*u,sr=Math.min(170*u,W-m-(cx+hw)),sl=Math.min(170*u,cx-hw-m),z=Math.min(fit(c,'נסיך','400 %px Ido',74*u,sr),fit(c,'מחול','400 %px Ido',74*u,sl)),by=LY.sp.y+h*.178;
+  c.font='400 '+z+'px Ido';c.fillText('נסיך',cx+hw+sr/2,by);c.fillText('מחול',cx-hw-sl/2,by);
+  c.font='700 '+as+'px Kar';const lw=c.measureText('לשיר המלא').width;c.fillText('לשיר המלא',W/2+as*.3,ly);arrow(c,W/2-lw/2-as*.34,ly-as*.33,as*.52,-1);
+  LY.full={x:W/2-lw/2-50*u,y:ly-as*1.1,w:lw+100*u,h:as*1.5};
+ });}
  zone('zPlay',LY.play.x,LY.play.y,LY.play.w,LY.play.h);zone('zFull',LY.full.x,LY.full.y,LY.full.w,LY.full.h);
  // the three covers: the cover, the row of dots, one action
  const cb=LY.cover.y+LY.cover.s;LY.listen={};
@@ -893,62 +914,87 @@ function simStep(S,mode,seg,r){
  gl.uniform1f(PS.u.uOn,seg?1:0);if(seg)gl.uniform4f(PS.u.uSeg,seg[0],seg[1],seg[2],seg[3]);gl.uniform1f(PS.u.uR,r);
  gl.drawArrays(gl.TRIANGLES,0,3);const t=S.a;S.a=S.b;S.b=t}
 
-/* ---------------------------------------------------------------- the sand sculpture (world 2) */
-const SND=(()=>{const GW=240,GH=272,N=GW*GH,typ=new Uint8Array(N),shd=new Uint8Array(N),sup=new Uint8Array(N),vx=new Int8Array(N),seen=new Uint8Array(N),stack=new Int32Array(N),px=new Uint8Array(N*4);
- let t=null,dirty=true,active=0,tick=0,kind=Q.get('sand')==='man'?'man':'castle',touched=false;
- const cvs=document.createElement('canvas');cvs.width=GW;cvs.height=GH;const c=cvs.getContext('2d',{willReadFrequently:true});
- const G=v=>'rgb('+v+','+v+','+v+')';
- const hg=(x0,x1,a,b,d)=>{const g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(0,G(a));g.addColorStop(.32,G(b));g.addColorStop(1,G(d));return g};
- const rg=(x,y,r,a,b)=>{const g=c.createRadialGradient(x,y,r*.05,x,y,r);g.addColorStop(0,G(a));g.addColorStop(1,G(b));return g};
- function tower(x0,x1,y0,teeth){const w=x1-x0;c.fillStyle=hg(x0,x1,185,250,100);c.fillRect(x0,y0,w,166-y0);c.fillRect(x0-2,y0,w+4,7);
-  const tw=(w+4)/(teeth*2-1);for(let i=0;i<teeth;i++)c.fillRect(Math.round(x0-2+i*2*tw),y0-6,Math.round(tw),6)}
- function slit(x,y,w,h){c.fillStyle=G(78);c.beginPath();c.arc(x+w/2,y+w/2,w/2,Math.PI,0);c.lineTo(x+w,y+h);c.lineTo(x,y+h);c.closePath();c.fill()}
- function castle(){
-  c.fillStyle=hg(12,138,205,225,165);c.beginPath();c.ellipse(75,168,63,9,0,0,7);c.fill();
-  {const g=c.createLinearGradient(0,112,0,166);g.addColorStop(0,G(212));g.addColorStop(1,G(160));c.fillStyle=g;c.fillRect(37,112,76,56);
-   for(let x=39;x<111;x+=12)c.fillRect(x,106,6,6)}
-  tower(60,90,64,3);tower(22,46,86,3);tower(104,128,86,3);
-  c.fillStyle=G(120);c.fillRect(74,36,2,22);c.fillStyle=G(215);c.beginPath();c.moveTo(76,36);c.lineTo(90,41);c.lineTo(76,47);c.fill();
-  slit(67,138,16,30);slit(72,80,6,14);slit(31,104,5,13);slit(114,104,5,13);
-  c.fillStyle=G(160);c.fillRect(37,128,76,1.5)}
- function man(){
-  c.fillStyle=hg(14,136,205,225,165);c.beginPath();c.ellipse(75,168,60,9,0,0,7);c.fill();
-  c.fillStyle=rg(60,108,78,252,104);c.beginPath();c.moveTo(34,169);c.quadraticCurveTo(50,150,55,104);c.quadraticCurveTo(58,84,75,84);c.quadraticCurveTo(92,84,95,104);c.quadraticCurveTo(100,150,116,169);c.closePath();c.fill();
-  c.fillStyle=rg(65,53,42,252,108);c.beginPath();c.arc(75,64,24,0,7);c.fill();
-  {const g=c.createLinearGradient(56,0,94,0);g.addColorStop(0,G(210));g.addColorStop(.3,G(245));g.addColorStop(1,G(150));c.fillStyle=g;
-   c.beginPath();c.moveTo(56,47);c.lineTo(56,26);c.lineTo(64,37);c.lineTo(70,22);c.lineTo(75,35);c.lineTo(80,22);c.lineTo(86,37);c.lineTo(94,26);c.lineTo(94,47);c.closePath();c.fill();
-   c.fillStyle=G(170);c.fillRect(56,43,38,2)}
-  c.fillStyle=G(70);for(const x of[66,84]){c.beginPath();c.arc(x,62,3,0,7);c.fill()}
-  c.strokeStyle=G(82);c.lineWidth=2.4;c.lineCap='round';c.beginPath();c.arc(75,66,11,.2*Math.PI,.8*Math.PI);c.stroke();
-  c.fillStyle=G(92);for(const y of[104,121,138]){c.beginPath();c.arc(75,y,2.6,0,7);c.fill()}}
- function build(k){if(k)kind=k;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,GW,GH);c.setTransform(1.6,0,0,1.6,0,0);kind==='man'?man():castle();const d=c.getImageData(0,0,GW,GH).data;
-  for(let i=0;i<N;i++){const a=d[i*4+3]>110;typ[i]=a?1:0;shd[i]=a?d[i*4]:190;vx[i]=0}
-  for(let i=0;i<N;i++)sup[i]=(i+GW<N?typ[i+GW]>0:1)?1:0;
+/* ---------------------------------------------------------------- the sand (world 2): the photograph of the real sand on the song's cover, cell by cell.
+   two planes of loose grains: one in the plane of the castle, that lies on its walls and fills it, and one in front of it, for what a finger pushes out: that falls past the walls and gathers at their foot */
+const SND=(()=>{const PG=240,MX=40,GW=PG+2*MX,GH=248,N=GW*GH,FL=218,AR=195,TH=64,RM=GH-FL-6,PW=1200,PH=1240,AX=1264,CX=2512,TW=2944,TX=2528,TY=296,TS=400; // PG: the photograph's columns, MX: room beside it ; FL: the row of the floor, RM: how far it comes forward ; AR: from here down the sand stands on it ; TH: enough sand in a cell to hold ; the rest: where things are in the picture
+ const U8=n=>new Uint8Array(n),amt=U8(N),firm=U8(N),typ=U8(N),home=U8(N),body=U8(N),doom=U8(N),sup=U8(N),glue=U8(N),rough=U8(N),seen=U8(N),stack=new Int32Array(N),px=U8(N*4),
+  A={z:U8(N),dep:U8(N),hold:U8(N),v:new Int8Array(N)},B={z:U8(N),dep:U8(N),hold:U8(N),v:new Int8Array(N)}, // the two planes: a grain's size, how far out on the floor it will lie, how long before it lets go, its sideways push
+  wob=new Int8Array(GW),foot=U8(GW),tall=new Float32Array(GW),rag=new Float32Array(N),R=Math.random;
+ let t=null,ready=false,dirty=true,active=0,tick=0,touched=false,moved=0;
+ for(let x=0;x<GW;x++)wob[x]=Math.round(1.3*Math.sin(x*.071+1.3)+.9*Math.sin(x*.193+.4)); // the floor is not a ruled line
+ for(let i=0;i<N;i++){px[i*4+3]=255;rough[i]=R()<.34?1:0;glue[i]=R()*256}
+ {const q=3.2,w=Math.ceil(GW/q)+2,l=Array.from({length:w*(Math.ceil(GH/q)+2)},R);for(let i=0;i<N;i++){const X=(i%GW)/q,Y=((i/GW)|0)/q,a=X|0,b=Y|0,u=X-a,v=Y-b,k=b*w+a;rag[i]=(l[k]*(1-u)+l[k+1]*u)*(1-v)+(l[k+w]*(1-u)+l[k+w+1]*u)*v}} // rag: sand breaks off in clumps, so the edge of a hole is ragged however long a finger stays there // rough: here a grain can stay on a steeper slope ; glue: how well damp sand holds over a hole
+ // typ: 0 nothing that holds, 1 sand of the photograph still in its place, 2 a loose grain in the same plane
+ function reach(own){seen.fill(0);let n=0; // everything joined to what stands on the floor
+  for(let i=AR*GW;i<N;i++)if(typ[i]===1&&(!own||body[i])){seen[i]=1;stack[n++]=i}
+  while(n){const i=stack[--n],x=i%GW;for(let dy=-GW;dy<=GW;dy+=GW)for(let dx=-1;dx<=1;dx++){const xx=x+dx,j=i+dy+dx;
+   if(xx<0||xx>=GW||j<0||j>=N||seen[j]||typ[j]!==1||(own&&!body[j]))continue;seen[j]=1;stack[n++]=j}}}
+ function load(im){ // the picture also carries, at its far right, how much sand each cell holds
+  const c=document.createElement('canvas');c.width=GW;c.height=GH;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,CX,0,PG,GH,MX,0,PG,GH);
+  const d=x.getImageData(0,0,GW,GH).data;for(let i=0;i<N;i++)amt[i]=d[i*4+1];
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const i=y*GW+x;let ok=amt[i]>=TH;
+   if(ok&&y>183){let a=0,n=0;for(let b=Math.max(0,y-3);b<=Math.min(GH-1,y+3);b++)for(let c=Math.max(0,x-4);c<=Math.min(GW-1,x+4);c++){a+=amt[b*GW+c];n++}ok=a/n>=135} // near the floor only dense sand is a wall ; thin sand is strewn there, and a heap covers it
+   firm[i]=ok?1:0}
+  ready=true;build()}
+ function build(){if(!ready)return;
+  typ.set(firm);home.fill(1);doom.fill(0);foot.fill(0);for(const P of[A,B]){P.z.fill(0);P.v.fill(0);P.hold.fill(0);P.dep.fill(0)}
+  reach(false);for(let i=0;i<N;i++){body[i]=seen[i];sup[i]=(i+GW<N?typ[i+GW]===1:1)?1:0} // the building ; the rest is dust on the wall, it only moves when it is touched
   dirty=true;active=0;touched=false;wake(2)}
- function connect(){ // whatever no longer reaches the floor comes loose
-  seen.fill(0);let n=0;for(let x=0;x<GW;x++){const i=(GH-1)*GW+x;if(typ[i]){seen[i]=1;stack[n++]=i}}
-  while(n){const i=stack[--n],x=i%GW;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,j=i+dy*GW+dx;if(xx<0||xx>=GW||j<0||j>=N||seen[j]||!typ[j])continue;seen[j]=1;stack[n++]=j}}
-  for(let i=0;i<N;i++)if(typ[i]===1&&!seen[i]){typ[i]=2;active=40}}
- function mv(i,j){typ[j]=2;shd[j]=shd[i];vx[j]=vx[i];typ[i]=0;shd[i]=190;vx[i]=0}
- function step(){let moved=0;tick++;const l2r=tick&1;
-  for(let y=GH-2;y>=0;y--)for(let k=0;k<GW;k++){const x=l2r?k:GW-1-k,i=y*GW+x,ty=typ[i];if(!ty)continue;
-   if(ty===1){if(sup[i]&&!typ[i+GW]&&Math.random()<.55){typ[i]=2;moved++}continue}
-   const v=vx[i];if(v){const dx=v>0?1:-1,xx=x+dx;vx[i]=v-dx;if(xx>=0&&xx<GW&&!typ[i+dx]){mv(i,i+dx);moved++;continue}}
-   const b=i+GW;if(!typ[b]){mv(i,b);moved++;continue}
-   const dx=Math.random()<.5?-1:1,xx=x+dx;if(xx<0||xx>=GW)continue;
-   if(!typ[b+dx]&&!typ[i+dx]&&Math.random()<.8){mv(i,b+dx);moved++}}
+ function grain(P,i,v,z,h){if(P===A)typ[i]=2;P.z[i]=Math.max(P.z[i],z);P.v[i]=v;P.hold[i]=R()*h;P.dep[i]=RM*Math.pow(R(),3)}
+ function halo(i){const x0=i%GW,y0=(i/GW)|0; // the thin sand around a grain that has gone does not stay behind as an outline
+  for(let y=Math.max(0,y0-3);y<=Math.min(GH-1,y0+3);y++)for(let x=Math.max(0,x0-3);x<=Math.min(GW-1,x0+3);x++){const j=y*GW+x;if(typ[j]||!home[j])continue;let k=0;
+   for(let b=Math.max(0,y-1);b<=Math.min(GH-1,y+1)&&!k;b++)for(let a=Math.max(0,x-1);a<=Math.min(GW-1,x+1);a++)if(typ[b*GW+a]===1){k=1;break}
+   if(!k){home[j]=0;if(amt[j]>=22)grain(B,j,0,Math.min(255,70+amt[j]*2.4),9)}}}
+ function loose(i,front){typ[i]=0;home[i]=0;doom[i]=0;grain(front?B:A,i,0,255,7);halo(i)}
+ function mv(P,i,j){if(P===A){typ[j]=2;typ[i]=0}P.z[j]=P.z[i];P.v[j]=P.v[i];P.dep[j]=P.dep[i];P.hold[j]=0;P.z[i]=0;P.v[i]=0;moved++}
+ function feet(){for(let x=0;x<GW;x++){let n=0,m=0;for(let y=FL;y>0&&typ[y*GW+x]===2;y--)n++;for(let y=FL;y>0&&B.z[y*GW+x];y--)m++;tall[x]=n+m} // how high the loose sand stands over each point of the floor: a tall heap comes forward, its foot is a curve
+  for(let x=0;x<GW;x++){let a=0,n=0;for(let k=-14;k<=14;k++){const q=x+k;if(q>=0&&q<GW){a+=tall[q];n++}}foot[x]=Math.min(15,a/n*.16)}}
+ function connect(){feet();reach(true);let n=0;for(let i=0;i<N;i++)if(typ[i]===1&&body[i]&&!seen[i]&&!doom[i]){doom[i]=1;n++}if(n){active=40;dirty=true}} // what no longer reaches the floor will come down
+ function fall(P,O,i,x,y,fwd){ // O: what fills this plane
+  if(P.hold[i]){P.hold[i]--;moved++;return}
+  const b=i+GW,v=P.v[i];if(v){const dx=v>0?1:-1,xx=x+dx;P.v[i]=v-dx;if(xx>=0&&xx<GW&&!O[i+dx]){mv(P,i,i+dx);return}}
+  if(y>=FL+fwd+wob[x]+foot[x]+P.dep[i]*(1-foot[x]/RM))return; // it lies on the floor
+  if(!O[b]){const r=R(); // falling: now and then a grain lags or drifts aside, so a stream of sand is not a ruled column
+   if(r<.08){moved++;return}
+   if(r<.24){const dx=r<.16?-1:1,xx=x+dx;if(xx>=0&&xx<GW&&!O[b+dx]&&!O[i+dx]){mv(P,i,b+dx);return}}
+   mv(P,i,b);return}
+  const dx=R()<.5?-1:1,xx=x+dx;if(xx<0||xx>=GW||O[i+dx])return;
+  if(!O[b+dx]){if(R()<.8)mv(P,i,b+dx)}
+  else{const x2=xx+dx;if(x2>=0&&x2<GW&&!rough[i]&&!O[i+2*dx]&&!O[b+2*dx]&&R()<.6)mv(P,i,i+dx)}} // a heap of sand is flatter than a staircase
+ function step(){moved=0;tick++;const l2r=tick&1,F=B.z;
+  for(let y=GH-2;y>=0;y--)for(let k=0;k<GW;k++){const x=l2r?k:GW-1-k,i=y*GW+x,ty=typ[i];
+   if(F[i])fall(B,F,i,x,y,2);
+   if(!ty)continue;
+   if(ty===2){fall(A,typ,i,x,y,0);continue}
+   const b=i+GW;
+   if(doom[i]){moved++;const r=R();if((!typ[b]&&r<.34)||(r<.1&&((x>0&&!typ[b-1])||(x<GW-1&&!typ[b+1])))||r<.012)loose(i,R()<.4)} // it lets go from below, grain after grain, so a tower pours down instead of dropping like a brick
+   else if(body[i]&&sup[i]&&y<FL&&!typ[b]){const n=(x>0&&typ[i-1]===1?1:0)+(x<GW-1&&typ[i+1]===1?1:0);if(glue[i]<[256,118,52][n]&&R()<.3){loose(i,R()<.5);moved++}}} // over a hole damp sand holds, with a crumbling edge
   if(moved){dirty=true;active=30}else if(active>0)active--;
   if(touched&&tick%8===0)connect()}
- function poke(ux,uy,dxu){const r=LY.sc;if(!r)return;const gx=(ux*W-r.x)/r.w*GW,gy=(uy*H-r.y)/r.h*GH,R=10,push=Math.max(-5,Math.min(5,Math.round(dxu*W/r.w*GW*.8)));
-  if(gx<-R||gx>GW+R||gy<-R||gy>GH+R)return;let hit=0;
-  for(let y=Math.max(0,Math.floor(gy-R));y<=Math.min(GH-1,Math.ceil(gy+R));y++)for(let x=Math.max(0,Math.floor(gx-R));x<=Math.min(GW-1,Math.ceil(gx+R));x++){
-   const i=y*GW+x,d=Math.hypot(x-gx,y-gy);if(!typ[i]||d>R||Math.random()>1.15-d/R)continue;typ[i]=2;vx[i]=push+(Math.random()<.5?-1:1)*(Math.random()<.4?1:0);hit++}
+ function poke(ux,uy,dxu){const r=LY.sc;if(!r||!ready)return;const gx=(ux*W-r.x)/r.w*GW,gy=(uy*H-r.y)/r.h*GH,Q=11,push=Math.max(-5,Math.min(5,Math.round(dxu*W/r.w*GW*.8)));
+  if(gx<-Q||gx>GW+Q||gy<-Q||gy>GH+Q)return;let hit=0;const gone=[];
+  for(let y=Math.max(0,Math.floor(gy-Q));y<=Math.min(GH-1,Math.ceil(gy+Q));y++)for(let x=Math.max(0,Math.floor(gx-Q));x<=Math.min(GW-1,Math.ceil(gx+Q));x++){
+   const i=y*GW+x,d=Math.hypot(x-gx,y-gy)/Q+rag[i]*.62-.24;if(d>.86)continue;const j=push+(R()<.5?-1:1)*(R()<.5?(R()*3)|0:0),h=3+12*(1-d); // the grains under the finger come out towards the eye and fall in front
+   if(typ[i]===1){typ[i]=0;home[i]=0;doom[i]=0;grain(B,i,j,255,h);gone.push(i);hit++}
+   else if(typ[i]===2){const z=A.z[i];typ[i]=0;A.z[i]=0;grain(B,i,j,z,h);hit++}
+   else{if(home[i]){home[i]=0;if(amt[i]>=22){grain(B,i,j,Math.min(255,70+amt[i]*2.4),h);hit++}}
+    if(B.z[i]&&push){B.v[i]=push;hit++}}}
+  for(const i of gone)halo(i);
   if(hit){touched=true;active=40;dirty=true;wake(4)}}
- function upload(){if(!t){t=tex(gl.LINEAR);build()}if(!dirty)return t;dirty=false;
-  for(let i=0;i<N;i++){const o=i*4;px[o]=typ[i]?255:0;px[o+1]=shd[i];px[o+2]=0;px[o+3]=255}
-  gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,GW,GH,0,gl.RGBA,gl.UNSIGNED_BYTE,px);return t}
+ function upload(){if(!t)t=tex(gl.LINEAR,true);if(!dirty)return t;dirty=false;const z=A.z,f=B.z;
+  for(let i=0;i<N;i++){const o=i*4;px[o]=home[i]?255:0;px[o+1]=z[i];px[o+2]=f[i];
+   if(touched&&typ[i]===1&&amt[i]<248){const x=i%GW;let m=0; // a heap that leans on a wall goes on behind the wall's ragged edge
+    for(let dy=-GW;dy<=GW;dy+=GW)for(let dx=-1;dx<=1;dx++){const j=i+dy+dx;if(x+dx>=0&&x+dx<GW&&j>=0&&j<N&&typ[j]===2&&z[j]>m)m=z[j]}px[o+1]=m}}
+  if(touched)for(let x=0;x<GW;x++)for(let y=0,k=0;y<GH;y++){const i=y*GW+x; // and where the photographed sand is thin, a heap above it fills it
+   if(typ[i]===2&&z[i]>200)k=14;else if(typ[i]===1&&amt[i]<176&&k>0){px[i*4+1]=255;k--}else k=0}
+  gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,GW,GH,0,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.generateMipmap(gl.TEXTURE_2D);return t}
  function run(){if(active>0){step();step();step();wake(1)}}
- return{GW,GH,build,poke,run,upload,sim(n){for(let i=0;i<n;i++)step()},get touched(){return touched},get kind(){return kind}}})();
+ return{GW,GH,PG,MX,pk:[PW/TW,AX/TW,TS/(PW/PG),FL/GH+.012],tl:[TX/TW,TY/PH,TS/TW,TS/PH],PW,load,build,poke,run,upload,sim(n){for(let i=0;i<n;i++)step()},get touched(){return touched},get ready(){return ready}}})();
+async function loadSand(){try{const im=new Image();im.src='sand_cover.webp';await new Promise((res,rej)=>{im.onload=res;im.onerror=()=>rej(new Error('img sand'))});
+  if(im.decode&&SHOT<0)try{await Promise.race([im.decode(),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+  if(SHOT<0&&!(cur===2&&!T.on))await new Promise(r=>UPQ.push(r)); // a big upload in the middle of a travel would stutter
+  const t=tex(gl.LINEAR,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
+  IM.sand={t,w:im.naturalWidth,h:im.naturalHeight};SND.load(im);wake()}catch(e){console.warn(e)}}
 
 /* ---------------------------------------------------------------- drawing worlds */
 function bindT(unit,t,loc){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(loc,unit)}
@@ -974,8 +1020,9 @@ function drawWorld(i,fb){
   const s=LY.strip;gl.uniform4f(P.u.uStrip,(s.x+s.w/2)/W,(s.y+s.h/2)/H,s.w/2/H,s.h/2/H);
   const t=w1.tear;gl.uniform4f(P.u.uTear,t.edge,t.gap,t.away,0);
   gl.drawArrays(gl.TRIANGLES,0,3)}
- else if(i===2){const P=PSC,r=LY.sc;common(P);bindT(0,SND.upload(),P.u.uSand);bindT(1,TXT[2],P.u.uText);
-  gl.uniform4f(P.u.uSc,r.x/W,r.y/H,r.w/W,r.h/H);gl.uniform2f(P.u.uGs,SND.GW,SND.GH);gl.drawArrays(gl.TRIANGLES,0,3)}
+ else if(i===2){const P=PSC,r=LY.sc;common(P);bindT(0,SND.upload(),P.u.uSand);bindT(1,TXT[2],P.u.uText);bindT(2,(IM.sand||IM.page).t,P.u.uPho);
+  gl.uniform4f(P.u.uSc,r.x/W,r.y/H,r.w/W,r.h/H);gl.uniform3f(P.u.uGs,SND.GW,SND.GH,SND.MX);gl.uniform4fv(P.u.uPk,SND.pk);gl.uniform4fv(P.u.uTl,SND.tl);
+  gl.uniform1f(P.u.uLod,Math.max(0,Math.log2(SND.PW/(LY.sp.w/W*CW))-.75));/* a little sharper than the usual step down: averaged grains look like paste */gl.drawArrays(gl.TRIANGLES,0,3)}
  else{const P=i===3?P3:i===4?P4:P5,m=IM.mc,im=IM[REC[i].img];common(P);bindT(1,TXT[i],P.u.uText);bindT(2,im.t,P.u.uImg);
   gl.uniform2f(P.u.uMapS,m.S[0],m.S[1]);gl.uniform2f(P.u.uMapO,m.O[0],m.O[1]);gl.uniform3f(P.u.uBg,im.bg[0],im.bg[1],im.bg[2]);
   if(i===3){bindT(0,crum.a.t,P.u.uSim);gl.uniform1f(P.u.uEnc,FLOAT_OK?0:1);gl.uniform1f(P.u.uCells,Math.max(10,Math.round(13*Math.max(1,ASP/.6))))}
@@ -1016,7 +1063,7 @@ function setWorld(n,quiet){
  $('chev').hidden=si>=ORDER.length-1;
  $('rowL').hidden=!(isRec(n)&&n<5);$('rowR').hidden=!(isRec(n)&&n>2);
  placeRow();navScroll(si,booted);navDraw();wake();
- if(n===2&&SND.touched&&!quiet)SND.build();
+ if(n===2){flushUploads();if(SND.touched&&!quiet)SND.build()}
  if(n===0&&!quiet)ripple(.5,.34,.8)}
 function setMenu(o){}
 /* the strip's underline and the record dots follow the travel itself, every frame */
@@ -1033,7 +1080,7 @@ function navDraw(){
  if(Math.abs(x-NAV.x)>.05||Math.abs(w-NAV.w)>.05){tabU.style.transform='translate3d('+x.toFixed(2)+'px,0,0) scaleX('+(w/100).toFixed(4)+')';NAV.x=x;NAV.w=w}
  const on=commit||f>.5?b:a;if(on!==NAV.on){for(let i=0;i<tabEls.length;i++)tabEls[i].classList.toggle('on',i===on);NAV.on=on}
  for(let i=0;i<4;i++){const v=ra===rb?(i===ra?1:0):(i===ra?1-f:i===rb?f:0);if(Math.abs(v-NAV.da[i])>.004||(v===0||v===1)&&v!==NAV.da[i]){dotEls[i].style.setProperty('--a',v.toFixed(3));NAV.da[i]=v}}}
-function placeRow(){if(!LY.cover)return;const dt=cur===2?H-150:LY.cover.y+LY.cover.s+16;
+function placeRow(){if(!LY.cover)return;const dt=cur===2?LY.dots2:LY.cover.y+LY.cover.s+16;
  $('rowL').style.top=$('rowR').style.top=(dt+11)+'px';$('dots').style.top=dt+'px'}
 function travel(i){if(i===stOf(cur)){if(cur===8&&PL.i>=0&&PL.tg===1&&!T.on)plClose();return}go(worldOf(i),i>stOf(cur)?[0,-1]:[0,1])}
 {const S0=+Q.get('s')||0,OK=(Q.get('open')||'').toLowerCase().replace(/\s/g,''),OI=BRANDS.findIndex(B=>B[1]===OK); // ?open=<brand> goes to the campaigns and opens that brand's films
@@ -1062,8 +1109,8 @@ function touchWorld(x,y,first){
  const ux=x/W,uy=y/H;
  if(cur===0){if(first)ripple(ux,uy,1)}
  else if(cur===1){w1.touch[0]=ux;w1.touch[1]=uy;w1.down=true}
- else if(cur===2){
-  SND.poke(ux,uy,(x-ptr.lx)/W)}
+ else if(cur===2){const lx=first?x:ptr.lx,ly=first?y:ptr.ly,n=Math.max(1,Math.min(14,Math.ceil(Math.hypot(x-lx,y-ly)/11))); // a quick finger leaves no gaps
+  for(let k=1;k<=n;k++)SND.poke((lx+(x-lx)*k/n)/W,(ly+(y-ly)*k/n)/H,(x-lx)/W)}
  else if(cur===3){w3.seg=[ptr.lx/W,ptr.ly/H,ux,uy];wake(16)}
  else if(cur===4){w4.touch[0]=ux;w4.touch[1]=uy}
  else if(cur===5){w5.touch[0]=ux;w5.touch[1]=uy}
@@ -1404,7 +1451,8 @@ function shotDrive(){
  if(cur===8&&FX==='push'){ptr.down=true;ptr.mode='matter';ptr.x=W*.5;ptr.y=H*.5;if(!shotInit){shotInit=true;w8.rip.set([.5,.5,now-.9,1])}}
  if(cur===0&&FX==='touch'){w0.rip[0]=.42;w0.rip[1]=.36;w0.rip[2]=now-1.25;w0.rip[3]=1;w0.light[0]=.3;w0.light[1]=.45;w0.par[0]=.8;w0.par[1]=-.4}
  if(cur===1&&FX==='touch'){w1.touch[0]=.3;w1.touch[1]=.42;w1.down=true}
- if(cur===2&&FX==='poke'&&!shotInit&&LY.sc){shotInit=true;SND.upload();const r=LY.sc;for(let k=0;k<26;k++){SND.poke((r.x+r.w*(.62+.2*k/26))/W,(r.y+r.h*(.42+.3*k/26))/H,.012);SND.sim(3)}SND.sim(+(Q.get('n')||40))}
+ if(cur===2&&FX==='poke'&&!shotInit&&LY.sc&&SND.ready){shotInit=true;SND.upload();const r=LY.sp,go=(x0,y0,x1,y1)=>{for(let k=0;k<26;k++){SND.poke((r.x+r.w*(x0+(x1-x0)*k/26))/W,(r.y+r.h*(y0+(y1-y0)*k/26))/H,.012);SND.sim(3)}};
+  if(Q.get('hit')==='all')for(const y of [.82,.74,.66,.58,.5,.4,.3])go(.05,y,.95,y);else{const h=(Q.get('hit')||'.4,.4,.64,.5').split(',').map(Number);go(...h)}SND.sim(+(Q.get('n')||40))}
  if(cur===1&&FX==='tear'){w1.tear.drag=true;w1.tear.edgeT=.42}
  if(cur===4&&FX==='sleep'){w4.lid=Math.max(w4.lid,.86);w4.touch=[.5,.3,1]}
  if(cur===1&&FX==='torn'){w1.tear.done=true;w1.tear.away=1;w1.tear.edge=-.2}
@@ -1447,12 +1495,13 @@ async function atlas(){
   const [portrait,live,ticket]=await Promise.all([loadImg('../../v3/portrait.jpg'),loadImg('../../v3/live.jpg'),loadImg('../../v3/ticket.jpg')]);
   // far stations get a plain placeholder now and their real textures after the first frames
   const ph=a=>{const t=tex(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(a));return{t,w:1,h:1,bg:[.05,.043,.04]}};
-  const dark=ph([13,11,10,255]);AT=dark.t;
+  const dark=ph([222,216,207,255]);AT=dark.t;
   IM={portrait,live,ticket,page:ph([0,0,0,0]),mef:dark,lech:dark,mish:dark,corp:{...dark,w:4,h:3}};
   const rest=async()=>{
-   for(const [k,u2,pm] of [['page','nasich_page.webp',true],['mef','mefureret.jpg'],['lech','lech_lishon.jpg'],['mish','mishtagea.jpg'],['corp','corp.jpg']]){
+   const ss=loadSand();
+   for(const [k,u2,pm] of [['mef','mefureret.jpg'],['lech','lech_lishon.jpg'],['mish','mishtagea.jpg'],['corp','corp.jpg']]){
     try{IM[k]=await loadImg('../../v3/'+u2,pm,SHOT<0);wake();if(k==='corp'&&LY.card){LY.card[6].h=Math.max(90,Math.min(LY.card[6].w/(IM.corp.w/IM.corp.h),H-108-LY.top-250*U));IM.m6=cardMap(IM.corp,LY.card[6],.56,.4);texts2()}}catch(e){console.warn(e)}}
-   try{await atlas()}catch(e){console.warn(e)}};
+   try{await atlas()}catch(e){console.warn(e)}await ss};
   if(SHOT>=0)await rest();
   resize();
   if(!sand||!sand.a||!sand.b||!crum||!crum.a)throw new Error('framebuffer');

@@ -53,7 +53,7 @@ html.gl .ui{display:block}
 #buy{position:fixed;z-index:8;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));
   height:54px;padding:0 26px;display:none;align-items:center;gap:13px;white-space:nowrap;max-width:calc(100vw - 20px);
   font-family:Kar,Asi,sans-serif;font-weight:700;font-size:min(25px,6.3vw);letter-spacing:.4px;color:var(--bf);
-  filter:drop-shadow(0 8px 14px #24212c40)}
+  filter:drop-shadow(0 8px 14px #24212c40);transition:opacity .3s,visibility 0s}
 #buy::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:15px;background:var(--bb);
   -webkit-mask:radial-gradient(circle 8px at 0 50%,#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 97%,#000) 100% 0/51% 100% no-repeat;
   mask:radial-gradient(circle 8px at 0 50%,#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 8px at 100% 50%,#0000 97%,#000) 100% 0/51% 100% no-repeat}
@@ -64,7 +64,7 @@ html.gl #buy{display:flex}
 #bbar{position:fixed;z-index:5;left:0;right:0;bottom:0;height:calc(78px + env(safe-area-inset-bottom));display:none;pointer-events:none}
 html.gl #bbar{display:block}
 #tabs{position:fixed;z-index:9;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;max-width:560px;margin:0 auto;border-radius:23px;display:none;overflow:hidden;
-  background:var(--gl);border:1px solid var(--gb);box-shadow:var(--gs);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+  background:var(--gl);border:1px solid var(--gb);box-shadow:var(--gs);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);transition:opacity .55s}
 html.gl #tabs{display:block}
 #tabs>div{position:relative;display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 5px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
 #tabs>div::-webkit-scrollbar{display:none}
@@ -72,23 +72,27 @@ html.gl #tabs{display:block}
 #tabs button.on{opacity:1}
 #tabs button.home{font-family:Kar,Asi,sans-serif;font-weight:700;font-size:18px;opacity:1}
 #tabU{position:absolute;bottom:7px;left:0;height:2.5px;border-radius:2px;width:100px;transform-origin:0 50%;transform:scaleX(0);background:var(--fg);pointer-events:none;will-change:transform}
-.nb{position:fixed;z-index:5;padding:0;cursor:pointer;color:var(--fg);background:var(--gl);border:1px solid var(--gb);box-shadow:var(--gs);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border-radius:50%;display:none;align-items:center;justify-content:center}
+.nb{position:fixed;z-index:5;padding:0;cursor:pointer;color:var(--fg);background:var(--gl);border:1px solid var(--gb);box-shadow:var(--gs);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border-radius:50%;display:none;align-items:center;justify-content:center;transition:opacity .3s .12s,visibility 0s,top .5s cubic-bezier(.3,.7,.2,1)}
 html.gl .nb{display:flex}
-.nb[hidden],html.gl .nb[hidden]{display:none}
+.nb[hidden]{display:none}
+/* the arrows and the chevron come and go softly, with the travel, instead of popping */
+html.gl .nb[hidden]{display:flex;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s,top .5s cubic-bezier(.3,.7,.2,1)}
 .nb svg{width:17px;height:17px}
 #rowL,#rowR{width:36px;height:36px;margin-top:-18px}
 #rowL{left:calc(50% - 98px)}#rowR{right:calc(50% - 98px)}
-#chev{left:50%;margin-left:-22px;bottom:calc(76px + env(safe-area-inset-bottom));width:44px;height:30px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:chev 1.9s ease-in-out infinite}
+#chev{left:50%;margin-left:-22px;bottom:calc(76px + env(safe-area-inset-bottom));width:44px;height:30px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#chev.go svg{animation:chev 1.9s ease-in-out .5s 2}
 #chev svg{width:26px;height:26px;stroke-width:3}
-@keyframes chev{0%,100%{transform:translateY(3px);opacity:.8}50%{transform:translateY(-4px);opacity:1}}
-#dots{position:fixed;z-index:5;left:50%;transform:translateX(-50%);display:none;direction:rtl;padding:0 6px}
-html.gl body.rec #dots{display:flex}
+@keyframes chev{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#dots{position:fixed;z-index:5;left:50%;transform:translateX(-50%);display:none;direction:rtl;padding:0 6px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s,visibility 0s .3s,top .5s cubic-bezier(.3,.7,.2,1)}
+html.gl #dots{display:flex}
+html.gl body.crec #dots{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s .12s,visibility 0s,top .5s cubic-bezier(.3,.7,.2,1)}
 #dots button{width:20px;height:22px;background:none;border:0;padding:0;position:relative;cursor:pointer}
 #dots button::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--fg);opacity:calc(.28 + .72*var(--a,0));transform:scale(calc(1 + .35*var(--a,0)))}
 #hint{position:fixed;z-index:5;left:50%;margin-left:-15px;bottom:38vh;width:30px;height:30px;border-radius:50%;border:2px solid #f8f5f0;background:#f8f5f066;box-shadow:0 0 0 1px #24212c55;pointer-events:none;display:none;opacity:0}
 html.gl #hint.on{display:block;animation:sw 1.9s cubic-bezier(.3,.1,.2,1) infinite}
 @keyframes sw{0%{transform:translateY(26px) scale(.8);opacity:0}18%{opacity:1;transform:translateY(20px) scale(1)}72%{transform:translateY(-64px) scale(1);opacity:1}100%{transform:translateY(-78px) scale(.9);opacity:0}}
-@media (prefers-reduced-motion:reduce){#chev{animation:none}html.gl #hint.on{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#chev.go svg{animation:none}html.gl #hint.on{animation:none;opacity:1}}
 #fb h2{font-family:Kar,Asi,sans-serif;font-size:30px;margin-top:22px}#fb small{display:block;font-size:14px;line-height:1.7;opacity:.85;direction:ltr}
 .hz{-webkit-user-drag:none;-webkit-touch-callout:none;position:fixed;z-index:4;display:none;opacity:0;background:none;border:0;padding:0;cursor:pointer;font-size:1px;color:transparent;overflow:hidden}
 body[data-w="1"] .hz.w1.on,body[data-w="2"] .hz.w2,body.cov .hz.wc,body.rec .hz.wr{display:block}
@@ -96,7 +100,9 @@ body[data-w="1"] .hz.w1.on,body[data-w="2"] .hz.w2,body.cov .hz.wc,body.rec .hz.
 #pl{position:fixed;inset:0;z-index:6;display:none;pointer-events:none}
 html.gl body.film #pl{display:block}
 html.gl body.filmbig #pl{z-index:20}
-html.gl body.film #buy,html.gl body.film a.hz[data-ws="8"]{display:none!important}
+html.gl body.film a.hz[data-ws="8"]{display:none!important}
+html.gl body.nobuy #buy{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
+html.gl body:not(.ready) #tabs,html.gl body:not(.ready) #bbar,html.gl body:not(.ready) #buy,html.gl body:not(.ready) .nb,html.gl body:not(.ready) #dots{opacity:0}
 #pst{position:absolute;inset:0;pointer-events:none}
 #pv{position:absolute;left:0;top:0;overflow:hidden;background:#000;border-radius:22px;opacity:0;pointer-events:none}
 #pv iframe,#pv video{position:absolute;left:0;top:0;border:0;display:block;transform-origin:0 0}
@@ -1086,20 +1092,29 @@ function drawWorldB(i){
 /* ---------------------------------------------------------------- navigation */
 const ARW=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate('+d+'deg)"><path d="M12 21V4M5 11l7-7 7 7"/></svg>';
 const $=id=>document.getElementById(id);
+/* the frame around the worlds (arrows, dots, chevron) is set for world n. it is called the moment a travel is decided,
+   so the frame changes together with the picture and not after it has landed */
+let CHR=-1;
+function chrome(n){
+ if(n===CHR)return;CHR=n;
+ placeRow(n);
+ document.body.classList.toggle('crec',isRec(n));
+ $('chev').hidden=stOf(n)>=ORDER.length-1;
+ $('rowL').hidden=!(isRec(n)&&n<5);$('rowR').hidden=!(isRec(n)&&n>2)}
 function setWorld(n,quiet){
  if(n!==8&&PL.i>=0)plReset();
  if(isRec(cur)&&!isRec(n)&&playing)stopAudio();
  const moved=booted&&n!==cur;
  cur=n;if(isRec(n))lastRec=n;document.body.dataset.w=n;
+ chrome(n);
  document.body.classList.toggle('rec',isRec(n));document.body.classList.toggle('cov',n>=3&&n<=5);
  if(!HZ||!booted)HZ=[...document.querySelectorAll('.hz[data-ws]')];for(const e of HZ)e.style.display=+e.dataset.ws===n?'block':'none';
  placeNav();
  if(moved&&fresh){fresh=false;ls('lm_seen','1')}
  $('hint').classList.toggle('on',fresh&&n===0&&!RM);
  const si=stOf(n);
- $('chev').hidden=si>=ORDER.length-1;
- $('rowL').hidden=!(isRec(n)&&n<5);$('rowR').hidden=!(isRec(n)&&n>2);
- placeRow();navScroll(si,booted);navDraw();wake();
+ {const c=$('chev');c.classList.remove('go');if(moved||!booted){void c.offsetWidth;c.classList.add('go')}}
+ navScroll(si,booted);navDraw();wake();
  if(n===2){flushUploads();if(SND.touched&&!quiet)SND.build()}
  if(n===0&&!quiet)ripple(.5,.34,.8)}
 function setMenu(o){}
@@ -1113,12 +1128,14 @@ function navDraw(){
  let a=stOf(cur),b=a,f=0,ra=isRec(cur)?cur-2:-1,rb=ra,commit=false;
  if(T.on&&T.hint<0&&T.to>=0){b=stOf(T.to);commit=!T.drag&&T.target===1;
   f=T.drag||!commit?T.p:T.f0+(1-T.f0)*(1-Math.pow(1-Math.min(1,Math.max(0,(T.p-T.p0)/Math.max(1e-4,1-T.p0))),2.4));if(isRec(T.to))rb=T.to-2}
+ if(SHOT<0&&booted)chrome(T.on&&T.hint<0&&T.to>=0&&(T.drag?T.p>(CHR===T.to?.45:.55):T.target===1)?T.to:cur);
  const A=NAV.m[a],B=NAV.m[b],x=A[0]+9+(B[0]-A[0])*f,w=(a?A[1]-18:0)+((b?B[1]-18:0)-(a?A[1]-18:0))*f;
  if(Math.abs(x-NAV.x)>.05||Math.abs(w-NAV.w)>.05){tabU.style.transform='translate3d('+x.toFixed(2)+'px,0,0) scaleX('+(w/100).toFixed(4)+')';NAV.x=x;NAV.w=w}
  const on=commit||f>.5?b:a;if(on!==NAV.on){for(let i=0;i<tabEls.length;i++)tabEls[i].classList.toggle('on',i===on);NAV.on=on}
  for(let i=0;i<4;i++){const v=ra===rb?(i===ra?1:0):(i===ra?1-f:i===rb?f:0);if(Math.abs(v-NAV.da[i])>.004||(v===0||v===1)&&v!==NAV.da[i]){dotEls[i].style.setProperty('--a',v.toFixed(3));NAV.da[i]=v}}}
-function placeRow(){if(!LY.cover)return;const dt=cur===2?LY.dots2:LY.cover.y+LY.cover.s+16;
- $('rowL').style.top=$('rowR').style.top=(dt+11)+'px';$('dots').style.top=dt+'px'}
+function placeRow(n){if(!LY.cover)return;if(n===undefined)n=CHR>=0?CHR:cur;const dt=n===2?LY.dots2:LY.cover.y+LY.cover.s+16,my=dt+11;const put=(e,off,v)=>{if(e.style.top===v)return;if(off){e.style.transition='none';e.style.top=v;void e.offsetWidth;e.style.transition=''}else e.style.top=v};
+ put($('rowL'),$('rowL').hidden,my+'px');put($('rowR'),$('rowR').hidden,my+'px');
+ put($('dots'),!document.body.classList.contains('crec'),dt+'px')}
 function travel(i){if(i===stOf(cur)){if(cur===8&&PL.i>=0&&PL.tg===1&&!T.on)plClose();return}go(worldOf(i),i>stOf(cur)?[0,-1]:[0,1])}
 {const S0=+Q.get('s')||0,OK=(Q.get('open')||'').toLowerCase().replace(/\s/g,''),OI=BRANDS.findIndex(B=>B[1]===OK); // ?open=<brand> goes to the campaigns and opens that brand's films
  if((S0>0||OI>=0)&&SHOT<0)setTimeout(()=>{try{travel(OI>=0?5:Math.min(5,S0))}catch(e){}},700);
@@ -1131,6 +1148,8 @@ function neigh(axis,sign){ // 'v': sign +1 = next station ; 'h': sign +1 (finger
  {const i=stOf(cur)+(sign>0?1:-1);return i<0||i>=ORDER.length?-1:worldOf(i)}
  if(sign>0)return cur===0?1:cur===1?2:-1;
  return cur===1?0:cur>=2?1:-1}
+function land(){T.on=false;if(T.target===1&&T.to>=0)setWorld(T.to);T.p=0;T.v=0;T.to=-1;
+ if(pend!==null){const to=pend;pend=null;if(to!==cur){const h=isRec(to)&&isRec(cur);go(to,h?[to>cur?1:-1,0]:[0,stOf(to)>stOf(cur)?-1:1])}}}
 function go(to,dir,finger){if(T.on&&!T.drag&&T.hint<0){if(to>=0&&to!==T.to&&T.target===1)pend=to;return}if(to<0||to===cur)return;
  if(PL.i>=0)plStop();
  flushUploads();wake();navScroll(stOf(to),true);T.f0=0;T.p0=0;
@@ -1165,7 +1184,7 @@ function onDown(e){
  ptr.down=true;ptr.id=e.pointerId;ptr.x=ptr.sx=ptr.lx=e.clientX;ptr.y=ptr.sy=ptr.ly=e.clientY;ptr.st=ptr.lt=performance.now();
  ptr.vx=ptr.vy=0;ptr.moved=false;ptr.mode='pending';ptr.t4=0;
  if(T.hint>=0){T.hint=-1;T.on=false;T.p=0}
- if(T.on&&!T.drag){ptr.mode='wait';return}
+ if(T.on&&!T.drag){if(!(T.target===1&&T.to>=0&&pend===null))ptr.mode='wait';return}
  if(!ptr.soft)touchWorld(e.clientX,e.clientY,true)}
 function onMove(e){
  if(!ptr.down||e.pointerId!==ptr.id)return;
@@ -1175,6 +1194,8 @@ function onMove(e){
  ptr.lx=ptr.x;ptr.ly=ptr.y;ptr.x=x;ptr.y=y;ptr.lt=t;
  const dx=x-ptr.sx,dy=y-ptr.sy,dist=Math.hypot(dx,dy);
  if(ptr.mode==='wait')return;
+ if(T.on&&!T.drag&&ptr.mode==='pending'){if(dist<=14)return;
+  if(T.target===1&&T.to>=0&&pend===null&&T.p>.75&&(Math.abs(dy)>Math.abs(dx)*1.25||Math.abs(dx)>Math.abs(dy)*1.25)){land();ptr.st=t}else{ptr.mode='wait';return}}
  if(!ptr.t4&&dist>3)ptr.t4=t;
  if(ptr.mode==='pending'&&dist>9)ptr.moved=true;
  // a straight swipe anywhere, up/down or sideways, travels with the finger. a finger that rests before it moves, or wanders, plays with the world.
@@ -1241,9 +1262,9 @@ addEventListener('keydown',e=>{const k=e.key;if(PL.i>=0&&PL.tg===1&&cur===8){if(
  else if(k==='ArrowUp'||k==='PageUp'){const to=neigh('v',-1);if(to>=0)go(to,[0,1])}
  else if(k==='ArrowLeft'||k==='ArrowRight'){const d=k==='ArrowLeft'?1:-1;const to=neigh('h',d);if(to>=0)go(to,[d,0])}});
 $('chev').addEventListener('click',()=>go(neigh('v',1),[0,-1]));
-$('rowL').addEventListener('click',()=>go(neigh('h',1),[1,0],[.15,.8]));$('rowR').addEventListener('click',()=>go(neigh('h',-1),[-1,0],[.85,.8]));
+$('rowL').addEventListener('click',()=>{if(isRec(cur))go(neigh('h',1),[1,0],[.15,.8])});$('rowR').addEventListener('click',()=>{if(isRec(cur))go(neigh('h',-1),[-1,0],[.85,.8])});
 document.querySelectorAll('#tabs button').forEach((b,i)=>b.addEventListener('click',()=>travel(i)));
-document.querySelectorAll('#dots button').forEach((b,i)=>b.addEventListener('click',()=>{const to=i+2;if(to!==cur)go(to,[to>cur?1:-1,0],[to>cur?.15:.85,.5])}));
+document.querySelectorAll('#dots button').forEach((b,i)=>b.addEventListener('click',()=>{const to=i+2;if(isRec(cur)&&to!==cur)go(to,[to>cur?1:-1,0],[to>cur?.15:.85,.5])}));
 BRANDS.forEach((B,i)=>{const a=document.createElement('a');a.className='hz';a.dataset.ws='8';a.href='v3/campaigns/?open='+B[1];a.draggable=false;a.textContent=B[0]+(B[3]?' · '+B[3]:'');a.style.borderRadius='50%';a.style.left='0';a.style.top='0';document.body.appendChild(a);(w8.b[i]||(w8.b[i]={x:0,y:0,vx:0,vy:0})).el=a;a.addEventListener('click',e=>{e.preventDefault();plOpen(i)})});
 
 /* ---------------------------------------------------------------- the films of a campaign, inside the campaigns world */
@@ -1284,16 +1305,16 @@ function plOpen(i){const d=FILMS[BRANDS[i][1]];if(!d||cur!==8||T.on||PL.i>=0)ret
  PL.i=i;PL.d=d;PL.tg=1;PL.op=0;PL.v=0;PL.da=PL.db='';
  d.c.forEach((h,k)=>{const n=parseInt(h.slice(1),16);PL.c[k*3]=(n>>16)/255;PL.c[k*3+1]=(n>>8&255)/255;PL.c[k*3+2]=(n&255)/255});
  const o=w8.b[i];o.sx=o.x;o.sy=o.y;
- document.body.classList.add('film');$('pl').setAttribute('aria-hidden','false');
+ document.body.classList.add('film','nobuy');$('pl').setAttribute('aria-hidden','false');
  $('pprev').hidden=$('pnext').hidden=d.v.length<2;
  plPlay(0);plDraw();
  {const k=w8.ri++%4;w8.rip[k*4]=o.x/W;w8.rip[k*4+1]=o.y/H;w8.rip[k*4+2]=now;w8.rip[k*4+3]=1}
  if(SHOT<0&&!PL.pushed){try{history.pushState({film:1},'');PL.pushed=true}catch(e){}}
  wake()}
 function plStop(){if(plIsBig())plSmall();pv.innerHTML='';PL.f=null;PL.da=''} // taking the player away is what stops its sound
-function plShut(){if(PL.i<0)return;plStop();PL.tg=0;const o=w8.b[PL.i];o.sx=o.hx;o.sy=o.hy;wake()}
+function plShut(){if(PL.i<0)return;plStop();PL.tg=0;document.body.classList.remove('nobuy');const o=w8.b[PL.i];o.sx=o.hx;o.sy=o.hy;wake()}
 function plClose(){if(PL.pushed){PL.pushed=false;try{history.back()}catch(e){}}plShut()}
-function plReset(){plStop();PL.i=-1;PL.op=0;PL.v=0;PL.tg=0;PL.vd=null;document.body.classList.remove('film');$('pl').setAttribute('aria-hidden','true');
+function plReset(){plStop();PL.i=-1;PL.op=0;PL.v=0;PL.tg=0;PL.vd=null;document.body.classList.remove('film','nobuy');$('pl').setAttribute('aria-hidden','true');
  if(PL.pushed){PL.pushed=false;try{history.back()}catch(e){}}}
 addEventListener('popstate',()=>{if(PL.pushed){PL.pushed=false;plShut()}});
 function plDraw(){const op=PL.op,k=T.on&&T.to>=0?Math.max(0,1-T.p*4):1,a=Math.max(0,Math.min(1,(op-.82)/.18))*(PL.tg?k:0),b=Math.max(0,Math.min(1,(op-.5)/.5))*k*PL.tg;
@@ -1409,7 +1430,7 @@ function update(dt){
   w5.touch[2]+=(tg-w5.touch[2])*sm(on?14:24)}
  // world 6 : credits roll; 7 : lens follows the finger; 8 : floating brands
  if(cur===6||T.to===6)w6.scroll=(w6.scroll+dt*(ptr.down&&cur===6?0:RM?.014:.045))%Math.max(.01,LY.led.th/H);
- {const on=ptr.down&&cur===7&&ptr.mode!=='wait'&&!menuOpen||(SHOT===7&&FX==='lens');
+ {const on=ptr.down&&cur===7&&!T.on&&(ptr.mode==='matter'||ptr.mode==='pending'&&performance.now()-ptr.st>150)&&!menuOpen||(SHOT===7&&FX==='lens');
   if(on&&SHOT<0){w7.touch[0]+=(ptr.x/W-w7.touch[0])*sm(16);w7.touch[1]+=(ptr.y/H-w7.touch[1])*sm(16)}
   if(on&&!w7.was&&SHOT<0){w7.touch[0]=ptr.x/W;w7.touch[1]=ptr.y/H}w7.was=on;
   w7.touch[2]+=((on?1:0)-w7.touch[2])*sm(on?9:6)}
@@ -1434,8 +1455,7 @@ function update(dt){
   else if(!T.drag&&SHOT_T<=0){const om=Math.sqrt(RM?240:130),d=T.p-T.target,q=T.v+om*d,e=Math.exp(-om*dt);
    T.p=T.target+(d+q*dt)*e;T.v=(T.v-q*om*dt)*e;
    if(T.p>1){T.p=1;T.v=0}if(T.p<0){T.p=0;T.v=0}
-   if(Math.abs(T.target-T.p)<.004&&Math.abs(T.v)<.06){T.on=false;if(T.target===1&&T.to>=0)setWorld(T.to);T.p=0;T.to=-1;
-    if(pend!==null){const to=pend;pend=null;if(to!==cur){const h=isRec(to)&&isRec(cur);go(to,h?[to>cur?1:-1,0]:[0,stOf(to)>stOf(cur)?-1:1])}}}}
+   if(Math.abs(T.target-T.p)<.004&&Math.abs(T.v)<.06)land()}
  }
 }
 let simAcc=0,lastMs=0;
@@ -1479,7 +1499,7 @@ function frame(tms){
   gl.drawArrays(gl.TRIANGLES,0,3);
  }else drawWorld(cur,null);
  if(SHOT>=0&&Q.has('snap')&&(frames===2||frames===5)){let im=$('snap');if(!im){im=document.body.insertBefore(new Image(),cv.nextSibling);im.id='snap';im.style.cssText='position:fixed;inset:0;width:100%;height:100%'}im.src=cv.toDataURL()} // screenshots only: headless Chrome often fails to composite the GL surface
- if(!firstFrame){firstFrame=true;if(SHOT>=0)cv.style.transition='none';cv.classList.add('on');const e=gl.getError();if(e)fail('gl error '+e)}
+ if(!firstFrame){firstFrame=true;if(SHOT>=0)cv.style.transition='none';cv.classList.add('on');document.body.classList.add('ready');const e=gl.getError();if(e)fail('gl error '+e)}
 }
 /* deterministic states for screenshots */
 let shotInit=false;

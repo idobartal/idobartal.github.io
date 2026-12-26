@@ -844,6 +844,8 @@ function navDraw(){
 function placeRow(){if(!LY.cover)return;const my=cur===2?H*.335:LY.cover.y+LY.cover.s/2;$('rowL').style.top=$('rowR').style.top=my+'px';
  $('dots').style.top=(cur===2?Math.min(H-150,LY.full.y+LY.full.h+6):LY.cover.y+LY.cover.s+10)+'px'}
 function travel(i){if(i===stOf(cur))return;go(worldOf(i),i>stOf(cur)?[0,-1]:[0,1])}
+{const S0=+Q.get('s')||0;if(S0>0&&SHOT<0)setTimeout(()=>{try{travel(Math.min(5,S0))}catch(e){}},700)}
+
 function neigh(axis,sign){ // 'v': sign +1 = next station ; 'h': sign +1 (finger moves right, RTL) = next record
  if(axis==='h')return !isRec(cur)?-1:sign>0?(cur<5?cur+1:-1):(cur>2?cur-1:-1);
  {const i=stOf(cur)+(sign>0?1:-1);return i<0||i>=ORDER.length?-1:worldOf(i)}
@@ -1193,6 +1195,7 @@ async function atlas(){
  }catch(err){fail('boot: '+(err&&err.message||err));document.documentElement.classList.remove('gl')}
 })();
 })();
+
 </script>
 </body>
 </html>

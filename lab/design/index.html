@@ -990,7 +990,7 @@ const SND=(()=>{const PG=240,MX=40,GW=PG+2*MX,GH=248,N=GW*GH,FL=218,AR=195,TH=64
   gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,GW,GH,0,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.generateMipmap(gl.TEXTURE_2D);return t}
  function run(){if(active>0){step();step();step();wake(1)}}
  return{GW,GH,PG,MX,pk:[PW/TW,AX/TW,TS/(PW/PG),FL/GH+.012],tl:[TX/TW,TY/PH,TS/TW,TS/PH],PW,load,build,poke,run,upload,sim(n){for(let i=0;i<n;i++)step()},get touched(){return touched},get ready(){return ready}}})();
-async function loadSand(){try{const im=new Image();im.src='sand_cover.webp?2';await new Promise((res,rej)=>{im.onload=res;im.onerror=()=>rej(new Error('img sand'))});
+async function loadSand(){try{const im=new Image();im.src=Q.get('sand')==='prince'?'sand_prince.webp?1':'sand_cover.webp?2';await new Promise((res,rej)=>{im.onload=res;im.onerror=()=>rej(new Error('img sand'))});
   if(im.decode&&SHOT<0)try{await Promise.race([im.decode(),new Promise(r=>setTimeout(r,1500))])}catch(e){}
   if(SHOT<0&&!(cur===2&&!T.on))await new Promise(r=>UPQ.push(r)); // a big upload in the middle of a travel would stutter
   const t=tex(gl.LINEAR,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);

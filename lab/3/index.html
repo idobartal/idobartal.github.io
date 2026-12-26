@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0b0907">
 <title>עידו ברטל</title>
+<!-- what the first frame needs starts downloading while the page itself is still arriving -->
+<link rel="preload" as="image" href="../../v3/portrait.jpg" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="../../v3/kar-he.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../v3/as-he.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../v3/kar-la.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../v3/as-la.woff2" crossorigin>
 <script>/* the plain page appears only if there is no WebGL at all (7 s), or the surface never came up (25 s) */
 setTimeout(function(){var h=document.documentElement;if(!window.__glok&&!h.classList.contains('gl'))h.classList.add('nogl')},7000);setTimeout(function(){var h=document.documentElement;if(!h.classList.contains('gl'))h.classList.add('nogl')},25000)</script>
 <noscript><style>#fb{display:flex!important}</style></noscript>
@@ -239,7 +245,7 @@ vec4 paper(vec2 l){
  float a=step(0.,l.x)*step(l.x,1.)*step(0.,l.y)*step(l.y,1.);
  float ar=uStrip.z/uStrip.w;
  a*=step(.105,length(vec2((l.x)*ar,l.y-.5)))*step(.105,length(vec2((1.-l.x)*ar,l.y-.5)));
- vec3 c=texture(uTicket,vec2(l.x,.012+l.y*.37)).rgb;
+ vec3 c=texture(uTicket,vec2(l.x,(.012+l.y*.37)*2.49)).rgb; // ticket_top.jpg = the top 400 of the 996 rows, cut without re-encoding
  return vec4(c,a);}
 void main(){
  float asp=uRes.x/uRes.y;vec2 uv=vUv;vec2 p=uv*vec2(asp,1.);
@@ -347,7 +353,7 @@ void main(){
 
 /* world 3 : the cover that crumbles */
 const F3=HEAD+SIMR+`
-uniform sampler2D uImg,uText;uniform vec2 uMapS,uMapO;uniform float uCells;uniform vec3 uBg;
+uniform sampler2D uImg,uText;uniform vec2 uMapS,uMapO;uniform float uCells,uFlat;uniform vec3 uBg;
 /* the song takes the whole screen: beside and below the cover its own scene goes on (here the wall of the house and the brick path in front of the porch) */
 vec3 ext(vec2 iu){
  float d=iu.y-1.;
@@ -371,11 +377,13 @@ float cAt(vec2 uvc){float c=max(simH(uvc),0.);
  return clamp(c,0.,1.);}
 void main(){
  float asp=uRes.x/uRes.y;vec2 uv=vUv;vec2 p=uv*vec2(asp,1.);
+ if(uFlat>.5){o=vec4(finish(src(uv),uv,.8),1.);return;} // the field is all zero: every tile sits in its place
  float cs=asp/uCells;vec2 id0=floor(p/cs);
  float best=-1.;vec2 buv=uv;float bsh=1.;float bc=0.;
  for(int j=-1;j<=2;j++)for(int i=-1;i<=1;i++){
   vec2 id=id0+vec2(float(i),float(-j));
   vec2 cc=(id+.5)*cs;float c=cAt(cc/vec2(asp,1.));
+  if(c<=0.&&(i!=0||j!=0))continue; // a tile that has not moved covers only its own cell
   vec2 rnd=hash22(id);float s=rnd.x>.5?1.:-1.;
   for(int k=0;k<2;k++){
    float sg=k==0?-1.:1.;
@@ -631,16 +639,26 @@ void main(){vec2 q=gl_PointCoord-.5;float d=length(q);float a=smoothstep(.5,.2,d
  vec3 c=mix(vec3(.62,.47,.3),vec3(.98,.88,.68),vS)*(1.-.5*smoothstep(-.1,.4,q.y+q.x));
  o=vec4(c*a,a);}`;
 
-function sh(type,src,name){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
- if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))fail('GLSL '+name+': '+gl.getShaderInfoLog(s));return s}
-function prog(vs,fs,name){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs,name+'.v'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs,name+'.f'));
+/* a program is only described here. pstart() hands it to the driver, rdy() waits for it and reads its uniforms: the first frame builds one program, the rest are built on quiet frames (or at once if a world is asked for sooner) */
+const PAR=gl.getExtension('KHR_parallel_shader_compile');
+function prog(vs,fs,name){return{p:null,u:null,st:0,vs,fs,name}}
+function pstart(P){if(P.st)return;P.st=1;const p=P.p=gl.createProgram(),name=P.name,mk=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);gl.attachShader(p,s);return s};
+ P.sv=mk(gl.VERTEX_SHADER,P.vs);P.sf=mk(gl.FRAGMENT_SHADER,P.fs);
  gl.bindAttribLocation(p,0,name==='pts'?'aP0':'aPos');if(name==='pts'){gl.bindAttribLocation(p,1,'aVel');gl.bindAttribLocation(p,2,'aInf')}
- gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))fail('LINK '+name+': '+gl.getProgramInfoLog(p));
- const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS)||0;
+ gl.linkProgram(p)}
+function rdy(P){if(P.st===2)return P;pstart(P);P.st=2;const p=P.p,name=P.name;
+ if(!gl.getProgramParameter(p,gl.LINK_STATUS)){
+  if(!gl.getShaderParameter(P.sv,gl.COMPILE_STATUS))fail('GLSL '+name+'.v: '+gl.getShaderInfoLog(P.sv));
+  if(!gl.getShaderParameter(P.sf,gl.COMPILE_STATUS))fail('GLSL '+name+'.f: '+gl.getShaderInfoLog(P.sf));
+  fail('LINK '+name+': '+gl.getProgramInfoLog(p))}
+ const u=P.u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS)||0;
  for(let i=0;i<n;i++){const inf=gl.getActiveUniform(p,i);const nm=inf.name.replace(/\[0\]$/,'');u[nm]=gl.getUniformLocation(p,inf.name)}
- return{p,u}}
+ P.vs=P.fs=null;
+ if(broken&&booted){document.documentElement.classList.remove('gl');document.documentElement.classList.add('nogl')} // a world that fails later falls to the plain page, as at boot
+ return P}
 const P0=prog(VS,Q.has('break')?F0+'}':F0,'w0'),P1=prog(VS,F1,'w1'),P2=prog(VS,F2,'w2'),P3=prog(VS,F3,'w3'),P4=prog(VS,F4,'w4'),P5=prog(VS,F5,'w5'),P6=prog(VS,F6,'w6'),P7=prog(VS,F7,'w7'),P8=prog(VS,F8,'w8'),PC=prog(VS,FC,'comp'),PS=prog(VS,FS,'sim'),PP=prog(PVS,PFS,'pts');
-[P0,P1,P2,P3,P4,P5,P6,P7,P8].forEach((P,i)=>{P.wi=i});
+const PW=[P0,P1,P2,P3,P4,P5,P6,P7,P8];PW.forEach((P,i)=>{P.wi=i});
+const LAZY=SHOT<0?[P1,PC,P2,PP,PS,P3,P4,P5,P6,P7,P8]:[]; // built one by one after the first frames, nearest first
 
 const tri=gl.createVertexArray();gl.bindVertexArray(tri);
 {const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
@@ -734,8 +752,16 @@ function i2s(m,u,v){return[(u-m.O[0])/m.S[0],(v-m.O[1])/m.S[1]]}
 const tcv=document.createElement('canvas'),tx=tcv.getContext('2d');
 let ONLY=-1;
 function sandText(){const keep=LY.listen;ONLY=2;texts();ONLY=-1;LY.listen=keep;placeNav();wake()}
+/* a text is laid out at once (its hit zones are measured on a 2 px canvas) and painted into its full-screen texture only when its world is about to be seen */
+const TXF=[],TXD=[];
+const BLANK=tex(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));
 function drawText(i,fn){
  if(ONLY>=0&&i!==ONLY)return;
+ tcv.width=tcv.height=2;tx.setTransform(1,0,0,1,0,0);tx.direction='rtl';tx.textAlign='center';tx.textBaseline='alphabetic';fn(tx);
+ TXF[i]=fn;TXD[i]=1}
+function paintText(i){
+ if(i===6&&TXD[9]){TXD[9]=0;TXF[9]()}
+ if(!TXD[i])return;TXD[i]=0;const fn=TXF[i];
  const ts=Math.min(DPR,2)*Math.min(1,2048/(H*Math.min(DPR,2)));
  tcv.width=Math.max(2,Math.round(W*ts));tcv.height=Math.max(2,Math.round(H*ts));
  tx.setTransform(ts,0,0,ts,0,0);tx.clearRect(0,0,W,H);tx.direction='rtl';tx.textAlign='center';tx.textBaseline='alphabetic';
@@ -832,11 +858,12 @@ function texts2(){
  zone('zCall6',LY.call6.x,LY.call6.y,LY.call6.w,LY.call6.h);
  {const lh=40*u,ts=Math.min(DPR,2),top=ib6+140*u,bot=Math.max(top+lh*2,H-100);
   LY.led={top,bot,th:lh*COMPANIES.length};
+  TXD[9]=1;TXF[9]=()=>{ // the names wall is painted with its world
   tcv.width=Math.max(2,Math.round(W*ts));tcv.height=Math.max(2,Math.round(LY.led.th*ts));
   tx.setTransform(ts,0,0,ts,0,0);tx.clearRect(0,0,W,LY.led.th);tx.direction='rtl';tx.textAlign='center';tx.textBaseline='alphabetic';tx.fillStyle='#fff';
   COMPANIES.forEach((n,i)=>{fit(tx,n,'700 %px Kar',33*u,W*.86);tx.fillText(n,W/2,lh*i+lh*.76)});
   if(!NM)NM=tex(gl.LINEAR);gl.bindTexture(gl.TEXTURE_2D,NM);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tcv);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)}
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tcv);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)}}
  // 7 : acting & commercial
  const ib7=48+H*.52;
  drawText(7,c=>{
@@ -867,7 +894,8 @@ function resize(){
  if(!sand||Math.abs(sand.h/sand.w-1/ASP)>.02){
   const sw=176,shh=Math.min(512,Math.round(sw/ASP));sand=simPair(sw,shh);
   const cw=56,chh=Math.min(256,Math.round(cw/ASP));crum=simPair(cw,chh)}
- if(IM.portrait){
+ if(IM.portrait)layout()}
+function layout(){{ // everything that follows the fonts and the screen size; the drawing buffers are not touched
   IM.m0=mapFor(IM.portrait,.68,.43,40/H);IM.m6=mapFor(IM.corp,.4,.56,48/H,true);IM.m7=mapFor(IM.portrait,.52,.43,48/H,true);IM.m1=mapFor(IM.live,.58,.585,40/H);{const cy0=(document.getElementById('tabs').offsetHeight||44),cs=Math.min(W,H*.62,H-128-100*U-cy0),cx=(W-cs)/2,cy=cy0;LY.cover={x:cx,y:cy,s:cs};IM.mc={S:[W/cs,H/cs],O:[-cx/cs,-cy/cs]}}
   texts();texts2();navMeasure();if(booted)setWorld(cur,true)}
 }
@@ -889,9 +917,11 @@ function flushP(){if(pdirtyA<0)return;gl.bindBuffer(gl.ARRAY_BUFFER,pbuf);
  pdirtyA=pdirtyB=-1}
 
 /* ---------------------------------------------------------------- sims */
+let crumN=1e9;const crumFlat=()=>FLOAT_OK&&crumN>160;
 function simStep(S,mode,seg,r){
  if(!S||!S.a||!S.b)return;
- gl.bindFramebuffer(gl.FRAMEBUFFER,S.b.f);gl.viewport(0,0,S.w,S.h);gl.useProgram(PS.p);gl.bindVertexArray(tri);
+ if(S===crum){if(seg)crumN=0;else if(++crumN>160&&FLOAT_OK)return}
+ rdy(PS);gl.bindFramebuffer(gl.FRAMEBUFFER,S.b.f);gl.viewport(0,0,S.w,S.h);gl.useProgram(PS.p);gl.bindVertexArray(tri);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,S.a.t);gl.uniform1i(PS.u.uPrev,0);
  gl.uniform2f(PS.u.uSize,S.w,S.h);gl.uniform2f(PS.u.uRes,W,H);
  gl.uniform1f(PS.u.uMode,mode);gl.uniform1f(PS.u.uEnc,FLOAT_OK?0:1);gl.uniform1f(PS.u.uSeed,Math.random()*100);
@@ -900,17 +930,19 @@ function simStep(S,mode,seg,r){
 
 /* ---------------------------------------------------------------- drawing worlds */
 function bindT(unit,t,loc){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(loc,unit)}
-function common(P){gl.useProgram(P.p);gl.bindVertexArray(tri);gl.uniform2f(P.u.uRes,CW,CH);gl.uniform1f(P.u.uTime,now);
+function common(P){rdy(P);gl.useProgram(P.p);gl.bindVertexArray(tri);gl.uniform2f(P.u.uRes,CW,CH);gl.uniform1f(P.u.uTime,now);
  gl.uniform1f(P.u.uMotion,RM?.2:1);gl.uniform1f(P.u.uPx,DPR*RS);
  const g=GND&&GND[P.wi];gl.uniform1f(P.u.uPal,g?1:0);if(g){gl.uniform3fv(P.u.uGa,g[0]);gl.uniform3fv(P.u.uGb,g[1])}}
-function drawWorld(i,fb){
+function prepaint(){for(const w of[cur,neigh('v',1),neigh('v',-1),neigh('h',1),neigh('h',-1)])if(w>=0&&TXD[w]){paintText(w);return}} // the neighbours' texts, one on a quiet frame
+function drawWorld(i,fb,warm){
+ if(!warm)paintText(i);
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb?fb.f:null);gl.viewport(0,0,CW,CH);gl.disable(gl.BLEND);
  if(i>=6){drawWorldB(i);return}
- if(i===0){const P=P0,m=IM.m0;common(P);bindT(0,IM.portrait.t,P.u.uImg);bindT(1,TXT[0],P.u.uText);
+ if(i===0){const P=P0,m=IM.m0;common(P);bindT(0,IM.portrait.t,P.u.uImg);bindT(1,TXT[0]||BLANK,P.u.uText);
   gl.uniform2f(P.u.uMapS,m.S[0],m.S[1]);gl.uniform2f(P.u.uMapO,m.O[0],m.O[1]);
   gl.uniform2f(P.u.uPar,w0.par[0],w0.par[1]);gl.uniform2f(P.u.uLight,w0.light[0],w0.light[1]);gl.uniform4fv(P.u.uRip,w0.rip);
   gl.drawArrays(gl.TRIANGLES,0,3)}
- else if(i===1){const P=P1,m=IM.m1;common(P);bindT(0,IM.live.t,P.u.uImg);bindT(1,TXT[1],P.u.uText);bindT(2,IM.ticket.t,P.u.uTicket);
+ else if(i===1){const P=P1,m=IM.m1;common(P);bindT(0,IM.live.t,P.u.uImg);bindT(1,TXT[1]||BLANK,P.u.uText);bindT(2,IM.ticket.t,P.u.uTicket);
   gl.uniform2f(P.u.uMapS,m.S[0],m.S[1]);gl.uniform2f(P.u.uMapO,m.O[0],m.O[1]);
   gl.uniform3f(P.u.uTouch,w1.touch[0],w1.touch[1],w1.touch[2]);
   const b=new Float32Array(20);BEAMS.forEach((B,k)=>{const s=i2s(m,LIGHTS[B.l][0],LIGHTS[B.l][1]);b[k*4]=s[0];b[k*4+1]=s[1];b[k*4+2]=w1.beams[k].ang;b[k*4+3]=B.i});
@@ -919,30 +951,30 @@ function drawWorld(i,fb){
   const s=LY.strip;gl.uniform4f(P.u.uStrip,(s.x+s.w/2)/W,(s.y+s.h/2)/H,s.w/2/H,s.h/2/H);
   const t=w1.tear;gl.uniform4f(P.u.uTear,t.edge,t.gap,t.away,0);
   gl.drawArrays(gl.TRIANGLES,0,3)}
- else if(i===2){const P=P2;common(P);bindT(0,sand.a.t,P.u.uSim);bindT(1,TXT[2],P.u.uText);bindT(2,IM.page.t,P.u.uPage);
+ else if(i===2){const P=P2;common(P);bindT(0,sand.a.t,P.u.uSim);bindT(1,TXT[2]||BLANK,P.u.uText);bindT(2,IM.page.t,P.u.uPage);
   gl.uniform1f(P.u.uEnc,FLOAT_OK?0:1);
   const g=LY.page;gl.uniform4f(P.u.uPageM,g.cx/W,g.cy/H,g.s/H,g.s/H);gl.uniform1f(P.u.uPageRot,.05);
   gl.uniform1f(P.u.uLev,w2.lev);gl.uniform1f(P.u.uCMix,w2.mix);gl.uniform4f(P.u.uModes,w2.modes[0],w2.modes[1],w2.modes[2],w2.modes[3]);
   gl.drawArrays(gl.TRIANGLES,0,3);
-  flushP();gl.useProgram(PP.p);gl.bindVertexArray(pvao);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  flushP();rdy(PP);gl.useProgram(PP.p);gl.bindVertexArray(pvao);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform1f(PP.u.uTime,now);gl.uniform1f(PP.u.uPx,DPR*RS);gl.uniform2f(PP.u.uRes,CW,CH);
   gl.drawArrays(gl.POINTS,0,PN);gl.disable(gl.BLEND)}
- else{const P=i===3?P3:i===4?P4:P5,m=IM.mc,im=IM[REC[i].img];common(P);bindT(1,TXT[i],P.u.uText);bindT(2,im.t,P.u.uImg);
+ else{const P=i===3?P3:i===4?P4:P5,m=IM.mc,im=IM[REC[i].img];common(P);bindT(1,TXT[i]||BLANK,P.u.uText);bindT(2,im.t,P.u.uImg);
   gl.uniform2f(P.u.uMapS,m.S[0],m.S[1]);gl.uniform2f(P.u.uMapO,m.O[0],m.O[1]);gl.uniform3f(P.u.uBg,im.bg[0],im.bg[1],im.bg[2]);
-  if(i===3){bindT(0,crum.a.t,P.u.uSim);gl.uniform1f(P.u.uEnc,FLOAT_OK?0:1);gl.uniform1f(P.u.uCells,Math.max(10,Math.round(13*Math.max(1,ASP/.6))))}
+  if(i===3){bindT(0,crum.a.t,P.u.uSim);gl.uniform1f(P.u.uEnc,FLOAT_OK?0:1);gl.uniform1f(P.u.uFlat,crumFlat()?1:0);gl.uniform1f(P.u.uCells,Math.max(10,Math.round(13*Math.max(1,ASP/.6))))}
   else if(i===4){gl.uniform1f(P.u.uLid,w4.out);gl.uniform3f(P.u.uTouch,w4.touch[0],w4.touch[1],w4.touch[2])}
   else gl.uniform3f(P.u.uTouch,w5.touch[0],w5.touch[1],w5.touch[2]*(RM?.3:1));
   gl.drawArrays(gl.TRIANGLES,0,3)}
 }
 function drawWorldB(i){
- if(i===6){const P=P6,m=IM.m6,im=IM.corp;common(P);bindT(0,crum.a.t,P.u.uSim);bindT(1,TXT[6],P.u.uText);bindT(2,im.t,P.u.uImg);bindT(3,NM,P.u.uNames);
+ if(i===6){const P=P6,m=IM.m6,im=IM.corp;common(P);bindT(0,crum.a.t,P.u.uSim);bindT(1,TXT[6]||BLANK,P.u.uText);bindT(2,im.t,P.u.uImg);bindT(3,NM||BLANK,P.u.uNames);
   gl.uniform1f(P.u.uEnc,FLOAT_OK?0:1);gl.uniform2f(P.u.uMapS,m.S[0],m.S[1]);gl.uniform2f(P.u.uMapO,m.O[0],m.O[1]);gl.uniform3f(P.u.uBg,im.bg[0],im.bg[1],im.bg[2]);
   gl.uniform4f(P.u.uReg,LY.led.top/H,LY.led.bot/H,w6.scroll,LY.led.th/H);gl.uniform1f(P.u.uCell,2.2*Math.max(1,U)/H);
   gl.drawArrays(gl.TRIANGLES,0,3)}
- else if(i===7){const P=P7,m=IM.m7,im=IM.portrait;common(P);bindT(1,TXT[7],P.u.uText);bindT(2,im.t,P.u.uImg);
+ else if(i===7){const P=P7,m=IM.m7,im=IM.portrait;common(P);bindT(1,TXT[7]||BLANK,P.u.uText);bindT(2,im.t,P.u.uImg);
   gl.uniform2f(P.u.uMapS,m.S[0],m.S[1]);gl.uniform2f(P.u.uMapO,m.O[0],m.O[1]);gl.uniform3f(P.u.uBg,im.bg[0],im.bg[1],im.bg[2]);
   gl.uniform3f(P.u.uTouch,w7.touch[0],w7.touch[1],w7.touch[2]);gl.drawArrays(gl.TRIANGLES,0,3)}
- else{const P=P8;common(P);bindT(1,TXT[8],P.u.uText);bindT(2,AT,P.u.uAtlas);gl.uniform3f(P.u.uBg,.05,.043,.04);
+ else{const P=P8;common(P);bindT(1,TXT[8]||BLANK,P.u.uText);bindT(2,AT,P.u.uAtlas);gl.uniform3f(P.u.uBg,.05,.043,.04);
   const sel=PL.i,op=sel>=0?PL.op:0,ee=op*op*(3-2*op),sc=Math.max(0,1-1.7*op),R=PL.rect,bx=R.x+R.w/2,by=R.y+R.h/2;
   const b=new Float32Array(36);w8.b.forEach((o,k)=>{let x=o.x,y=o.y;if(sel>=0){x+=(x-bx)*op*.3;y+=(y-by)*op*.3}b[k*4]=x/W;b[k*4+1]=y/H;b[k*4+2]=k===sel?0:w8.r*sc/H});gl.uniform4fv(P.u.uB,b);gl.uniform4fv(P.u.uRip,w8.rip);
   if(sel>=0){const o=w8.b[sel];gl.uniform4f(P.u.uSel,o.x/W,o.y/H,w8.r/H,sel)}else gl.uniform4f(P.u.uSel,0,0,0,0);
@@ -1036,7 +1068,7 @@ function touchWorld(x,y,first){
 const SMP=[];function relVel(){const t=performance.now(),n=SMP.length;if(n<2)return[0,0];const l=SMP[n-1];if(t-l[0]>70)return[0,0];
  let o=l;for(let i=n-2;i>=0;i--){if(l[0]-SMP[i][0]>80){if(o===l&&l[0]-SMP[i][0]<260)o=SMP[i];break}o=SMP[i]}const d=l[0]-o[0];return d<6?[ptr.vx,ptr.vy]:[(l[1]-o[1])/d,(l[2]-o[2])/d]}
 function onDown(e){
- primeAudio();wake();
+ if(cur===2)primeAudio();wake();
  if(ptr.down||(e.pointerType==='mouse'&&e.button!==0))return;
  if(e.target&&e.target.closest&&e.target.closest('#tabs,#pv,#pst.big'))return;
  ptr.soft=!!(e.target&&e.target.closest&&e.target.closest('.nb,#dots,#pl'));document.body.classList.add('pd');
@@ -1234,7 +1266,7 @@ function audioDrive(dt){
  w2.mix+=(w2.mixT-w2.mix)*Math.min(1,dt*3)}
 
 /* ---------------------------------------------------------------- frame */
-let frames=0,firstFrame=false,wakeUntil=1e9;
+let frames=0,tick=0,firstFrame=false,wakeUntil=1e9;
 function wake(s){PL.wk=performance.now()/1000+1.5;const t=performance.now()/1000+(s||6);if(t>wakeUntil||wakeUntil>1e8)wakeUntil=t}
 document.addEventListener('visibilitychange',()=>wake());addEventListener('pageshow',()=>wake());addEventListener('focus',()=>wake());
 const STATIC={3:1,4:1,5:1,7:1}; // these worlds are still at rest: nothing is drawn until something moves
@@ -1335,15 +1367,19 @@ function frame(tms){
  const raw=tms-lastMs;lastMs=tms;const idle=!T.on&&!ptr.down;
  update(dt);navDraw();
  if(idle&&UPQ.length)UPQ.shift()();
+ else if(SHOT<0&&idle&&!LAZY.length&&!WARM.length&&(++tick&3)===0)prepaint();
  const film=cur===8&&PL.i>=0&&PL.tg===1&&PL.op===1; // a film is playing: the world holds still under it
- const still=SHOT<0&&idle&&(STATIC[cur]||film)&&t>(film?Math.min(wakeUntil,PL.wk||0):wakeUntil)&&!UPQ.length&&!WARM.length;
+ const still=SHOT<0&&idle&&(STATIC[cur]||film)&&t>(film?Math.min(wakeUntil,PL.wk||0):wakeUntil)&&!UPQ.length&&!WARM.length&&!LAZY.length;
  if(fpsEl){if(raw<200){fpsN++;fpsS+=raw;SC.mx=Math.max(SC.mx,raw)}if(!still)drawn++;if(tms-fpsT>500){fpsEl.textContent=(fpsS/Math.max(1,fpsN)).toFixed(1)+' ms  '+Math.round(1000*fpsN/Math.max(1,fpsS))+' fps  max '+SC.mx.toFixed(0)+'\nscale '+RS.toFixed(2)+(SC.frozen?' frozen':SC.fixed?' fixed':'')+'  '+CW+'x'+CH+'  dpr '+DPR+'\ndrawn '+drawn+'/'+fpsN+(still?'  idle':'');fpsT=tms;fpsN=0;fpsS=0;SC.mx=0;drawn=0}}
  if(raw<200&&!still)scaler(raw,dt,idle);
  if(still)return;
  sims(dt);
- if(idle&&WARM.length&&frames>24&&!UPQ.length&&(frames&3)===0){ // compile each world's pipeline once, on a quiet frame, behind a 2 px scissor
+ if(idle&&LAZY.length&&frames>8&&!UPQ.length&&(frames&1)===0){ // the other programs: all handed to the driver at once where it builds them off this thread, otherwise one per quiet frame
+  if(PAR&&!LAZY.k){LAZY.k=1;LAZY.forEach(pstart)}
+  while(LAZY.length&&(LAZY[0].st===2||!PAR||gl.getProgramParameter(LAZY[0].p,PAR.COMPLETION_STATUS_KHR))){rdy(LAZY.shift());if(!PAR)break}}
+ else if(idle&&WARM.length&&frames>24&&!UPQ.length&&(frames&3)===0){ // compile each world's pipeline once, on a quiet frame, behind a 2 px scissor
   const w=WARM.shift();gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,2,2);
-  if(w>=0)drawWorld(w,fbB);else{gl.bindFramebuffer(gl.FRAMEBUFFER,fbB.f);gl.viewport(0,0,CW,CH);common(PC);bindT(0,fbA.t,PC.u.uA);bindT(1,fbA.t,PC.u.uB);gl.uniform1f(PC.u.uP,.5);gl.uniform1f(PC.u.uHasB,1);gl.uniform1f(PC.u.uMenu,0);gl.drawArrays(gl.TRIANGLES,0,3)}
+  if(w>=0)drawWorld(w,fbB,true);else{gl.bindFramebuffer(gl.FRAMEBUFFER,fbB.f);gl.viewport(0,0,CW,CH);common(PC);bindT(0,fbA.t,PC.u.uA);bindT(1,fbA.t,PC.u.uB);gl.uniform1f(PC.u.uP,.5);gl.uniform1f(PC.u.uHasB,1);gl.uniform1f(PC.u.uMenu,0);gl.drawArrays(gl.TRIANGLES,0,3)}
   gl.disable(gl.SCISSOR_TEST)}
  frames++;
  if((T.on&&(T.p>0.0005||T.drag))||menuA>.003){
@@ -1403,31 +1439,35 @@ async function atlas(){
 /* ---------------------------------------------------------------- boot */
 (async()=>{
  try{
-  const F=document.fonts;
-  await Promise.all([F.load('700 80px Kar','עידו ברטל'),F.load('700 80px Kar','4.2 21:00'),F.load('40px Ido','נסיך מחול'),
-   F.load('600 18px Asi','המופע המלא'),F.load('600 18px Asi','21:00 Spotify')].map(p=>p.catch(()=>0)));
-  const [portrait,live,ticket]=await Promise.all([loadImg('../../v3/portrait.jpg'),loadImg('../../v3/live.jpg'),loadImg('../../v3/ticket.jpg')]);
+  const F=document.fonts,fl=(f,t)=>F.load(f,t).catch(()=>0);
+  // the first frame waits for what it shows: the portrait and the four text fonts, all asked for together (they are preloaded in the head). the show's two images follow at once
+  const [portrait]=await Promise.all([loadImg('../../v3/portrait.jpg'),fl('700 80px Kar','עידו ברטל'),fl('700 80px Kar','4.2 21:00'),fl('600 18px Asi','המופע המלא'),fl('600 18px Asi','21:00 Spotify')]);
+  const hand=()=>fl('40px Ido','נסיך מחול').then(()=>plFit()); // the handwriting is only for the film captions: it does not hold the first frame, and a caption that is already up is fitted again when it lands
   // far stations get a plain placeholder now and their real textures after the first frames
   const ph=a=>{const t=tex(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(a));return{t,w:1,h:1,bg:[.05,.043,.04]}};
   const dark=ph([13,11,10,255]);AT=dark.t;
-  IM={portrait,live,ticket,page:ph([0,0,0,0]),mef:dark,lech:dark,mish:dark,corp:{...dark,w:4,h:3}};
+  IM={portrait,live:{...dark,w:900,h:779,ph:1},ticket:{...ph([51,82,65,255]),ph:1},page:ph([0,0,0,0]),mef:dark,lech:dark,mish:dark,corp:{...dark,w:4,h:3}};
+  const get=async([k,u2,pm])=>{try{IM[k]=await loadImg('../../v3/'+u2,pm,SHOT<0);wake();if(k==='corp')IM.m6=mapFor(IM.corp,.4,.56,48/H,true);if(k==='live')IM.m1=mapFor(IM.live,.58,.585,40/H)}catch(e){console.warn(e)}};
+  const near=Promise.all([['live','live.jpg'],['ticket','ticket_top.jpg']].map(get)); // the next station: asked for now, in place on a quiet frame
   const rest=async()=>{
-   for(const [k,u2,pm] of [['page','nasich_page.webp',true],['mef','mefureret.jpg'],['lech','lech_lishon.jpg'],['mish','mishtagea.jpg'],['corp','corp.jpg']]){
-    try{IM[k]=await loadImg('../../v3/'+u2,pm,SHOT<0);wake();if(k==='corp')IM.m6=mapFor(IM.corp,.4,.56,48/H,true)}catch(e){console.warn(e)}}
-   try{await atlas()}catch(e){console.warn(e)}};
-  if(SHOT>=0)await rest();
-  resize();
+   const deep=(+Q.get('s')||0)>=5||Q.has('open'); // a link straight to the campaigns gets its logos first
+   if(deep)try{await atlas()}catch(e){console.warn(e)}
+   for(const a of [['page','nasich_page.webp',true],['mef','mefureret.jpg'],['lech','lech_lishon.jpg'],['mish','mishtagea.jpg'],['corp','corp.jpg']])await get(a);
+   if(!deep)try{await atlas()}catch(e){console.warn(e)}};
+  if(SHOT>=0){await Promise.all([hand(),near]);await rest()}
+  resize();rdy(PW[cur]);
   if(!sand||!sand.a||!sand.b||!crum||!crum.a)throw new Error('framebuffer');
   if(broken)throw new Error('shader');
   document.documentElement.classList.remove('nogl');document.documentElement.classList.add('gl');navMeasure();
   $('hint').addEventListener('animationiteration',()=>{});setWorld(cur);booted=true;if(PL.want>=0&&cur===8){plOpen(PL.want);PL.op=1;plDraw()}
-  if(SHOT<0)setTimeout(rest,300);
+  if(SHOT<0){setTimeout(rest,300);hand()}
   const onRz=()=>{clearTimeout(resize.t);resize.t=setTimeout(function f(){if(ptr.down||T.on){resize.t=setTimeout(f,160);return}
    if(innerWidth===W&&innerHeight===H&&Math.min(devicePixelRatio||1,2)===DPR)return;resize()},180)};
   addEventListener('resize',onRz);addEventListener('orientationchange',onRz);if(window.visualViewport)visualViewport.addEventListener('resize',onRz);
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();document.documentElement.classList.remove('gl');document.documentElement.classList.add('nogl')});
   cv.addEventListener('webglcontextrestored',()=>location.reload());
-  wake();requestAnimationFrame(t=>{last=t/1000;now=last;lastMs=t;if(SHOT<0&&!RM&&fresh)setTimeout(()=>{if(!ptr.down&&!T.on&&cur===0){T.on=true;T.hint=now;T.to=1;T.dir=[0,-1];T.p=0}},2100);requestAnimationFrame(frame)});
+  wake();requestAnimationFrame(t=>{last=t/1000;now=last;lastMs=t;if(SHOT<0&&!RM&&fresh)setTimeout(function f(){if(IM.live.ph||IM.ticket.ph){setTimeout(f,250);return} // the peek at the show waits for the show
+    if(fresh&&!ptr.down&&!T.on&&cur===0){T.on=true;T.hint=now;T.to=1;T.dir=[0,-1];T.p=0}},2100);requestAnimationFrame(frame)});
  }catch(err){fail('boot: '+(err&&err.message||err));document.documentElement.classList.remove('gl');document.documentElement.classList.add('nogl')}
 })();
 })();

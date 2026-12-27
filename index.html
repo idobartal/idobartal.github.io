@@ -511,7 +511,7 @@ void main(){
 
 /* world 8 : the brands float on a dark surface; the finger pushes them and sends rings through it */
 const F8=HEAD+`
-uniform sampler2D uAtlas,uText;uniform vec3 uBg;uniform vec4 uB[9];uniform vec4 uRip[4];uniform vec4 uOp,uBox,uSel;uniform vec3 uC[3];
+uniform sampler2D uAtlas,uText;uniform vec3 uBg;uniform vec4 uB[10];uniform vec4 uRip[4];uniform vec4 uOp,uBox,uSel;uniform vec3 uC[3];
 void main(){
  float asp=uRes.x/uRes.y;vec2 uv=vUv;vec2 d=vec2(0.);float rl=0.;
  for(int i=0;i<4;i++){vec4 r=uRip[i];float age=uTime-r.z;
@@ -527,8 +527,8 @@ void main(){
   bc+=uC[2]*.16*exp(-max(sd,0.)*11.)*uOp.y+vec3(.9,.8,.7)*rl*.07;
   col=mix(col,col*.5+bc*0.,uOp.x*.0);} // the room stays the room when a film opens
  vec4 t=texture(uText,su)*(1.-uOp.z);col=col*(1.-t.a)+t.rgb;
- for(int i=0;i<9;i++){vec4 b=uB[i];if(b.z<.0005)continue;vec2 l=((su-b.xy)*vec2(asp,1.))/b.z;float dd=length(l);
-  if(dd<1.04){vec2 au=(l*min(1.,.999/max(dd,1e-4))*.5+.5+vec2(float(i-(i/3)*3),float(i/3)))/3.;
+ for(int i=0;i<10;i++){vec4 b=uB[i];if(b.z<.0005)continue;vec2 l=((su-b.xy)*vec2(asp,1.))/b.z;float dd=length(l);
+  if(dd<1.04){vec2 au=(l*min(1.,.999/max(dd,1e-4))*.5+.5+vec2(float(i-(i/3)*3),float(i/3)))/vec2(3.,4.);
    vec3 dc=texture(uAtlas,au).rgb;
    dc*=1.-.3*smoothstep(.7,1.06,length(l-vec2(.1,.15)));               // the rim's shadow, from the same light
    dc=mix(dc,vec3(1.),.75*smoothstep(.86,1.04,length(l+vec2(.07,.1)))); // and the lit lip opposite
@@ -540,7 +540,7 @@ void main(){
   col*=1.-.42*(1.-smoothstep(-.15*r,.3*r*(1.+e),s2));
   float sdm=mix(length(q)-r,rbox(q,uBox.zw,uOp.w),e);
   vec2 l=q/r;float dd=length(l);vec2 lc=l*min(1.,.95/max(dd,1e-4));
-  vec2 au=(lc*.5+.5+vec2(mod(uSel.w,3.),floor(uSel.w/3.)))/3.;
+  vec2 au=(lc*.5+.5+vec2(mod(uSel.w,3.),floor(uSel.w/3.)))/vec2(3.,4.);
   vec3 film=mix(texture(uAtlas,au).rgb,vec3(0.),smoothstep(.04,.5,uOp.x));
   float px=1.5/uRes.y;
   float cov=mix(1.-smoothstep(.97,1.,dd),1.-smoothstep(-px,px,sdm),smoothstep(0.,.12,uOp.x));
@@ -733,7 +733,7 @@ const isRec=w=>w>=2&&w<=5,stOf=w=>isRec(w)?2:ORDER.indexOf(w);let lastRec=2,menu
 const worldOf=i=>ORDER[i]===2?lastRec:ORDER[i];
 const COMPANIES=['Microsoft','IBM','H&M','Amdocs','Elbit','SodaStream','Radware','Yotpo','Waves','SciPlay','Bank Hapoalim','Migdal','Egged','Minrav','Future Electronics','TOP Group','קמ״ג'];
 const BRANDS=[['Sprite','sprite','sprite.svg'],['Wok to Walk','woktowalk','woktowalk.svg'],['Mitsubishi','mitsubishi','mitsubishi.svg'],['Beyerdynamic','beyerdynamic','beyerdynamic.svg'],['Alpro','alpro','alpro.png'],
- ['Bank Leumi','bankleumi','leumi.svg'],['ORA','ora','ora.svg','מוסיקה שלי'],['Jaecoo','jaecoo','jaecoo.svg','מוסיקה שלי'],['Match Masters','matchmasters','matchmasters.jpg']];
+ ['Bank Leumi','bankleumi','leumi.svg'],['ORA','ora','ora.svg','מוסיקה שלי'],['Jaecoo','jaecoo','jaecoo.svg','מוסיקה שלי'],['Match Masters','matchmasters','matchmasters.jpg'],['AI','aishowreel',null,'שואוריל']]; // the last one is his own AI showreel: a disc of its own above the brands
 /* the films of each campaign (same data as v3/campaigns): c colours, r what he did, v films: y youtube | ig instagram | fb facebook | f local file, a = width/height */
 const FILMS={
  sprite:{c:['#06281a','#0d7a3e','#c9d930'],r:'מהרעיון ועד העריכה, וגם המוסיקה',v:[{t:'אפקט הלימון',y:'R28bJlsFPqw',a:.8},{t:'מסכמים עשור',y:'pGgiTogL9nk',a:.5625},{t:'ספרייט בלחישות',y:'X3wl8cn2NmQ',a:.5625},{t:'הפרסומת לספרייט',fb:'https://www.facebook.com/reel/5775167025856930/',a:.8}]},
@@ -744,7 +744,8 @@ const FILMS={
  bankleumi:{c:['#07182e','#1459a8','#5fb4e6'],r:'מהרעיון ועד העריכה, וגם המוסיקה',v:[{t:'אלה שחייבים להשוות',fb:'https://www.facebook.com/LeumiDigital/videos/395794471190522/',a:.8},{t:'גודיז',fb:'https://www.facebook.com/LeumiDigital/videos/2366285170363780/',a:.8}]},
  beyerdynamic:{c:['#141414','#5a4a3a','#c8803a'],r:'מהרעיון ועד העריכה, וגם המוסיקה',v:[{t:'סרטון המרוץ',ig:'https://www.instagram.com/reel/DUi6JKjDfr-/',a:.5625},{t:'שחור לבן',f:'media/beyerdynamic',a:.5625}]},
  ora:{c:['#3a0714','#c4123f','#dccac2'],v:[{t:'מוסיקה שלי',y:'0zXblSuyEyE',a:1.7778}]},
- jaecoo:{c:['#10181a','#35555a','#a8b8b0'],v:[{t:'מוסיקה שלי',y:'XWnfuPvYQOM',a:1.7778}]}};
+ jaecoo:{c:['#10181a','#35555a','#a8b8b0'],v:[{t:'מוסיקה שלי',y:'XWnfuPvYQOM',a:1.7778}]},
+ aishowreel:{c:['#1d1712','#6b4a2c','#c9b48f'],v:[{t:'שואוריל',f:'media/showreel',a:1.7778}]}};
 /* the open film: one spring (op) drives the shader and the page elements together */
 const PL={i:-1,op:0,v:0,tg:0,at:0,d:null,vd:null,f:null,fw:0,rect:{x:0,y:0,w:2,h:2},c:new Float32Array(9),pushed:false,want:-1,da:'',db:''};
 const ls=(k,v)=>{try{if(v!==undefined)localStorage.setItem(k,v);return localStorage.getItem(k)}catch(e){return null}};
@@ -895,8 +896,8 @@ function texts2(){
  drawText(8,c=>{
   c.fillStyle=INKC;c.font='700 '+(TS.title*u)+'px Kar';c.fillText('קמפיינים',W/2,LY.top+66*u);
  });
- {const top=LY.top+92*u,bot=H-90,cw=Math.min(W,560*u),r=Math.max(30,Math.min(cw/3*.4,(bot-top)/3*.44));
-  w8.r=r;BRANDS.forEach((B,i)=>{const cx=W/2+((i%3)-1)*cw/3*-1,cy=top+(bot-top)*((Math.floor(i/3)+.5)/3)+((i%3)-1)*((i%2)?7:-7)*u;
+ {const top=LY.top+92*u,bot=H-90,cw=Math.min(W,560*u),r=Math.max(30,Math.min(cw/3*.4,(bot-top)/4*.44));
+  w8.r=r;BRANDS.forEach((B,i)=>{const ai=i===9,cx=ai?W/2:W/2+((i%3)-1)*cw/3*-1,cy=top+(bot-top)*((ai?.5:Math.floor(i/3)+1.5)/4)+(ai?0:((i%3)-1)*((i%2)?7:-7)*u);
    const o=w8.b[i]||(w8.b[i]={x:cx,y:cy,vx:0,vy:0});o.hx=cx;o.hy=cy;if(!booted){o.x=cx;o.y=cy}
    o.ex=undefined;if(o.el){o.el.style.width=o.el.style.height=(2*r)+'px'}});plFit()}
 }
@@ -1082,7 +1083,7 @@ function drawWorldB(i){
   gl.uniform3f(P.u.uTouch,w7.touch[0],w7.touch[1],w7.touch[2]);gl.drawArrays(gl.TRIANGLES,0,3)}
  else{const P=P8;common(P);bindT(1,TXT[8]||BLANK,P.u.uText);bindT(2,AT,P.u.uAtlas);
   const sel=PL.i,op=sel>=0?PL.op:0,ee=op*op*(3-2*op),sc=Math.max(0,1-1.7*op),R=PL.rect,bx=R.x+R.w/2,by=R.y+R.h/2;
-  const b=new Float32Array(36);w8.b.forEach((o,k)=>{let x=o.x,y=o.y;if(sel>=0){x+=(x-bx)*op*.3;y+=(y-by)*op*.3}b[k*4]=x/W;b[k*4+1]=y/H;b[k*4+2]=k===sel?0:w8.r*sc/H});gl.uniform4fv(P.u.uB,b);gl.uniform4fv(P.u.uRip,w8.rip);
+  const b=new Float32Array(40);w8.b.forEach((o,k)=>{let x=o.x,y=o.y;if(sel>=0){x+=(x-bx)*op*.3;y+=(y-by)*op*.3}b[k*4]=x/W;b[k*4+1]=y/H;b[k*4+2]=k===sel?0:w8.r*sc/H});gl.uniform4fv(P.u.uB,b);gl.uniform4fv(P.u.uRip,w8.rip);
   if(sel>=0){const o=w8.b[sel];gl.uniform4f(P.u.uSel,o.x/W,o.y/H,w8.r/H,sel)}else gl.uniform4f(P.u.uSel,0,0,0,0);
   gl.uniform4f(P.u.uOp,op,ee,Math.min(1,op*2.5),2/H);gl.uniform4f(P.u.uBox,bx/W,by/H,R.w/2/H,R.h/2/H);gl.uniform3fv(P.u.uC,PL.c);
   gl.drawArrays(gl.TRIANGLES,0,3)}
@@ -1527,16 +1528,17 @@ function shotDrive(){
 if(Q.has('debug'))window.__lab={PL,plOpen,plClose,plPlay,strip:()=>LY.strip,T,ptr,w0,w1,w2,w4,w5,w8,travel,setMenu,go,get cur(){return cur},get rs(){return RS},SC,NAV,wake,get wakeUntil(){return wakeUntil},get q(){return[UPQ.length,WARM.length,frames]}};
 /* brand logos -> one atlas of light discs (logos untouched) */
 async function atlas(){
- const C=256,cv2=document.createElement('canvas');cv2.width=cv2.height=C*3;const c=cv2.getContext('2d');
+ const C=256,cv2=document.createElement('canvas');cv2.width=C*3;cv2.height=C*4;const c=cv2.getContext('2d');
  const load=async f=>{let url='v3/campaigns/logos/'+f;
   if(/\.svg$/.test(f)){let t=await (await fetch(url)).text();const vb=/viewBox="([\d.\s-]+)"/.exec(t);
    if(vb&&!/<svg[^>]*\swidth=/.test(t)){const v=vb[1].trim().split(/\s+/).map(Number);t=t.replace('<svg','<svg width="'+v[2]+'" height="'+v[3]+'"')}
    url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t)}
   return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('logo '+f));im.src=url})};
- const ims=await Promise.all(BRANDS.map(B=>load(B[2]).catch(()=>null)));
- try{await document.fonts.load('600 22px Asi','מוסיקה שלי')}catch(e){}
+ const ims=await Promise.all(BRANDS.map(B=>B[2]?load(B[2]).catch(()=>null):null));
+ try{await Promise.all([document.fonts.load('600 22px Asi','מוסיקה שלי'),document.fonts.load('700 128px Kar','AI')])}catch(e){}
  BRANDS.forEach((B,i)=>{const x=(i%3)*C+C/2,y=Math.floor(i/3)*C+C/2,im=ims[i];
   c.fillStyle='#f6f3ee';c.fillRect(x-C/2,y-C/2,C,C);
+  if(!B[2]){c.fillStyle='#1c1a18';c.textAlign='center';c.font='700 128px Kar';c.fillText(B[0],x,y+26);c.font='600 30px Asi';c.direction='rtl';c.fillText(B[3],x,y+70);return}
   if(!im){c.fillStyle='#222';c.font='700 34px Kar';c.textAlign='center';c.fillText(B[0],x,y+10);return}
   const a=(im.naturalWidth||im.width||1)/(im.naturalHeight||im.height||1);
   if(/matchmasters/.test(B[2])){c.drawImage(im,x-C/2,y-C/2,C,C);return}

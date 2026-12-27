@@ -143,6 +143,9 @@ html.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!import
 #pv{border-radius:2px}
 #pt{background:none;box-shadow:none;color:#1c1b20}
 #zPlay{display:none!important}
+/* at the show the ticket itself is the button */
+html.gl body.tkt #buy{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
+body.tkt #chev{bottom:calc(14px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body data-w="0">
@@ -172,7 +175,7 @@ html.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!import
 <a id="zCall7" class="hz" data-ws="8" href="tel:+97239004500" draggable="false">משחק ומסחרי · חיוג 03-9004500</a>
 <i id="bbar" aria-hidden="true"></i>
 <a id="buy" href="https://grayclub.co.il/event/397/23118/" draggable="false">לרכישת כרטיסים <small>גריי תל אביב · 4.2</small></a>
-<a id="zTear" class="hz w1" href="https://grayclub.co.il/event/397/23118/" draggable="false">לרכישת כרטיסים</a>
+<a id="zTear" class="hz w1 on" href="https://grayclub.co.il/event/397/23118/" draggable="false">לרכישת כרטיסים</a>
 <button id="zPlay" class="hz w2" type="button">לשמוע קטע</button>
 <a id="zFull" class="hz w2" href="https://nasich-mechol.netlify.app/" draggable="false">נסיך מחול · לשיר המלא</a>
 <a id="zListen" class="hz wc" href="https://open.spotify.com/track/7LnzEMDhIwsJ0EfWWX3l00" draggable="false">להאזנה</a>
@@ -302,6 +305,10 @@ void main(){
  // ticket strip : under-panel, text, paper
  vec2 sl=(uv-uStrip.xy)*vec2(asp,1.);float ca=cos(.035),sa=sin(.035);sl=vec2(ca*sl.x-sa*sl.y,sa*sl.x+ca*sl.y);
  vec2 l=sl/(2.*uStrip.zw)+.5;
+ float up=uTear.w; // how high the ticket stands off the wall: a press pushes it down
+ {vec2 hb=uStrip.zw;float dn=rbox(sl-vec2(.0025,.004)*(.4+.6*up),hb,.004),df=rbox(sl-vec2(.014,.025)*up,hb-.004,.012);
+  float sh=.34*(1.-smoothstep(-.001,.006+.004*up,dn))+.44*(1.-smoothstep(-.022*up-.002,.034*up+.004,df));
+  col*=mix(vec3(1.),vec3(.42,.39,.37),min(sh,.62));}
  float inr=step(0.,l.x)*step(l.x,1.)*step(0.,l.y)*step(l.y,1.);
  col=mix(col,uAcc,inr*(1.-smoothstep(-.004,.004,rbox(sl,uStrip.zw,.012)))); // under the ticket: the same ink ticket as the button below
  vec4 t=texture(uText,uv);
@@ -314,6 +321,7 @@ void main(){
  col*=1.-.3*shd*(1.-keep)*(1.-torn);
  float fib=keep*smoothstep(.02,0.,edge+jag(l.y)-l.x)+torn*smoothstep(.02,0.,l2.x-edge-jag(l2.y));
  vec3 pc=mix(pk.rgb*keep+pt.rgb*torn*(1.-keep),vec3(.96,.93,.86),fib*.8*smoothstep(0.,.01,gap+away));
+ {float eh=.0016,ed=rbox(sl,uStrip.zw,.002),e2=rbox(sl+vec2(.6,.8)*eh,uStrip.zw,.002);pc+=(smoothstep(-eh,0.,e2)*.16-smoothstep(-eh,0.,rbox(sl-vec2(.6,.8)*eh,uStrip.zw,.002))*.12)*step(ed,0.);} // the card's own thickness
  col=mix(col,pc,max(keep,torn));
 
  o=vec4(finish(col,uv,.7),1.);
@@ -511,7 +519,35 @@ void main(){
 
 /* world 8 : the brands float on a dark surface; the finger pushes them and sends rings through it */
 const F8=HEAD+`
-uniform sampler2D uAtlas,uText;uniform vec3 uBg;uniform vec4 uB[10];uniform vec4 uRip[4];uniform vec4 uOp,uBox,uSel;uniform vec3 uC[3];
+uniform sampler2D uAtlas,uText;uniform vec3 uBg;uniform vec4 uB[10];uniform vec4 uRip[4];uniform vec4 uOp,uBox,uSel;uniform vec3 uC[3];uniform vec2 uPill;
+// the campaigns are buttons of clear glass lying on the wall: thick, with a rounded rim that bends what is behind it. l is in units of the button's half height
+float gsd(vec2 l,float w,float c){return rbox(l,vec2(w,1.),c);}
+vec3 ink(int i,vec2 l,float lod){vec2 a=i==9?vec2(clamp(l.x,-2.98,2.98)/6.+.5,(3.5+clamp(l.y,-.98,.98)*.5)/4.):(clamp(l,-.92,.92)*.5+.5+vec2(float(i-(i/3)*3),float(i/3)))/vec2(3.,4.);
+ vec3 c=textureLod(uAtlas,a,lod).rgb;return i==9?mix(vec3(1.),c,uPill.y):c;}
+vec3 hue(int i){if(i==9)return vec3(1.,.72,.42); // the colour a logo throws: its own, without the white around it
+ vec3 m=textureLod(uAtlas,(vec2(float(i-(i/3)*3),float(i/3))+.5)/vec2(3.,4.),7.).rgb;vec3 a=max(vec3(0.),1.-m);float k=max(a.r,max(a.g,a.b));return clamp(1.-(a-min(a.r,min(a.g,a.b)))/max(k,.02),0.,1.);}
+vec3 glass(int i,vec2 l,float w,float c,vec2 su,float rz,float ta){
+ float asp=uRes.x/uRes.y,d=gsd(l,w,c);
+ vec2 q=abs(l)-vec2(w,1.)+c;vec2 g=max(q.x,q.y)>0.?normalize(max(q,0.)+1e-5):(q.x>q.y?vec2(1.,0.):vec2(0.,1.));g*=vec2(l.x<0.?-1.:1.,l.y<0.?-1.:1.);
+ float k=1.-clamp(-d/.4,0.,1.),tilt=k*k,lit=dot(g,vec2(-.62,-.785));
+ vec2 bend=-g*tilt*k*.62;vec2 ru=su+bend*rz/vec2(asp,1.);
+ vec3 b=field(ru);vec4 t=texture(uText,ru)*(1.-ta);b=b*(1.-t.a)+t.rgb;
+ vec3 hc=hue(i);
+ b*=1.-.17*(1.-smoothstep(-1.3,.75,dot(l/vec2(w,1.),vec2(.45,.8))));   // thick glass: the light enters above and comes out below
+ b=mix(b,vec3(1.),.16*smoothstep(-.2,1.1,dot(l/vec2(w,1.),vec2(.45,.8))));
+ float lod=max(0.,log2(128./max(rz*uRes.y,1.))),ca=.035*tilt; // the rim splits the colours a little
+ b*=vec3(ink(i,l+bend*.34*(1.+ca*4.),lod).r,ink(i,l+bend*.34,lod).g,ink(i,l+bend*.34*(1.-ca*4.),lod).b);
+ b*=1.-.30*tilt*smoothstep(-.35,1.,lit)-.10*tilt;                 // the near side of the rim is in its own shade
+ b=mix(b,mix(vec3(1.),hc,.62),.62*k*smoothstep(-.1,1.,-lit));             // the light that went through gathers at the far side
+ float in1=exp(-pow((d+.055)/.022,2.));b+=in1*(.75*pow(max(lit,0.),1.5)+.5*pow(max(-lit,0.),3.)); // the polished edge
+ float in2=exp(-pow((d+.21)/.055,2.));b+=in2*.34*pow(max(lit,0.),3.);
+ b*=1.-.26*smoothstep(-.03,0.,d)*(1.-.6*max(lit,0.));
+ return b;}
+vec3 shade(vec3 col,vec2 l,float w,float c,vec3 tn,float a){ // its shadow, and the light it lets through in the middle of it, in the colours of the logo
+ float s1=1.-smoothstep(-.32,.34,gsd(l-vec2(.13,.25),w,c)),s0=1.-smoothstep(-.02,.09,gsd(l-vec2(.025,.05),w,c));
+ col*=mix(vec3(1.),vec3(.56,.525,.49),a*(.62*s1+.34*s0));
+ float cg=exp(-pow((gsd(l-vec2(.05,.09),w,c)-.02)/.07,2.))*smoothstep(.15,1.,dot(l/vec2(w,1.),vec2(.5,.8)));
+ return mix(col,mix(vec3(1.),tn,.55),cg*a*.5);}
 void main(){
  float asp=uRes.x/uRes.y;vec2 uv=vUv;vec2 d=vec2(0.);float rl=0.;
  for(int i=0;i<4;i++){vec4 r=uRip[i];float age=uTime-r.z;
@@ -527,24 +563,23 @@ void main(){
   bc+=uC[2]*.16*exp(-max(sd,0.)*11.)*uOp.y+vec3(.9,.8,.7)*rl*.07;
   col=mix(col,col*.5+bc*0.,uOp.x*.0);} // the room stays the room when a film opens
  vec4 t=texture(uText,su)*(1.-uOp.z);col=col*(1.-t.a)+t.rgb;
- for(int i=0;i<10;i++){vec4 b=uB[i];if(b.z<.0005)continue;vec2 l=((su-b.xy)*vec2(asp,1.))/b.z;float dd=length(l);
-  if(dd<1.04){vec2 au=(l*min(1.,.999/max(dd,1e-4))*.5+.5+vec2(float(i-(i/3)*3),float(i/3)))/vec2(3.,4.);
-   vec3 dc=texture(uAtlas,au).rgb;
-   dc*=1.-.3*smoothstep(.7,1.06,length(l-vec2(.1,.15)));               // the rim's shadow, from the same light
-   dc=mix(dc,vec3(1.),.75*smoothstep(.86,1.04,length(l+vec2(.07,.1)))); // and the lit lip opposite
-   col=mix(col,dc,1.-smoothstep(.985,1.02,dd));}}
- if(uSel.z>0.){ // the disc that was touched grows into the film
-  float e=uOp.y,r=uSel.z;vec2 q=(mix(su,uv,e)-uSel.xy)*vec2(asp,1.);
+ int hit=-1;vec2 hl=vec2(0.);float hz=0.;
+ for(int i=0;i<10;i++){vec4 b=uB[i];if(b.z<.0005)continue;vec2 l=((su-b.xy)*vec2(asp,1.))/b.z;float w=i==9?uPill.x:1.,c=i==9?.86:1.;
+  if(abs(l.x)>w+.8||abs(l.y)>1.8)continue;
+  if(gsd(l,w,c)<0.){hit=i;hl=l;hz=b.z;}
+  col=shade(col,l,w,c,hue(i),1.);}
+ if(hit>=0){float w=hit==9?uPill.x:1.,c=hit==9?.86:1.;
+  col=mix(col,glass(hit,hl,w,c,su,hz,uOp.z),smoothstep(0.,-1.6/(hz*uRes.y),gsd(hl,w,c)));}
+ if(uSel.z>0.){ // the button that was touched grows into the film
+  int si=int(uSel.w+.5);float e=uOp.y,r=uSel.z,w=si==9?uPill.x:1.,c=si==9?.86:1.;vec2 q=(mix(su,uv,e)-uSel.xy)*vec2(asp,1.);
   vec2 q2=q-vec2(.05,.11)*r*(1.+e);
-  float s2=mix(length(q2)-r,rbox(q2,uBox.zw,uOp.w),e);
-  col*=1.-.42*(1.-smoothstep(-.15*r,.3*r*(1.+e),s2));
-  float sdm=mix(length(q)-r,rbox(q,uBox.zw,uOp.w),e);
-  vec2 l=q/r;float dd=length(l);vec2 lc=l*min(1.,.95/max(dd,1e-4));
-  vec2 au=(lc*.5+.5+vec2(mod(uSel.w,3.),floor(uSel.w/3.)))/vec2(3.,4.);
-  vec3 film=mix(texture(uAtlas,au).rgb,vec3(0.),smoothstep(.04,.5,uOp.x));
-  float px=1.5/uRes.y;
-  float cov=mix(1.-smoothstep(.97,1.,dd),1.-smoothstep(-px,px,sdm),smoothstep(0.,.12,uOp.x));
-  col=mix(col,film,cov);}
+  float s2=mix(gsd(q2/r,w,c)*r,rbox(q2,uBox.zw,uOp.w),e);
+  col*=1.-.42*(1.-smoothstep(-.15*r,.3*r*(1.+e),s2))*smoothstep(0.,.2,uOp.x);
+  if(uOp.x<.3)col=shade(col,q/r,w,c,vec3(1.),1.-smoothstep(0.,.3,uOp.x));
+  float sdm=mix(gsd(q/r,w,c)*r,rbox(q,uBox.zw,uOp.w),e);
+  vec2 l=q/r;l*=min(1.,1./max(1.+max(gsd(l,w,c),0.),1e-3));
+  vec3 film=mix(glass(si,l,w,c,su,r,uOp.z),vec3(0.),smoothstep(.04,.5,uOp.x));
+  float px=1.5/uRes.y;col=mix(col,film,1.-smoothstep(-px,px,sdm));}
  o=vec4(finish(col,uv,0.),1.);
 }`;
 
@@ -719,14 +754,14 @@ const T={on:false,to:-1,p:0,v:0,dir:[0,-1],target:0,drag:false,finger:[.5,.9],hi
 const LY={};           // layouts in css px
 let now=0,last=0,playing=false;
 const w0={par:[0,0],parT:[0,0],light:[.5,.3],rip:new Float32Array(16),ri:0,tilt:[0,0],tiltOn:false};
-const w1={touch:[.5,.4,0],down:false,beams:[],tear:{edge:.86,edgeT:.86,gap:.006,away:0,done:false,drag:false}};
+const w1={touch:[.5,.4,0],down:false,beams:[],tear:{edge:.86,edgeT:.86,gap:.006,away:0,up:1,done:false,drag:false}};
 const w2={seg:null,lev:0,levT:0,modes:[1,2,2,3],mix:0,mixT:0,nextMode:0,env:null,shed:0};
 const w3={seg:null};
 const w4={lid:0,touch:[.5,.5,0],rel:-9,relLid:0,was:false,out:0};
 const w5={touch:[.5,.4,0],sp:0};
 const w6={seg:null,scroll:0};
 const w7={touch:[.5,.3,0]};
-const w8={rip:new Float32Array(16),ri:0,b:[]};
+const w8={rip:new Float32Array(16),ri:0,b:[],rp:1,pt:2.4,pw:1,pv:0};
 /* the route. texts and order are v3's */
 const ORDER=[0,1,2,6,8],SNAME_OLD=['עידו ברטל','המופע','המוזיקה','הזמנת מופע להקה','משחק ומסחרי'];
 const isRec=w=>w>=2&&w<=5,stOf=w=>isRec(w)?2:ORDER.indexOf(w);let lastRec=2,menuOpen=false,menuA=0,booted=false;
@@ -770,6 +805,7 @@ function i2s(m,u,v){return[(u-m.O[0])/m.S[0],(v-m.O[1])/m.S[1]]}
 
 const tcv=document.createElement('canvas'),tx=tcv.getContext('2d');
 let ONLY=-1;
+function showText(){const keep=LY.listen;ONLY=1;texts();ONLY=-1;LY.listen=keep;placeNav();wake()}
 function sandText(){const keep=LY.listen;ONLY=2;texts();ONLY=-1;LY.listen=keep;placeNav();wake()}
 /* a text is laid out at once (its hit zones are measured on a 2 px canvas) and painted into its full-screen texture only when its world is about to be seen */
 const TXF=[],TXD=[];
@@ -826,7 +862,7 @@ function texts(){
   const R=C[0],q=R.w/330,k=.034*q;c.save();c.translate(R.x+2,R.y+R.h+41*q);c.rotate(-.087);c.scale(k,k);c.fillStyle=INKC;c.fill(SIGN);c.restore();
  });
  // show
- const sw=Math.min(W*.74,286*u),shh=sw/2.42,y0=C[1].y+C[1].h+74*u,sy=y0+52*u;
+ const sw=Math.min(W*.78,300*u),shh=sw/2.42,y0=C[1].y+C[1].h+74*u,sy=y0+52*u;
  LY.strip={x:W/2-sw/2,y:sy,w:sw,h:shh};
  drawText(1,c=>{
   c.fillStyle=INKC;fit(c,'בדיוק בזמן','700 %px Kar',TS.title*u,C[1].w);c.fillText('בדיוק בזמן',W/2,y0);
@@ -835,6 +871,10 @@ function texts(){
   c.save();c.translate(W/2,sy+shh/2);c.rotate(-.035);
   c.fillStyle=ACCINK;fit(c,'לרכישת כרטיסים','700 %px Kar',34*u,sw*.8);c.fillText('לרכישת כרטיסים',0,12*u);
   c.restore();
+  // beside it, in his hand: press it
+  if(document.fonts.check('40px Ido','לחצו')){c.save();c.translate(W/2+14*u,sy+shh+50*u);c.rotate(-.035);c.fillStyle=INKC;c.font='400 '+(37*u)+'px Ido';c.fillText('לחצו לכרטיסים',0,0);
+   const w=c.measureText('לחצו לכרטיסים').width/2+13*u;c.strokeStyle=INKC;c.lineWidth=2.3*u;c.lineCap=c.lineJoin='round';
+   c.beginPath();c.moveTo(-w,-7*u);c.bezierCurveTo(-w-17*u,-6*u,-w-25*u,-17*u,-w-21*u,-37*u);c.moveTo(-w-29.5*u,-27*u);c.lineTo(-w-20.5*u,-38*u);c.lineTo(-w-12.5*u,-28.5*u);c.stroke();c.restore()}
  });
  zone('zTear',LY.strip.x,LY.strip.y,sw,shh);
  // sand
@@ -891,9 +931,9 @@ function texts2(){
  });
  zone('zCall7',LY.call7.x,LY.call7.y,LY.call7.w,LY.call7.h);
  {const top=LY.top+142*u,bot=H-84,cw=Math.min(W,560*u),r=Math.max(30,Math.min(cw/3*.4,(bot-top)/4*.44));
-  w8.r=r;BRANDS.forEach((B,i)=>{const ai=i===9,cx=ai?W/2:W/2+((i%3)-1)*cw/3*-1,cy=top+(bot-top)*((ai?.5:Math.floor(i/3)+1.5)/4)+(ai?0:((i%3)-1)*((i%2)?7:-7)*u);
+  w8.r=r;w8.rp=r*.8;w8.pt=Math.min(2.7,(cw*1.08)/w8.rp);BRANDS.forEach((B,i)=>{const ai=i===9,cx=ai?W/2:W/2+((i%3)-1)*cw/3*-1,cy=top+(bot-top)*((ai?.5:Math.floor(i/3)+1.5)/4)+(ai?0:((i%3)-1)*((i%2)?7:-7)*u);
    const o=w8.b[i]||(w8.b[i]={x:cx,y:cy,vx:0,vy:0});o.hx=cx;o.hy=cy;if(!booted){o.x=cx;o.y=cy}
-   o.ex=undefined;if(o.el){o.el.style.width=o.el.style.height=(2*r)+'px'}});plFit()}
+   o.ex=undefined;o.hw=ai?w8.rp*w8.pt:r;o.hh=ai?w8.rp:r;if(o.el){o.el.style.width=2*o.hw+'px';o.el.style.height=2*o.hh+'px';if(ai)o.el.style.borderRadius=o.hh*.86+'px'}});plFit()}
 }
 
 function setScale(){ // only the drawing buffers; nothing is laid out again
@@ -914,7 +954,7 @@ function layout(){{ // everything that follows the fonts and the screen size; th
    LY.top=top;LY.cr=1.5;
    const C=LY.card={};
    {const h0=Math.max(120,Math.min(cw*1.4,low-top-cw*.17));C[0]={x:cx,y:top+Math.round(.4*Math.max(0,low-top-cw*.17-h0)),w:cw,h:h0}}IM.m0=cardMap(IM.portrait,C[0],.58,.5);
-   C[1]=R(Math.max(100,Math.min(cw/(IM.live.w/IM.live.h),low-top-(134+286/2.42)*U)),(134+286/2.42)*U);IM.m1=cardMap(IM.live,C[1],.585,.3);
+   {const un=(200+300/2.42)*U,lo=H-52,h=Math.max(100,Math.min(cw/(IM.live.w/IM.live.h),lo-top-un));C[1]={x:cx,y:top+Math.round(.5*Math.max(0,lo-top-h-un)),w:cw,h}};IM.m1=cardMap(IM.live,C[1],.585,.3);
    {const cs=Math.max(100,Math.min(cw,low-top-56-60*U)),cy=yo(cs,56+60*U);LY.cover={x:(W-cs)/2,y:cy,s:cs};C[3]=C[4]=C[5]={x:(W-cs)/2,y:cy,w:cs,h:cs};IM.mc={S:[W/cs,H/cs],O:[-LY.cover.x/cs,-cy/cs]}}
    C[6]=R(Math.max(90,Math.min(cw/(IM.corp.w/IM.corp.h),low-top-258*U)),1e4);IM.m6=cardMap(IM.corp,C[6],.56,.4);
    C[7]=R(Math.max(100,Math.min(cw*1.2,low-top-158*U)),158*U);IM.m7=cardMap(IM.portrait,C[7],.43,.12)}
@@ -1055,7 +1095,7 @@ function drawWorld(i,fb,warm){
   gl.uniform4fv(P.u.uBeam,b);
   const bt=(now*84/60)%1;gl.uniform1f(P.u.uBeat,RM?0:Math.pow(1-bt,3));
   const s=LY.strip;gl.uniform4f(P.u.uStrip,(s.x+s.w/2)/W,(s.y+s.h/2)/H,s.w/2/H,s.h/2/H);
-  const t=w1.tear;gl.uniform4f(P.u.uTear,t.edge,t.gap,t.away,0);
+  const t=w1.tear;gl.uniform4f(P.u.uTear,t.edge,t.gap,t.away,t.up);
   gl.drawArrays(gl.TRIANGLES,0,3)}
  else if(i===2){const P=PSC,r=LY.sc;common(P);bindT(0,SND.upload(),P.u.uSand);bindT(1,TXT[2]||BLANK,P.u.uText);bindT(2,(IM.sand||IM.page).t,P.u.uPho);
   gl.uniform4f(P.u.uSc,r.x/W,r.y/H,r.w/W,r.h/H);gl.uniform3f(P.u.uGs,SND.GW,SND.GH,SND.MX);gl.uniform4fv(P.u.uPk,SND.pk);gl.uniform4fv(P.u.uTl,SND.tl);
@@ -1077,9 +1117,9 @@ function drawWorldB(i){
   gl.uniform3f(P.u.uTouch,w7.touch[0],w7.touch[1],w7.touch[2]);gl.drawArrays(gl.TRIANGLES,0,3)}
  else{const P=P8;common(P);bindT(1,TXT[8]||BLANK,P.u.uText);bindT(2,AT,P.u.uAtlas);
   const sel=PL.i,op=sel>=0?PL.op:0,ee=op*op*(3-2*op),sc=Math.max(0,1-1.7*op),R=PL.rect,bx=R.x+R.w/2,by=R.y+R.h/2;
-  const b=new Float32Array(40);w8.b.forEach((o,k)=>{let x=o.x,y=o.y;if(sel>=0){x+=(x-bx)*op*.3;y+=(y-by)*op*.3}b[k*4]=x/W;b[k*4+1]=y/H;b[k*4+2]=k===sel?0:w8.r*sc/H});gl.uniform4fv(P.u.uB,b);gl.uniform4fv(P.u.uRip,w8.rip);
-  if(sel>=0){const o=w8.b[sel];gl.uniform4f(P.u.uSel,o.x/W,o.y/H,w8.r/H,sel)}else gl.uniform4f(P.u.uSel,0,0,0,0);
-  gl.uniform4f(P.u.uOp,op,ee,Math.min(1,op*2.5),2/H);gl.uniform4f(P.u.uBox,bx/W,by/H,R.w/2/H,R.h/2/H);gl.uniform3fv(P.u.uC,PL.c);
+  const b=new Float32Array(40);w8.b.forEach((o,k)=>{let x=o.x,y=o.y;if(sel>=0){x+=(x-bx)*op*.3;y+=(y-by)*op*.3}b[k*4]=x/W;b[k*4+1]=y/H;b[k*4+2]=k===sel?0:(k===9?w8.rp:w8.r)*sc/H});gl.uniform4fv(P.u.uB,b);gl.uniform4fv(P.u.uRip,w8.rip);
+  if(sel>=0){const o=w8.b[sel];gl.uniform4f(P.u.uSel,o.x/W,o.y/H,(sel===9?w8.rp:w8.r)/H,sel)}else gl.uniform4f(P.u.uSel,0,0,0,0);
+  gl.uniform2f(P.u.uPill,w8.pw,Math.max(0,Math.min(1,((w8.pw-1)/(w8.pt-1)-.45)/.4)));gl.uniform4f(P.u.uOp,op,ee,Math.min(1,op*2.5),2/H);gl.uniform4f(P.u.uBox,bx/W,by/H,R.w/2/H,R.h/2/H);gl.uniform3fv(P.u.uC,PL.c);
   gl.drawArrays(gl.TRIANGLES,0,3)}
 }
 
@@ -1092,7 +1132,7 @@ let CHR=-1;
 function chrome(n){
  if(n===CHR)return;CHR=n;
  placeRow(n);
- document.body.classList.toggle('crec',isRec(n));
+ document.body.classList.toggle('crec',isRec(n));document.body.classList.toggle('tkt',n===1);
  $('chev').hidden=stOf(n)>=ORDER.length-1;
  $('rowL').hidden=!(isRec(n)&&n<5);$('rowR').hidden=!(isRec(n)&&n>2)}
 function setWorld(n,quiet){
@@ -1259,7 +1299,7 @@ $('chev').addEventListener('click',()=>go(neigh('v',1),[0,-1]));
 $('rowL').addEventListener('click',()=>{if(isRec(cur))go(neigh('h',1),[1,0],[.15,.8])});$('rowR').addEventListener('click',()=>{if(isRec(cur))go(neigh('h',-1),[-1,0],[.85,.8])});
 document.querySelectorAll('#tabs button').forEach((b,i)=>b.addEventListener('click',()=>travel(i)));
 document.querySelectorAll('#dots button').forEach((b,i)=>b.addEventListener('click',()=>{const to=i+2;if(isRec(cur)&&to!==cur)go(to,[to>cur?1:-1,0],[to>cur?.15:.85,.5])}));
-BRANDS.forEach((B,i)=>{const a=document.createElement('a');a.className='hz';a.dataset.ws='8';a.href='v3/campaigns/?open='+B[1];a.draggable=false;a.textContent=B[0]+(B[3]?' · '+B[3]:'');a.style.borderRadius='50%';a.style.left='0';a.style.top='0';document.body.appendChild(a);(w8.b[i]||(w8.b[i]={x:0,y:0,vx:0,vy:0})).el=a;a.addEventListener('click',e=>{e.preventDefault();plOpen(i)})});
+BRANDS.forEach((B,i)=>{const a=document.createElement('a');a.className='hz';a.dataset.ws='8';a.href='v3/campaigns/?open='+B[1];a.draggable=false;a.textContent=(B[2]?B[0]+(B[3]?' · '+B[3]:''):B[3]+' '+B[0]);a.style.borderRadius='50%';a.style.left='0';a.style.top='0';document.body.appendChild(a);(w8.b[i]||(w8.b[i]={x:0,y:0,vx:0,vy:0})).el=a;a.addEventListener('click',e=>{e.preventDefault();plOpen(i)})});
 
 /* ---------------------------------------------------------------- the films of a campaign, inside the campaigns world */
 const pst=$('pst'),pv=$('pv'),pcap=$('pcap'),pctl=$('pctl'),ptx=$('pt'),pout=$('pout');
@@ -1408,6 +1448,7 @@ function update(dt){
    tgt=tgt+angDiff(toF,tgt)*Math.min(1,w1.touch[2]*1.1)*.92;
    const acc=angDiff(tgt,st.ang)*26-st.v*6.2;st.v+=acc*dt;st.ang+=st.v*dt});
   const t=w1.tear;
+  {const pr=ptr.down&&cur===1&&(ptr.mode==='pending'||ptr.mode==='tear')&&inRect(LY.strip,ptr.sx,ptr.sy);t.up+=((pr?.25:1)-t.up)*sm(pr?26:12)}
   if(t.done){t.away+=(1-t.away)*sm(3.2);t.edge+=(-.2-t.edge)*sm(2.4);t.gap+=(.05-t.gap)*sm(4)}
   else{t.edge+=(t.edgeT-t.edge)*sm(t.drag?22:7);
    const g=t.drag||t.edge<.85?.03+.05*(.86-t.edge):.006+(RM?0:.012*Math.pow(Math.max(0,Math.sin(now*1.1)),10));t.gap+=(g-t.gap)*sm(9)}}
@@ -1428,17 +1469,18 @@ function update(dt){
   if(on&&SHOT<0){w7.touch[0]+=(ptr.x/W-w7.touch[0])*sm(16);w7.touch[1]+=(ptr.y/H-w7.touch[1])*sm(16)}
   if(on&&!w7.was&&SHOT<0){w7.touch[0]=ptr.x/W;w7.touch[1]=ptr.y/H}w7.was=on;
   w7.touch[2]+=((on?1:0)-w7.touch[2])*sm(on?9:6)}
- if(cur===8||T.to===8){const r=w8.r,B=w8.b,push=ptr.down&&cur===8&&ptr.mode!=='wait'&&PL.i<0;
+ if(cur===8||T.to===8){const r=w8.r,B=w8.b,push=ptr.down&&cur===8&&ptr.mode!=='wait'&&PL.i<0,seg=(x,q)=>{const h=(w8.pw-1)*w8.rp;return Math.max(q.x-h,Math.min(q.x+h,x))};
+  {const go=cur===8&&!(T.on&&T.target===1),tg=go||SHOT>=0?w8.pt:1;if(RM||SHOT>=0)w8.pw=tg;else{w8.pv+=((tg-w8.pw)*150-w8.pv*15)*dt;w8.pw=Math.max(1,w8.pw+w8.pv*dt)}}
   if(PL.i>=0){const om=Math.sqrt(RM?240:130),d=PL.op-PL.tg,q=PL.v+om*d,e=Math.exp(-om*dt);PL.op=PL.tg+(d+q*dt)*e;PL.v=(PL.v-om*q*dt)*e;
    if(Math.abs(PL.op-PL.tg)<.004&&Math.abs(PL.v)<.05){PL.op=PL.tg;PL.v=0}
    const o=B[PL.i],R=PL.rect,ee=PL.op*PL.op*(3-2*PL.op);o.x=o.sx+(R.x+R.w/2-o.sx)*ee;o.y=o.sy+(R.y+R.h/2-o.sy)*ee;o.vx=o.vy=0;
    plDraw();if(PL.tg===0&&PL.op===0)plReset()}
   for(let i=0;i<B.length;i++){const o=B[i];if(o.hx===undefined||i===PL.i)continue;
    let ax=(o.hx+Math.sin(now*.55+i*1.7)*5*(RM?0:1)-o.x)*16-o.vx*4.5,ay=(o.hy+Math.cos(now*.47+i*2.3)*6*(RM?0:1)-o.y)*16-o.vy*4.5;
-   if(push){const dx=o.x-ptr.x,dy=o.y-ptr.y,d=Math.hypot(dx,dy)+.01,R=r*1.9;if(d<R){const f=5200*(1-d/R);ax+=dx/d*f;ay+=dy/d*f}}
-   for(let j=0;j<B.length;j++)if(j!==i){const q=B[j],dx=o.x-q.x,dy=o.y-q.y,d=Math.hypot(dx,dy)+.01,m=2*r+8;if(d<m){const f=90*(m-d);ax+=dx/d*f;ay+=dy/d*f}}
+   if(push){const dx=(i===9?seg(ptr.x,o):o.x)-ptr.x,dy=o.y-ptr.y,d=Math.hypot(dx,dy)+.01,R=r*1.9;if(d<R){const f=5200*(1-d/R);ax+=dx/d*f;ay+=dy/d*f}}
+   for(let j=0;j<B.length;j++)if(j!==i){const q=B[j],dx=i===9?seg(q.x,o)-q.x:j===9?o.x-seg(o.x,q):o.x-q.x,dy=o.y-q.y,d=Math.hypot(dx,dy)+.01,m=2*r+8;if(d<m){const f=90*(m-d);ax+=dx/d*f;ay+=dy/d*f}}
    o.vx+=ax*dt;o.vy+=ay*dt}
-  for(const o of B){if(o.hx===undefined||o===B[PL.i])continue;o.x+=o.vx*dt;o.y+=o.vy*dt;if(cur===8&&o.el&&(Math.abs(o.x-o.ex)>.4||Math.abs(o.y-o.ey)>.4||o.ex===undefined)){o.ex=o.x;o.ey=o.y;o.el.style.transform='translate3d('+(o.x-r).toFixed(1)+'px,'+(o.y-r).toFixed(1)+'px,0)'}}}
+  for(const o of B){if(o.hx===undefined||o===B[PL.i])continue;o.x+=o.vx*dt;o.y+=o.vy*dt;if(cur===8&&o.el&&(Math.abs(o.x-o.ex)>.4||Math.abs(o.y-o.ey)>.4||o.ex===undefined)){o.ex=o.x;o.ey=o.y;o.el.style.transform='translate3d('+(o.x-o.hw).toFixed(1)+'px,'+(o.y-o.hh).toFixed(1)+'px,0)'}}}
  menuA+=((menuOpen?1:0)-menuA)*sm(menuOpen?7:9);
  // world 2
  audioDrive(dt);
@@ -1529,10 +1571,11 @@ async function atlas(){
    url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t)}
   return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('logo '+f));im.src=url})};
  const ims=await Promise.all(BRANDS.map(B=>B[2]?load(B[2]).catch(()=>null):null));
- try{await Promise.all([document.fonts.load('600 22px Asi','מוסיקה שלי'),document.fonts.load('700 128px Kar','AI')])}catch(e){}
+ try{await Promise.all([document.fonts.load('600 22px Asi','מוסיקה שלי'),document.fonts.load('700 122px Kar','AI שואוריל')])}catch(e){}
  BRANDS.forEach((B,i)=>{const x=(i%3)*C+C/2,y=Math.floor(i/3)*C+C/2,im=ims[i];
-  c.fillStyle='#f6f3ee';c.fillRect(x-C/2,y-C/2,C,C);
-  if(!B[2]){c.fillStyle='#1c1a18';c.textAlign='center';c.font='700 128px Kar';c.fillText(B[0],x,y+26);c.font='600 30px Asi';c.direction='rtl';c.fillText(B[3],x,y+70);return}
+  c.fillStyle='#fff';c.fillRect(x-C/2,y-C/2,C,C);
+  if(!B[2]){c.fillRect(0,y-C/2,C*3,C);c.fillStyle='#1c1a18';c.textAlign='center';c.direction='rtl';c.font='700 122px Kar';const X=C*1.5,t='שואוריל AI',w=c.measureText(t).width;c.fillText(t,X+38,y+40);
+   c.beginPath();c.moveTo(X-w/2-52,y-31);c.lineTo(X-w/2-52,y+31);c.lineTo(X-w/2-2,y);c.closePath();c.lineJoin='round';c.lineWidth=8;c.strokeStyle=c.fillStyle;c.fill();c.stroke();return}
   if(!im){c.fillStyle='#222';c.font='700 34px Kar';c.textAlign='center';c.fillText(B[0],x,y+10);return}
   const a=(im.naturalWidth||im.width||1)/(im.naturalHeight||im.height||1);
   if(/matchmasters/.test(B[2])){c.drawImage(im,x-C/2,y-C/2,C,C);return}
@@ -1548,7 +1591,7 @@ async function atlas(){
   const F=document.fonts,fl=(f,t)=>F.load(f,t).catch(()=>0);
   // the first frame waits for what it shows: the portrait and the four text fonts, all asked for together (they are preloaded in the head). the show's two images follow at once
   const [portrait]=await Promise.all([loadImg('v3/portrait.jpg'),fl('700 80px Kar','עידו ברטל'),fl('700 80px Kar','4.2 21:00'),fl('600 18px Asi','המופע המלא'),fl('600 18px Asi','21:00 Spotify')]);
-  const hand=()=>fl('40px Ido','נסיך מחול').then(()=>{plFit();if(booted)sandText()}); // the handwriting (the title at the sand, the film captions) does not hold the first frame; what is already laid out is laid out again when it lands
+  const hand=()=>fl('40px Ido','נסיך מחול לחצו לכרטיסים').then(()=>{plFit();if(booted){sandText();showText()}}); // the handwriting (the title at the sand, the film captions) does not hold the first frame; what is already laid out is laid out again when it lands
   // far stations get a plain placeholder now and their real textures after the first frames
   const ph=a=>{const t=tex(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(a));return{t,w:1,h:1,bg:[.05,.043,.04]}};
   const dark=ph([222,216,207,255]);AT=dark.t;

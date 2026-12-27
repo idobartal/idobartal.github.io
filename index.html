@@ -162,14 +162,14 @@ html.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!import
   <a href="v3/campaigns/">קמפיינים</a>
 </main>
 
-<nav id="tabs" aria-label="תחנות"><div><button type="button" class="home">עידו ברטל</button><button type="button">המופע</button><button type="button">מוזיקה</button><button type="button">הזמנות</button><button type="button">משחק</button><button type="button">קמפיינים</button><i id="tabU"></i></div></nav>
+<nav id="tabs" aria-label="תחנות"><div><button type="button" class="home">עידו ברטל</button><button type="button">המופע</button><button type="button">מוזיקה</button><button type="button">הזמנות</button><button type="button">משחק ומסחרי</button><i id="tabU"></i></div></nav>
 <button id="rowR" class="nb" type="button" aria-label="השיר הקודם" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 <button id="rowL" class="nb" type="button" aria-label="השיר הבא" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
 <nav id="dots" aria-label="שירים"><button type="button" aria-label="נסיך מחול"></button><button type="button" aria-label="מפוררת"></button><button type="button" aria-label="לך לישון / איפה היית"></button><button type="button" aria-label="משתגע"></button></nav>
 <button id="chev" class="nb" type="button" aria-label="לתחנה הבאה" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button>
 <i id="hint" aria-hidden="true"></i>
 <a id="zCall6" class="hz" data-ws="6" href="tel:*2033" draggable="false">הזמנת מופע להקה · חיוג *2033</a>
-<a id="zCall7" class="hz" data-ws="7" href="tel:+97239004500" draggable="false">משחק ומסחרי · חיוג 03-9004500</a>
+<a id="zCall7" class="hz" data-ws="8" href="tel:+97239004500" draggable="false">משחק ומסחרי · חיוג 03-9004500</a>
 <i id="bbar" aria-hidden="true"></i>
 <a id="buy" href="https://grayclub.co.il/event/397/23118/" draggable="false">לרכישת כרטיסים <small>גריי תל אביב · 4.2</small></a>
 <a id="zTear" class="hz w1" href="https://grayclub.co.il/event/397/23118/" draggable="false">לרכישת כרטיסים</a>
@@ -676,7 +676,7 @@ function rdy(P){if(P.st===2)return P;pstart(P);P.st=2;const p=P.p,name=P.name;
 const P0=prog(VS,Q.has('break')?F0+'}':F0,'w0'),P1=prog(VS,F1,'w1'),P2=prog(VS,F2,'w2'),P3=prog(VS,F3,'w3'),P4=prog(VS,F4,'w4'),P5=prog(VS,F5,'w5'),P6=prog(VS,F6,'w6'),P7=prog(VS,F7,'w7'),P8=prog(VS,F8,'w8'),PC=prog(VS,FC,'comp'),PS=prog(VS,FS,'sim'),PP=prog(PVS,PFS,'pts');
 const PSC=prog(VS,FSC,'sc');
 const PW=[P0,P1,PSC,P3,P4,P5,P6,P7,P8];PW.forEach((P,i)=>{P.wi=i});
-const LAZY=SHOT<0?[P1,PC,PSC,PS,P3,P4,P5,P6,P7,P8]:[]; // built one by one after the first frames, nearest first
+const LAZY=SHOT<0?[P1,PC,PSC,PS,P3,P4,P5,P6,P8]:[]; // built one by one after the first frames, nearest first
 
 const tri=gl.createVertexArray();gl.bindVertexArray(tri);
 {const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
@@ -728,7 +728,7 @@ const w6={seg:null,scroll:0};
 const w7={touch:[.5,.3,0]};
 const w8={rip:new Float32Array(16),ri:0,b:[]};
 /* the route. texts and order are v3's */
-const ORDER=[0,1,2,6,7,8],SNAME_OLD=['עידו ברטל','המופע','המוזיקה','הזמנת מופע להקה','משחק ומסחרי','קמפיינים'];
+const ORDER=[0,1,2,6,8],SNAME_OLD=['עידו ברטל','המופע','המוזיקה','הזמנת מופע להקה','משחק ומסחרי'];
 const isRec=w=>w>=2&&w<=5,stOf=w=>isRec(w)?2:ORDER.indexOf(w);let lastRec=2,menuOpen=false,menuA=0,booted=false;
 const worldOf=i=>ORDER[i]===2?lastRec:ORDER[i];
 const COMPANIES=['Microsoft','IBM','H&M','Amdocs','Elbit','SodaStream','Radware','Yotpo','Waves','SciPlay','Bank Hapoalim','Migdal','Egged','Minrav','Future Electronics','TOP Group','קמ״ג'];
@@ -883,20 +883,14 @@ function texts2(){
   COMPANIES.forEach((n,i)=>{fit(tx,n,'700 %px Kar',33*u,W*.86);tx.fillText(n,W/2,lh*i+lh*.76)});
   if(!NM)NM=tex(gl.LINEAR);gl.bindTexture(gl.TEXTURE_2D,NM);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tcv);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)}}
- // 7 : acting & commercial
- const ib7=C[7].y+C[7].h;
- drawText(7,c=>{
-  c.fillStyle=INKC;
-  fit(c,'משחק ומסחרי','700 %px Kar',TS.title*u,C[7].w);c.fillText('משחק ומסחרי',W/2,ib7+72*u);
-  c.font='600 '+(TS.body*u)+'px Asi';c.fillText('הצעות משחק ופרסום · דרך ADD Agency',W/2,ib7+98*u);
-  LY.call7=callText(c,W/2,ib7+146*u,'03-9004500',TS.act*u);
+ // 8 : acting & commercial. the campaigns themselves are the page; the agency's line sits right under the title
+ drawText(8,c=>{
+  c.fillStyle=INKC;c.font='700 '+(TS.title*u)+'px Kar';c.fillText('משחק ומסחרי',W/2,LY.top+58*u);
+  c.font='600 '+(TS.body*u)+'px Asi';c.fillText('הצעות משחק ופרסום · דרך ADD Agency',W/2,LY.top+84*u);
+  LY.call7=callText(c,W/2,LY.top+126*u,'03-9004500',TS.act*u);
  });
  zone('zCall7',LY.call7.x,LY.call7.y,LY.call7.w,LY.call7.h);
- // 8 : campaigns
- drawText(8,c=>{
-  c.fillStyle=INKC;c.font='700 '+(TS.title*u)+'px Kar';c.fillText('קמפיינים',W/2,LY.top+66*u);
- });
- {const top=LY.top+92*u,bot=H-90,cw=Math.min(W,560*u),r=Math.max(30,Math.min(cw/3*.4,(bot-top)/4*.44));
+ {const top=LY.top+142*u,bot=H-84,cw=Math.min(W,560*u),r=Math.max(30,Math.min(cw/3*.4,(bot-top)/4*.44));
   w8.r=r;BRANDS.forEach((B,i)=>{const ai=i===9,cx=ai?W/2:W/2+((i%3)-1)*cw/3*-1,cy=top+(bot-top)*((ai?.5:Math.floor(i/3)+1.5)/4)+(ai?0:((i%3)-1)*((i%2)?7:-7)*u);
    const o=w8.b[i]||(w8.b[i]={x:cx,y:cy,vx:0,vy:0});o.hx=cx;o.hy=cy;if(!booted){o.x=cx;o.y=cy}
    o.ex=undefined;if(o.el){o.el.style.width=o.el.style.height=(2*r)+'px'}});plFit()}
@@ -1138,7 +1132,7 @@ function placeRow(n){if(!LY.cover)return;if(n===undefined)n=CHR>=0?CHR:cur;const
  put($('dots'),!document.body.classList.contains('crec'),dt+'px')}
 function travel(i){if(i===stOf(cur)){if(cur===8&&PL.i>=0&&PL.tg===1&&!T.on)plClose();return}go(worldOf(i),i>stOf(cur)?[0,-1]:[0,1])}
 {const S0=+Q.get('s')||0,OK=(Q.get('open')||'').toLowerCase().replace(/\s/g,''),OI=BRANDS.findIndex(B=>B[1]===OK); // ?open=<brand> goes to the campaigns and opens that brand's films
- if((S0>0||OI>=0)&&SHOT<0)setTimeout(()=>{try{travel(OI>=0?5:Math.min(5,S0))}catch(e){}},700);
+ if((S0>0||OI>=0)&&SHOT<0)setTimeout(()=>{try{travel(OI>=0?4:Math.min(4,S0))}catch(e){}},700);
  if(OI>=0){if(SHOT>=0)PL.want=OI;else{const t0=Date.now(),iv=setInterval(()=>{if(Date.now()-t0>9000)clearInterval(iv);else if(booted&&cur===8&&!T.on){clearInterval(iv);plOpen(OI)}},120)}}}
 
 function neigh(axis,sign){ // 'v': sign +1 = next station ; 'h': sign +1 (finger moves right, RTL) = next record
@@ -1562,7 +1556,7 @@ async function atlas(){
   const get=async([k,u2,pm])=>{try{IM[k]=await loadImg('v3/'+u2,pm,SHOT<0);wake();if(k==='corp'&&LY.card){LY.card[6].h=Math.max(90,Math.min(LY.card[6].w/(IM.corp.w/IM.corp.h),H-108-LY.top-250*U));IM.m6=cardMap(IM.corp,LY.card[6],.56,.4);texts2()}if(k==='live'&&LY.card)IM.m1=cardMap(IM.live,LY.card[1],.585,.3)}catch(e){console.warn(e)}};
   const near=Promise.all([['live','live.jpg'],['ticket','ticket_top.jpg']].map(get)); // the next station: asked for now, in place on a quiet frame
   const rest=async()=>{
-   const deep=(+Q.get('s')||0)>=5||Q.has('open'); // a link straight to the campaigns gets its logos first
+   const deep=(+Q.get('s')||0)>=4||Q.has('open'); // a link straight to the campaigns gets its logos first
    const ss=loadSand();
    if(deep)try{await atlas()}catch(e){console.warn(e)}
    for(const a of [['mef','mefureret.jpg'],['lech','lech_lishon.jpg'],['mish','mishtagea.jpg'],['corp','corp.jpg']])await get(a);

@@ -520,23 +520,19 @@ void main(){
 /* world 8 : the brands float on a dark surface; the finger pushes them and sends rings through it */
 const F8=HEAD+`
 uniform sampler2D uAtlas,uText;uniform vec3 uBg;uniform vec4 uB[10];uniform vec4 uRip[4];uniform vec4 uOp,uBox,uSel;uniform vec3 uC[3];uniform vec2 uPill;
-uniform sampler2D uChT;uniform vec4 uCh[20];uniform float uChW[20];uniform float uChR;uniform vec2 uChY;
-// the small ones: thin lozenges of the same glass that fall and lie behind the big buttons. uCh = centre, cos, sin. uChW = half length in half heights
+uniform sampler2D uChT;uniform vec4 uCh[18];uniform float uChR;uniform vec2 uChY;
+// the small ones: discs of the same glass, each with the mark of its company, that fall and lie behind the big buttons. uCh = centre, cos, sin
 vec3 chips(vec3 col,vec2 su,float ts){if(uChR<=0.||su.y<uChY.x||su.y>uChY.y)return col;float asp=uRes.x/uRes.y,px=1.5/(uChR*uRes.y);
- for(int i=0;i<20;i++){vec4 b=uCh[i];float w=uChW[i];vec2 q=(su-b.xy)*vec2(asp,1.)/uChR;if(w<=0.||dot(q,q)>(w+1.1)*(w+1.1))continue;
-  vec2 l=vec2(q.x*b.z+q.y*b.w,q.y*b.z-q.x*b.w),so=q-vec2(.16,.34);
-  vec2 sl=vec2(so.x*b.z+so.y*b.w,so.y*b.z-so.x*b.w);float hl=w-1.;
-  float d=length(vec2(max(abs(l.x)-hl,0.),l.y))-1.,ds=length(vec2(max(abs(sl.x)-hl,0.),sl.y))-1.;
-  float in0=smoothstep(px,-px,d);col*=mix(vec3(1.),vec3(.6,.565,.53),.5*(1.-smoothstep(-.35,.45,ds))*(1.-in0));
+ for(int i=0;i<18;i++){vec4 b=uCh[i];vec2 q=(su-b.xy)*vec2(asp,1.)/uChR;float d=length(q)-1.;if(d>.75)continue;
+  float in0=smoothstep(px,-px,d),ds=length(q-vec2(.12,.24))-1.;col*=mix(vec3(1.),vec3(.6,.565,.53),.5*(1.-smoothstep(-.3,.4,ds))*(1.-in0));
   if(in0<=0.)continue;
-  vec2 n=vec2(sign(l.x)*max(abs(l.x)-hl,0.),l.y);n=n/max(length(n),1e-3);n=vec2(n.x*b.z-n.y*b.w,n.x*b.w+n.y*b.z);
-  float lit=dot(n,vec2(-.62,-.785)),k=1.-clamp(-d/.5,0.,1.);
-  vec3 g=mix(col,vec3(1.,.995,.985),.34);
-  g*=1.-.2*k*k*max(lit,0.)-.08*k*k;g=mix(g,vec3(1.),.5*k*max(-lit,0.));
-  g+=exp(-pow((d+.13)/.07,2.))*(.42*pow(max(lit,0.),1.5)+.2*pow(max(-lit,0.),3.));
-  vec2 c=vec2(float(i-(i/2)*2),float(i/2)),a=(c*vec2(320.,64.)+vec2(160.,32.)+clamp(l*32.,vec2(-158.,-31.),vec2(158.,31.)))/640.;
-  float t=textureGrad(uChT,a,vec2(px*32./640./1.5,0.),vec2(0.,px*32./640./1.5)).a;
-  g=mix(g,vec3(.17,.15,.135),t*ts);col=mix(col,g,in0);}
+  float lit=dot(q/max(length(q),1e-3),vec2(-.62,-.785)),k=1.-clamp(-d/.36,0.,1.);
+  vec2 l=vec2(q.x*b.z+q.y*b.w,q.y*b.z-q.x*b.w),a=(vec2(float(i-(i/5)*5),float(i/5))+.5+l*.5)/vec2(5.,4.);
+  vec3 m=textureGrad(uChT,a,vec2(px*.05,0.),vec2(0.,px*.0625)).rgb;
+  vec3 g=mix(col,vec3(1.,.997,.99),.62)*mix(vec3(1.),m,ts);
+  g*=1.-.22*k*k*max(lit,0.)-.08*k*k;g=mix(g,vec3(1.),.5*k*max(-lit,0.));
+  g+=exp(-pow((d+.09)/.05,2.))*(.42*pow(max(lit,0.),1.5)+.25*pow(max(-lit,0.),3.));
+  col=mix(col,g,in0);}
  return col;}
 // the campaigns are buttons of clear glass lying on the wall: thick, with a rounded rim that bends what is behind it. l is in units of the button's half height
 float gsd(vec2 l,float w,float c){return rbox(l,vec2(w,1.),c);}
@@ -549,7 +545,7 @@ vec3 glass(int i,vec2 l,float w,float c,vec2 su,float rz,float ta){
  vec2 q=abs(l)-vec2(w,1.)+c;vec2 g=max(q.x,q.y)>0.?normalize(max(q,0.)+1e-5):(q.x>q.y?vec2(1.,0.):vec2(0.,1.));g*=vec2(l.x<0.?-1.:1.,l.y<0.?-1.:1.);
  float k=1.-clamp(-d/.4,0.,1.),tilt=k*k,lit=dot(g,vec2(-.62,-.785));
  vec2 bend=-g*tilt*k*.62;vec2 ru=su+bend*rz/vec2(asp,1.);
- vec3 b=field(ru);vec4 t=texture(uText,ru)*(1.-ta);b=b*(1.-t.a)+t.rgb;b=mix(b,chips(b,ru,.34),1.-ta);
+ vec3 b=field(ru);vec4 t=texture(uText,ru)*(1.-ta);b=b*(1.-t.a)+t.rgb;b=mix(b,chips(b,ru,.3),1.-ta);
  vec3 hc=hue(i);
  b*=1.-.17*(1.-smoothstep(-1.3,.75,dot(l/vec2(w,1.),vec2(.45,.8))));   // thick glass: the light enters above and comes out below
  b=mix(b,vec3(1.),.16*smoothstep(-.2,1.1,dot(l/vec2(w,1.),vec2(.45,.8))));
@@ -580,7 +576,7 @@ void main(){
   float sd=rbox((su-uBox.xy)*vec2(asp,1.),uBox.zw,uOp.w);
   bc+=uC[2]*.16*exp(-max(sd,0.)*11.)*uOp.y+vec3(.9,.8,.7)*rl*.07;
   col=mix(col,col*.5+bc*0.,uOp.x*.0);} // the room stays the room when a film opens
- vec4 t=texture(uText,su)*(1.-uOp.z);col=col*(1.-t.a)+t.rgb;if(uOp.z<1.)col=mix(col,chips(col,su,.9),1.-uOp.z);
+ vec4 t=texture(uText,su)*(1.-uOp.z);col=col*(1.-t.a)+t.rgb;if(uOp.z<1.)col=mix(col,chips(col,su,1.),1.-uOp.z);
  int hit=-1;vec2 hl=vec2(0.);float hz=0.;
  for(int i=0;i<10;i++){vec4 b=uB[i];if(b.z<.0005)continue;vec2 l=((su-b.xy)*vec2(asp,1.))/b.z;float w=i==9?uPill.x:1.,c=i==9?.86:1.;
   if(abs(l.x)>w+.8||abs(l.y)>1.8)continue;
@@ -788,43 +784,33 @@ const COMPANIES=['Microsoft','IBM','H&M','Amdocs','Elbit','SodaStream','Radware'
 const BRANDS=[['Sprite','sprite','sprite.svg'],['Wok to Walk','woktowalk','woktowalk.svg'],['Mitsubishi','mitsubishi','mitsubishi.svg'],['Beyerdynamic','beyerdynamic','beyerdynamic.svg'],['Alpro','alpro','alpro.png'],
  ['Bank Leumi','bankleumi','leumi.svg'],['ORA','ora','ora.svg','מוסיקה שלי'],['Jaecoo','jaecoo','jaecoo.svg','מוסיקה שלי'],['Match Masters','matchmasters','matchmasters.jpg'],['AI','aishowreel',null,'שואוריל']]; // the last one is his own AI showreel: a disc of its own above the brands
 /* campaigns he did that have no film here yet: small buttons that only fall, roll and pile up behind the big ones. gravity is the phone's own */
-const SMALL=['Fanta','Gillette','Pringles','סנו','Red Bull','בזק','BUYME','פרטנר','Rapyd','מולר','איירופלקס','קפה טורקי','פסטיבל התמר','תיירות ירושלים','BOX','משרד הבריאות','צ׳ק אאוט','סקידיל','בזק בינלאומי','Eleanor'];
-const SMB={c:[],r:0,g:[0,1],gt:[0,1],on:false,acc:0,tex:null,y0:0,y1:0,pos:new Float32Array(80),w:new Float32Array(20),box:null};
-function chLay(u,x0,x1,top,bot){ // sizes and the space they live in
- const r=16.5*u,old=SMB.box,nw=!SMB.c.length;tx.setTransform(1,0,0,1,0,0);SMB.r=r;SMB.box=[x0,top,x1,bot];
- SMALL.forEach((n,i)=>{tx.font='700 35px Kar';const w=Math.min(4.9,(Math.min(272,tx.measureText(n).width)/2+22)/32),L=(w-1)*r;SMB.w[i]=w;
-  const o=SMB.c[i]||(SMB.c[i]={});o.L=L;if(nw)chDrop(o,i);else if(old){const mx=(o.ax+o.bx)/2,my=(o.ay+o.by)/2,k=(x1-x0)/(old[2]-old[0]),cx=x0+(mx-old[0])*k,cy=bot-(old[3]-my);chSet(o,cx,cy,Math.atan2(o.by-o.ay,o.bx-o.ax))}})}
-function chSet(o,x,y,a){const c=Math.cos(a)*o.L,s=Math.sin(a)*o.L;o.ax=o.pax=x-c;o.ay=o.pay=y-s;o.bx=o.pbx=x+c;o.by=o.pby=y+s}
-function chDrop(o,i){const B=SMB.box,q=(i*.618)%1;chSet(o,B[0]+(B[2]-B[0])*(.2+.6*q),B[1]-SMB.r*(2+i*2.6),((i*7)%11/11-.5)*1.1);o.in=false}
-function chAtlas(){const c2=document.createElement('canvas');c2.width=c2.height=640;const c=c2.getContext('2d');c.fillStyle='#000';c.textAlign='center';c.textBaseline='alphabetic';c.font='700 35px Kar';
- SMALL.forEach((n,i)=>{c.direction=/[א-ת]/.test(n)?'rtl':'ltr';c.fillText(n,(i%2)*320+160,Math.floor(i/2)*64+44,272)});
- const t=SMB.tex||tex(gl.LINEAR,true);SMB.tex=t;gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c2);gl.generateMipmap(gl.TEXTURE_2D)}
-const cl1=v=>v<0?0:v>1?1:v;
-function chStep(h){const C=SMB.c,r=SMB.r,B=SMB.box,G=2300*U*h*h,gx=SMB.g[0]*G,gy=SMB.g[1]*G,D=2*r,rest=.5*U;
- for(const o of C)for(const k of['a','b']){const X=k+'x',Y=k+'y',PX='p'+X,PY='p'+Y;let vx=(o[X]-o[PX])*.997,vy=(o[Y]-o[PY])*.997;const m=Math.hypot(vx,vy),mx=r*.8;if(m>mx){vx*=mx/m;vy*=mx/m}
-  o[PX]=o[X];o[PY]=o[Y];o[X]+=vx+gx;o[Y]+=vy+gy}
- if(SMB.push){const px=ptr.x,py=ptr.y,R=52*U;for(const o of C){const dx=o.bx-o.ax,dy=o.by-o.ay,t=cl1(((px-o.ax)*dx+(py-o.ay)*dy)/(dx*dx+dy*dy+.01)),ex=o.ax+dx*t-px,ey=o.ay+dy*t-py,d=Math.hypot(ex,ey)+.01;
-  if(d<R){const f=(R-d)*.16/d;o.ax+=ex*f*(1-t);o.ay+=ey*f*(1-t);o.bx+=ex*f*t;o.by+=ey*f*t}}}
- for(let it=0;it<5;it++){
-  for(let i=0;i<C.length;i++){const p=C[i];for(let j=i+1;j<C.length;j++){const q=C[j]; // two lozenges: the nearest points of their two spines
-    if(Math.abs(p.ax+p.bx-q.ax-q.bx)>2*(p.L+q.L+D)||Math.abs(p.ay+p.by-q.ay-q.by)>2*(p.L+q.L+D))continue;
-    const ux=p.bx-p.ax,uy=p.by-p.ay,vx=q.bx-q.ax,vy=q.by-q.ay,wx=p.ax-q.ax,wy=p.ay-q.ay,a=ux*ux+uy*uy+.01,e=vx*vx+vy*vy+.01,f=vx*wx+vy*wy,c=ux*wx+uy*wy,b=ux*vx+uy*vy,den=a*e-b*b;
-    let s=den>1e-3*a*e?cl1((b*f-c*e)/den):.5,t=(b*s+f)/e;if(t<0){t=0;s=cl1(-c/a)}else if(t>1){t=1;s=cl1((b-c)/a)}
-    let nx=wx+ux*s-vx*t,ny=wy+uy*s-vy*t,d=Math.hypot(nx,ny);if(d>=D)continue;
-    if(d<.01){nx=p.ax+p.bx-q.ax-q.bx||.1;ny=p.ay+p.by-q.ay-q.by-.1;d=Math.hypot(nx,ny);nx/=d;ny/=d;d=0}else{nx/=d;ny/=d}
-    const s0=1-s,t0=1-t,l=(D-d)*.86/(s0*s0+s*s+t0*t0+t*t);
-    p.ax+=nx*l*s0;p.ay+=ny*l*s0;p.bx+=nx*l*s;p.by+=ny*l*s;q.ax-=nx*l*t0;q.ay-=ny*l*t0;q.bx-=nx*l*t;q.by-=ny*l*t}}
-  for(const o of C){const dx=o.bx-o.ax,dy=o.by-o.ay,d=Math.hypot(dx,dy)+1e-4,k=(d-2*o.L)/d*.5;o.ax+=dx*k;o.ay+=dy*k;o.bx-=dx*k;o.by-=dy*k;
-   if(!o.in&&Math.min(o.ay,o.by)>B[1]+r)o.in=true; // the lid closes behind the ones that came in
-   for(const e of['a','b']){const X=e+'x',Y=e+'y';let h1=0;if(o[X]<B[0]+r){o[X]=B[0]+r;h1=2}else if(o[X]>B[2]-r){o[X]=B[2]-r;h1=2}if(o[Y]>B[3]-r){o[Y]=B[3]-r;h1|=1}else if(o.in&&o[Y]<B[1]+r){o[Y]=B[1]+r;h1|=1}
-    if(!it){if(h1&1)o['p'+X]+=(o[X]-o['p'+X])*.12;if(h1&2)o['p'+Y]+=(o[Y]-o['p'+Y])*.06}}}}
- for(const o of C)if(o.ax-o.bx>o.L*.6){for(const k of['x','y','px','py']){const a=k.length>1?'pa'+k[1]:'a'+k,b=k.length>1?'pb'+k[1]:'b'+k,t=o[a];o[a]=o[b];o[b]=t}} // a name never stays upside down
- for(const o of C){const vx=o.ax-o.pax,vy=o.ay-o.pay,wx=o.bx-o.pbx,wy=o.by-o.pby,m=Math.max(Math.hypot(vx,vy),Math.hypot(wx,wy));if(m<rest){const k=.25;o.pax+=vx*k;o.pay+=vy*k;o.pbx+=wx*k;o.pby+=wy*k}}}
+// v3/campaigns/logos/small.webp holds their marks, 5 in a row, in this order: Fanta, Gillette, Pringles, Sano, Red Bull, Bezeq, BUYME, Partner, Rapyd, Muller, Aeroflex, Elite coffee, Tamar festival, Jerusalem, Dongfeng BOX, Ministry of Health, Skideal, Bezeq International
+const SMN=18,SMB={c:[],r:0,g:[0,1],gt:[0,1],on:false,acc:0,tex:null,y0:0,y1:0,pos:new Float32Array(SMN*4),box:null};
+function chLay(u,x0,x1,top,bot){ // size and the space they live in
+ const r=23*u,old=SMB.box;SMB.r=r;SMB.box=[x0,top,x1,bot];
+ for(let i=0;i<SMN;i++){const o=SMB.c[i];if(!o){SMB.c[i]={};chDrop(SMB.c[i],i)}else{o.x=o.px=x0+(o.x-old[0])*(x1-x0)/(old[2]-old[0]);o.y=o.py=bot-(old[3]-o.y)}}}
+function chDrop(o,i){const B=SMB.box;o.x=o.px=B[0]+(B[2]-B[0])*(.14+.72*((i*.618)%1));o.y=o.py=B[1]-SMB.r*(1.5+i*1.5);o.a=((i*7)%11/11-.5)*3;o.w=0;o.in=false}
+async function chAtlas(){const im=new Image();im.src='v3/campaigns/logos/small.webp';try{await im.decode()}catch(e){return}
+ const t=tex(gl.LINEAR,true);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);SMB.tex=t;wake()}
+function chStep(h){const C=SMB.c,r=SMB.r,B=SMB.box,G=2300*U*h*h,gx=SMB.g[0]*G,gy=SMB.g[1]*G,D=2*r,gl2=Math.hypot(SMB.g[0],SMB.g[1]);
+ for(const o of C){let vx=(o.x-o.px)*.998,vy=(o.y-o.py)*.998;const m=Math.hypot(vx,vy);if(m>r*.8){vx*=r*.8/m;vy*=r*.8/m}if(m<.3*U&&o.t){vx*=.8;vy*=.8}
+  o.px=o.x;o.py=o.y;o.x+=vx+gx;o.y+=vy+gy;o.t=0;o.s=0}
+ if(SMB.push){const R=56*U;for(const o of C){const dx=o.x-ptr.x,dy=o.y-ptr.y,d=Math.hypot(dx,dy)+.01;if(d<R){const f=(R-d)*.16/d;o.x+=dx*f;o.y+=dy*f}}}
+ for(let it=0;it<6;it++){
+  for(let i=0;i<C.length;i++){const p=C[i];for(let j=i+1;j<C.length;j++){const q=C[j];let nx=p.x-q.x,ny=p.y-q.y,d=nx*nx+ny*ny;if(d>=D*D)continue;d=Math.sqrt(d)||.01;nx/=d;ny/=d;const l=(D-d)*.48;
+    p.x+=nx*l;p.y+=ny*l;q.x-=nx*l;q.y-=ny*l;
+    if(!it){const s=-((p.x-p.px-q.x+q.px)*ny-(p.y-p.py-q.y+q.py)*nx)/r*.5;p.s+=s;q.s+=s;p.t++;q.t++}}}
+  for(const o of C){if(!o.in&&o.y>B[1]+r)o.in=true; // the lid closes behind the ones that came in
+   const hit=(nx,ny)=>{if(!it){o.s+=-((o.x-o.px)*ny-(o.y-o.py)*nx)/r;o.t++}}; // a disc on a wall rolls along it
+   if(o.x<B[0]+r){o.x=B[0]+r;hit(1,0)}else if(o.x>B[2]-r){o.x=B[2]-r;hit(-1,0)}
+   if(o.y>B[3]-r){o.y=B[3]-r;hit(0,-1)}else if(o.in&&o.y<B[1]+r){o.y=B[1]+r;hit(0,1)}}}
+ const up=Math.atan2(-SMB.g[0],SMB.g[1]); // each is a little heavier at its foot: when it comes to rest its mark hangs straight, whichever way the phone is held
+ for(const o of C){if(o.t)o.w+=(o.s/o.t-o.w)*.3;const v=Math.hypot(o.x-o.px,o.y-o.py),q=Math.max(0,1-v/(1.6*U));o.w+=Math.sin(up-o.a)*.0042*q*Math.min(1,gl2*1.5);o.w*=o.t?1-.05*q:.999;o.a+=o.w}}
 function chRun(dt){if(!SMB.c.length||PL.i>=0&&PL.op>=1)return;SMB.push=ptr.down&&cur===8&&ptr.mode!=='wait'&&PL.i<0&&!T.drag;
  for(const k of[0,1])SMB.g[k]+=(SMB.gt[k]-SMB.g[k])*(1-Math.exp(-dt*12));
  if((RM||SHOT>=0)&&!SMB.done){SMB.done=true;for(let n=0;n<900;n++)chStep(1/120)}
  SMB.acc=Math.min(SMB.acc+dt,.034);while(SMB.acc>=1/120){SMB.acc-=1/120;chStep(1/120)}
- SMB.y0=1e5;SMB.y1=-1e5;SMB.c.forEach((o,i)=>{SMB.y0=Math.min(SMB.y0,Math.min(o.ay,o.by)-SMB.r*1.2);SMB.y1=Math.max(SMB.y1,Math.max(o.ay,o.by)+SMB.r*1.9);const dx=o.bx-o.ax,dy=o.by-o.ay,d=Math.hypot(dx,dy)||1;SMB.pos[i*4]=(o.ax+o.bx)/2/W;SMB.pos[i*4+1]=(o.ay+o.by)/2/H;SMB.pos[i*4+2]=dx/d;SMB.pos[i*4+3]=dy/d})}
+ let y0=1e5,y1=-1e5;SMB.c.forEach((o,i)=>{y0=Math.min(y0,o.y);y1=Math.max(y1,o.y);SMB.pos.set([o.x/W,o.y/H,Math.cos(o.a),Math.sin(o.a)],i*4)});SMB.y0=y0-SMB.r*1.2;SMB.y1=y1+SMB.r*1.8}
 function chTilt(e){if(e.gamma==null||e.beta==null)return;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;let x=Math.cos(b)*Math.sin(g),y=Math.sin(b); // the pull of the earth in the plane of the screen
  const a=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);SMB.gt=[x*c+y*s,y*c-x*s];SMB.on=true}
 let chAsked=false;
@@ -1177,7 +1163,7 @@ function drawWorldB(i){
  else if(i===7){const P=P7,m=IM.m7,im=IM.portrait;common(P);bindT(1,TXT[7]||BLANK,P.u.uText);bindT(2,im.t,P.u.uImg);
   gl.uniform2f(P.u.uMapS,m.S[0],m.S[1]);gl.uniform2f(P.u.uMapO,m.O[0],m.O[1]);gl.uniform3f(P.u.uBg,im.bg[0],im.bg[1],im.bg[2]);
   gl.uniform3f(P.u.uTouch,w7.touch[0],w7.touch[1],w7.touch[2]);gl.drawArrays(gl.TRIANGLES,0,3)}
- else{const P=P8;common(P);bindT(1,TXT[8]||BLANK,P.u.uText);bindT(2,AT,P.u.uAtlas);bindT(3,SMB.tex||BLANK,P.u.uChT);gl.uniform4fv(P.u.uCh,SMB.pos);gl.uniform1fv(P.u.uChW,SMB.w);gl.uniform1f(P.u.uChR,SMB.tex?SMB.r/H:0);gl.uniform2f(P.u.uChY,SMB.y0/H,SMB.y1/H);
+ else{const P=P8;common(P);bindT(1,TXT[8]||BLANK,P.u.uText);bindT(2,AT,P.u.uAtlas);bindT(3,SMB.tex||BLANK,P.u.uChT);gl.uniform4fv(P.u.uCh,SMB.pos);gl.uniform1f(P.u.uChR,SMB.tex?SMB.r/H:0);gl.uniform2f(P.u.uChY,SMB.y0/H,SMB.y1/H);
   const sel=PL.i,op=sel>=0?PL.op:0,ee=op*op*(3-2*op),sc=Math.max(0,1-1.7*op),R=PL.rect,bx=R.x+R.w/2,by=R.y+R.h/2;
   const b=new Float32Array(40);w8.b.forEach((o,k)=>{let x=o.x,y=o.y;if(sel>=0){x+=(x-bx)*op*.3;y+=(y-by)*op*.3}b[k*4]=x/W;b[k*4+1]=y/H;b[k*4+2]=k===sel?0:(k===9?w8.rp:w8.r)*sc/H});gl.uniform4fv(P.u.uB,b);gl.uniform4fv(P.u.uRip,w8.rip);
   if(sel>=0){const o=w8.b[sel];gl.uniform4f(P.u.uSel,o.x/W,o.y/H,(sel===9?w8.rp:w8.r)/H,sel)}else gl.uniform4f(P.u.uSel,0,0,0,0);
@@ -1636,7 +1622,7 @@ async function atlas(){
    if(vb&&!/<svg[^>]*\swidth=/.test(t)){const v=vb[1].trim().split(/\s+/).map(Number);t=t.replace('<svg','<svg width="'+v[2]+'" height="'+v[3]+'"')}
    url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(t)}
   return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('logo '+f));im.src=url})};
- try{await document.fonts.load('700 35px Kar','Fanta סנו')}catch(e){}chAtlas();
+ chAtlas();
  const ims=await Promise.all(BRANDS.map(B=>B[2]?load(B[2]).catch(()=>null):null));
  try{await Promise.all([document.fonts.load('600 22px Asi','מוסיקה שלי'),document.fonts.load('700 122px Kar','AI שואוריל')])}catch(e){}
  BRANDS.forEach((B,i)=>{const x=(i%3)*C+C/2,y=Math.floor(i/3)*C+C/2,im=ims[i];

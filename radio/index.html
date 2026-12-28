@@ -174,18 +174,22 @@ body{--fg:#F9BCD3}body[data-w="8"]{--fg:#141216}
 #home{--ink:#E5341F}#home .sg,#home .tk,#home .mn button,#home .o a,#home .x{background:none!important;color:var(--ink)!important;transition:color .5s,opacity .3s,visibility 0s}
 #home .sg{rotate:-3deg;padding:0;font-size:38px;right:22px;top:calc(20px + env(safe-area-inset-top))}
 #home .tk{left:22px;top:calc(18px + env(safe-area-inset-top));padding:0;font-size:19px;min-height:44px}#home .x{left:12px}
-#home .mn,#home .o{top:calc(92px + env(safe-area-inset-top));bottom:auto;right:22px;left:auto;flex-direction:column;align-items:flex-start;gap:0;transform:none}
-#home .mn button,#home .o a{font:700 25px/1 Kar,Asi,sans-serif;padding:0;min-height:44px;display:flex;align-items:center;gap:10px;transform:none!important}
-#home .o a small{font-size:15px}
+#home .mn,#home .o{top:calc(80px + env(safe-area-inset-top));bottom:auto;right:22px;left:auto;flex-direction:column;align-items:flex-start;gap:0;transform:none}
+#home .mn button,#home .o a{font:700 31px/1 Kar,Asi,sans-serif;padding:0;min-height:46px;display:flex;align-items:center;gap:10px;transform:none!important}
+#home .o a small{font-size:18px}
 #home.one .mn,#home.go .mn{opacity:0;visibility:hidden}#home .mn{transition:opacity .25s,visibility 0s}
 #sig,#tkt,#home .mn button,#home .o a{text-shadow:calc(var(--ca,1)*-.9px) 0 #ff0a3c99,calc(var(--ca,1)*.9px) 0 #00e6ff99}
 /* the radio */
-@media(max-height:620px){#home .mn{top:calc(60px + env(safe-area-inset-top))!important}#home .mn button{min-height:44px;font-size:21px!important}#home .mn button:nth-child(n+2){margin-top:-8px}}
+@media(max-height:620px){#home .mn{top:calc(60px + env(safe-area-inset-top))!important}#home .mn button{min-height:44px;font-size:25px!important}#home .mn button:nth-child(n+2){margin-top:-8px}}
 #dial{position:fixed;z-index:42;left:0;right:0;bottom:0;width:100%;height:calc(68px + env(safe-area-inset-bottom));touch-action:none;cursor:ew-resize}
 #sig,#tkt{position:fixed;z-index:43;color:var(--now,#E5341F);transition:color .25s;-webkit-tap-highlight-color:transparent}
-#sig{background:none;border:0;padding:0;right:20px;top:calc(8px + env(safe-area-inset-top));min-height:48px;font:400 36px/1 Ido;rotate:-3deg;cursor:pointer}
-#tkt{left:20px;top:calc(8px + env(safe-area-inset-top));min-height:48px;display:inline-flex;align-items:center;gap:8px;font:700 19px/1 Kar,Asi,sans-serif;text-decoration:none}#tkt small{font:600 14px/1 Asi,sans-serif}
-body:has(#home.one:not(.off)) #tkt{visibility:hidden}
+#sig{background:none;border:0;padding:0;right:20px;top:calc(8px + env(safe-area-inset-top));min-height:48px;font:400 42px/1 Ido;rotate:-3deg;cursor:pointer}
+#tkt{left:10px;top:calc(8px + env(safe-area-inset-top));width:104px;height:104px;rotate:-11deg;text-decoration:none;text-shadow:none!important;filter:drop-shadow(0 1px 1px #0004) drop-shadow(0 5px 7px #0003);transition:transform .35s cubic-bezier(.3,1.9,.5,1);touch-action:manipulation}
+#tkt svg{display:block;width:100%;height:100%;overflow:visible}#tkt .a{fill:#fff}#tkt .b{fill:var(--now,#E5341F);transition:fill .25s}#tkt text{fill:var(--gnd,#F4C21B);transition:fill .25s;font-family:Kar,Asi,sans-serif;font-weight:700;text-anchor:middle}
+#tkt:active{transform:scale(.92) rotate(5deg)}.mv #tkt{transform:rotate(9deg) scale(1.05)}
+@media(max-height:620px){#tkt{width:68px;height:68px;left:8px;top:6px}}
+@media(prefers-reduced-motion:reduce){#tkt{transition:none}.mv #tkt{transform:none}}
+body:has(#home.one:not(.off)) #tkt{top:calc(60px + env(safe-area-inset-top))}
 html:not(.gl) #sig,html:not(.gl) #tkt,html:not(.gl) #dial,html.nogl #home{display:none!important}html.nogl body{--fg:#E5341F!important;background:#F4C21B!important;color:#E5341F}
 #tabs,#chev,#rowL,#rowR,#dots,#buy,#hint{display:none!important}
 #home .mn,#home .o{opacity:var(--o,1)}#home .x{top:calc(9px + env(safe-area-inset-top))!important}
@@ -196,7 +200,7 @@ body[data-w="1"]{--fg:#F4C21B}body[data-w="2"]{--fg:#F59BBE}body[data-w="3"]{--f
 <div id="home"><canvas aria-label="הפנים של עידו ברטל, אפשר למשוך"></canvas>
 <button type="button" class="x" aria-label="חזרה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 <nav class="mn" aria-label="תפריט"><button type="button" style="--i:0;background:#2B4BE0;color:#F59BBE">מוזיקה והופעות</button><button type="button" style="--i:1;background:#F59BBE;color:#E5341F">משחק ומסחרי</button><button type="button" style="--i:2;background:#17A36B;color:#F4C21B">דברו איתי</button></nav><div class="o"></div></div>
-<button type="button" id="sig" aria-label="עידו ברטל, לדף הבית">עידו ברטל</button><a id="tkt" href="https://grayclub.co.il/event/397/23118/" draggable="false">לכרטיסים <small>4.2</small></a><canvas id="dial" role="slider" aria-label="סקאלה: גלישה בין התחנות"></canvas>
+<button type="button" id="sig" aria-label="עידו ברטל, לדף הבית">עידו ברטל</button><a id="tkt" href="https://grayclub.co.il/event/397/23118/" draggable="false" aria-label="כרטיסים להופעה בגריי תל אביב, 4.2"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="a" d="M98.8 50.0L98.0 52.4L96.0 54.5L93.9 56.5L92.8 58.5L93.0 60.8L94.2 63.4L95.2 66.2L95.1 68.7L93.4 70.5L90.7 71.8L88.1 72.8L86.3 74.2L85.6 76.4L85.7 79.3L85.6 82.3L84.5 84.5L82.3 85.6L79.3 85.7L76.4 85.6L74.2 86.3L72.8 88.1L71.8 90.7L70.5 93.4L68.7 95.1L66.2 95.2L63.4 94.2L60.8 93.0L58.5 92.8L56.5 93.9L54.5 96.0L52.4 98.0L50.0 98.8L47.6 98.0L45.5 96.0L43.5 93.9L41.5 92.8L39.2 93.0L36.6 94.2L33.8 95.2L31.3 95.1L29.5 93.4L28.2 90.7L27.2 88.1L25.8 86.3L23.6 85.6L20.7 85.7L17.7 85.6L15.5 84.5L14.4 82.3L14.3 79.3L14.4 76.4L13.7 74.2L11.9 72.8L9.3 71.8L6.6 70.5L4.9 68.7L4.8 66.2L5.8 63.4L7.0 60.8L7.2 58.5L6.1 56.5L4.0 54.5L2.0 52.4L1.2 50.0L2.0 47.6L4.0 45.5L6.1 43.5L7.2 41.5L7.0 39.2L5.8 36.6L4.8 33.8L4.9 31.3L6.6 29.5L9.3 28.2L11.9 27.2L13.7 25.8L14.4 23.6L14.3 20.7L14.4 17.7L15.5 15.5L17.7 14.4L20.7 14.3L23.6 14.4L25.8 13.7L27.2 11.9L28.2 9.3L29.5 6.6L31.3 4.9L33.8 4.8L36.6 5.8L39.2 7.0L41.5 7.2L43.5 6.1L45.5 4.0L47.6 2.0L50.0 1.2L52.4 2.0L54.5 4.0L56.5 6.1L58.5 7.2L60.8 7.0L63.4 5.8L66.2 4.8L68.7 4.9L70.5 6.6L71.8 9.3L72.8 11.9L74.2 13.7L76.4 14.4L79.3 14.3L82.3 14.4L84.5 15.5L85.6 17.7L85.7 20.7L85.6 23.6L86.3 25.8L88.1 27.2L90.7 28.2L93.4 29.5L95.1 31.3L95.2 33.8L94.2 36.6L93.0 39.2L92.8 41.5L93.9 43.5L96.0 45.5L98.0 47.6Z"/><circle class="b" cx="50" cy="50" r="42"/><text x="50" y="43" font-size="31">גריי</text><text x="50" y="64" font-size="21.5">כרטיסים</text><text x="50" y="81" font-size="15" direction="ltr">4.2</text></svg></a><canvas id="dial" role="slider" aria-label="סקאלה: גלישה בין התחנות"></canvas>
 <script>
 /* the home. it stands above the surface and works before the surface is up; the surface hands over its own jump with HOME.ready */
 const HOME=(()=>{
@@ -887,7 +891,7 @@ const w6={seg:null,scroll:0};
 const LOGO=new Image();LOGO.onload=()=>{LOGO.ok=true;BOWL.rest=0;BOWL.drawn=false;wake()};LOGO.src='radio/logos.webp';
 const BOWL={c:document.createElement('canvas'),b:[],box:null,rest:0,drawn:false,hot:false,acc:0,sz:'',
  COL:[['#F4C21B','#141216'],['#F59BBE','#141216'],['#E5341F','#ffffff'],['#17A36B','#ffffff'],['#ffffff','#141216']],
- lay(top,bot){const B=this,u=U,h=bot-top,cx=W/2;B.title=Math.min(36*u,h*.14);const bh=(h-B.title-10*u)*.77,bw=Math.min(W*.465,bh*1.2,250*Math.max(1,u));
+ lay(top,bot){const B=this,u=U,h=bot-top,cx=W/2;B.title=Math.min(43*u,h*.16);const bh=(h-B.title-10*u)*.77,bw=Math.min(W*.465,bh*1.2,250*Math.max(1,u));
   B.box={top,bot,h,cx,a:bw,rim:h-bh-4,bh};// everything is measured from the top of the region
   const area=1.5708*bw*bh*1.12;let s=0;const wt=[1.1,1,.96,1.1,1.04,1.16,1.12,1.04,.94,1.06,1.16,.96,.98,1.04,.96,1.1,.96];wt.forEach(w=>s+=w*w);
   const r0=Math.sqrt(area*.7/(Math.PI*s));B.b=COMPANIES.map((n,i)=>{const o=B.b[i]||{};o.n=n;o.r=r0*wt[i];o.i=i;o.k=[i===9?'#141216':i===15?'#10243f':'#ffffff',i===9||i===15?'#ffffff':'#141216'];o.t=((i*37)%17/17-.5)*.5;return o});B.drop();
@@ -1050,7 +1054,7 @@ const INKP=hx('#FBC4D9'),WALL={},WCOL={0:'#F4C21B',1:'#17A36B',2:'#2B4BE0',3:'#F
 {const st=document.documentElement.style;st.setProperty('--base',PAL.base);st.setProperty('--fg',PAL.ink);st.setProperty('--gl',PAL.gl);st.setProperty('--gb',PAL.gb);st.setProperty('--bb',PAL.bb);st.setProperty('--bf',PAL.bf);
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=PAL.base}
 /* type scale (px at a 393 wide phone): the name, a station's title, an action, a line of detail */
-const TS={name:150,title:50,act:30,body:15};
+const TS={name:150,title:60,act:37,body:18.5};
 const PT=[.5,.5,0];let ftime=0; // the finger on the field ; the field's own clock (runs only while frames are drawn, so it never jumps)
 /* a photo placed in a rectangle: the image covers it, fx/fy say which part stays when it is cropped */
 function cardMap(img,R,fx,fy){const ia=img.w/img.h,ra=R.w/R.h;let iw,ih;if(ia>ra){ih=R.h;iw=ih*ia}else{iw=R.w;ih=iw/ia}
@@ -1067,17 +1071,17 @@ function texts(){
   const R=C[0],q=R.w/330,k=.034*q;c.save();c.translate(R.x+2,R.y+R.h+41*q);c.rotate(-.087);c.scale(k,k);c.fillStyle=INKC;c.fill(SIGN);c.restore();
  });
  // show
- const sw=Math.min(W*.78,300*u),shh=sw/2.42,y0=C[1].y+C[1].h+74*u,sy=y0+52*u;
+ const sw=Math.min(W*.78,300*u),shh=sw/2.42,y0=C[1].y+C[1].h+74*u,sy=y0+60*u;
  LY.strip={x:W/2-sw/2,y:sy,w:sw,h:shh};
  drawText(1,c=>{
   c.fillStyle=INKC;fit(c,'בדיוק בזמן','700 %px Kar',TS.title*u,C[1].w);c.fillText('בדיוק בזמן',W/2,y0);
-  c.font='600 '+(TS.body*u)+'px Asi';c.fillText('יום חמישי 4.2 · גריי תל אביב · דלתות 21:00',W/2,y0+27*u);
+  c.font='600 '+(TS.body*u)+'px Asi';c.fillText('יום חמישי 4.2 · גריי תל אביב · דלתות 21:00',W/2,y0+33*u);
   // what hides under the ticket
   c.save();c.translate(W/2,sy+shh/2);c.rotate(-.035);
   c.fillStyle=ACCINK;fit(c,'לרכישת כרטיסים','700 %px Kar',34*u,sw*.8);c.fillText('לרכישת כרטיסים',0,12*u);
   c.restore();
   // beside it, in his hand: press it
-  if(document.fonts.check('40px Ido','לחצו')){c.save();c.translate(W/2+14*u,H<620?Math.min(sy+shh+50*u,H-76):sy+shh+50*u);c.rotate(-.035);c.fillStyle=INKC;c.font='400 '+((H<620?24:37)*u)+'px Ido';c.fillText('לחצו לכרטיסים',0,0);
+  if(document.fonts.check('40px Ido','לחצו')){c.save();c.translate(W/2+14*u,H<620?Math.min(sy+shh+50*u,H-76):sy+shh+50*u);c.rotate(-.035);c.fillStyle=INKC;c.font='400 '+((H<620?28:43)*u)+'px Ido';c.fillText('לחצו לכרטיסים',0,0);
    const w=c.measureText('לחצו לכרטיסים').width/2+13*u;c.strokeStyle=INKC;c.lineWidth=2.3*u;c.lineCap=c.lineJoin='round';
    c.beginPath();c.moveTo(-w,-7*u);c.bezierCurveTo(-w-17*u,-6*u,-w-25*u,-17*u,-w-21*u,-37*u);c.moveTo(-w-29.5*u,-27*u);c.lineTo(-w-20.5*u,-38*u);c.lineTo(-w-12.5*u,-28.5*u);c.stroke();c.restore()}
  });
@@ -1115,21 +1119,21 @@ function texts2(){
  const C=LY.card,ib6=C[6].y+C[6].h;
  drawText(6,c=>{
   c.fillStyle=INKC;
-  fit(c,'הזמנת מופע להקה','700 %px Kar',TS.title*u,C[6].w);c.fillText('הזמנת מופע להקה',W/2,ib6+72*u);
-  c.font='600 '+(TS.body*u)+'px Asi';c.fillText('המופע של MashUps · דרך NMC',W/2,ib6+98*u);
-  LY.call6=callText(c,W/2,ib6+146*u,'*2033',TS.act*u);
+  fit(c,'הזמנת מופע להקה','700 %px Kar',TS.title*u,C[6].w);c.fillText('הזמנת מופע להקה',W/2,ib6+75*u);
+  c.font='600 '+(TS.body*u)+'px Asi';c.fillText('המופע של MashUps · דרך NMC',W/2,ib6+108*u);
+  LY.call6=callText(c,W/2,ib6+160*u,'*2033',TS.act*u);
  });
  zone('zCall6',LY.call6.x,LY.call6.y,LY.call6.w,LY.call6.h);
- {const top=ib6+164*u,bot=Math.max(top+110,H-110);LY.led={top,bot,th:1};BOWL.lay(top,bot)}
+ {const top=ib6+182*u,bot=Math.max(top+110,H-110);LY.led={top,bot,th:1};BOWL.lay(top,bot)}
  // 8 : acting & commercial. the campaigns themselves are the page; the agency's line sits right under the title
  drawText(8,c=>{
-  c.fillStyle=INKC;c.font='700 '+(TS.title*u)+'px Kar';c.fillText('משחק ומסחרי',W/2,LY.top+58*u);
-  c.font='600 '+(TS.body*u)+'px Asi';c.fillText('הצעות משחק ופרסום · דרך ADD Agency',W/2,LY.top+84*u);
-  LY.call7=callText(c,W/2,LY.top+126*u,'03-9004500',TS.act*u);
+  c.fillStyle=INKC;c.font='700 '+(TS.title*u)+'px Kar';c.fillText('משחק ומסחרי',W/2,LY.top+86*u);
+  c.font='600 '+(TS.body*u)+'px Asi';c.fillText('הצעות משחק ופרסום · דרך ADD Agency',W/2,LY.top+118*u);
+  LY.call7=callText(c,W/2,LY.top+167*u,'03-9004500',TS.act*u);
  });
  zone('zCall7',LY.call7.x,LY.call7.y,LY.call7.w,LY.call7.h);
- chLay(u,W/2-Math.min(W/2,340*u),W/2+Math.min(W/2,340*u),LY.top+140*u,H-76);
- {const top=LY.top+142*u,bot=H-84,cw=Math.min(W,560*u),r=Math.max(30,Math.min(cw/3*.4,(bot-top)/4*.44));
+ chLay(u,W/2-Math.min(W/2,340*u),W/2+Math.min(W/2,340*u),LY.top+180*u,H-76);
+ {const top=LY.top+182*u,bot=H-84,cw=Math.min(W,560*u),r=Math.max(30,Math.min(cw/3*.4,(bot-top)/4*.44));
   w8.r=r;w8.rp=r*.8;w8.pt=Math.min(2.7,(cw*1.08)/w8.rp);BRANDS.forEach((B,i)=>{const ai=i===9,cx=ai?W/2:W/2+((i%3)-1)*cw/3*-1,cy=top+(bot-top)*((ai?.5:Math.floor(i/3)+1.5)/4)+(ai?0:((i%3)-1)*((i%2)?7:-7)*u);
    const o=w8.b[i]||(w8.b[i]={x:cx,y:cy,vx:0,vy:0});o.hx=cx;o.hy=cy;if(!booted){o.x=cx;o.y=cy}
    o.ex=undefined;o.hw=ai?w8.rp*w8.pt:r;o.hh=ai?w8.rp:r;if(o.el){o.el.style.width=2*o.hw+'px';o.el.style.height=2*o.hh+'px';if(ai)o.el.style.borderRadius=o.hh*.86+'px'}});plFit()}
@@ -1153,9 +1157,9 @@ function layout(){{ // everything that follows the fonts and the screen size; th
    LY.top=top;LY.cr=1.5;
    const C=LY.card={};
    {const h0=Math.max(120,Math.min(cw*1.4,low-top-cw*.17));C[0]={x:cx,y:top+Math.round(.4*Math.max(0,low-top-cw*.17-h0)),w:cw,h:h0}}IM.m0=cardMap(IM.portrait,C[0],.58,.5);
-   {const un=(200+300/2.42)*U,lo=H-52,h=Math.max(100,Math.min(cw/(IM.live.w/IM.live.h),lo-top-un));C[1]={x:cx,y:top+Math.round(.5*Math.max(0,lo-top-h-un)),w:cw,h}};IM.m1=cardMap(IM.live,C[1],.585,.3);
+   {const un=(212+300/2.42)*U,lo=H-52,h=Math.max(100,Math.min(cw/(IM.live.w/IM.live.h),lo-top-un));C[1]={x:cx,y:top+Math.round(.5*Math.max(0,lo-top-h-un)),w:cw,h}};IM.m1=cardMap(IM.live,C[1],.585,.3);
    {const cs=Math.max(100,Math.min(cw,low-top-56-60*U)),cy=yo(cs,56+60*U);LY.cover={x:(W-cs)/2,y:cy,s:cs};C[3]=C[4]=C[5]={x:(W-cs)/2,y:cy,w:cs,h:cs};IM.mc={S:[W/cs,H/cs],O:[-LY.cover.x/cs,-cy/cs]}}
-   C[6]=R(Math.max(90,Math.min(cw/(IM.corp.w/IM.corp.h),low-top-258*U)),1e4);IM.m6=cardMap(IM.corp,C[6],.56,.4);
+   C[6]=R(Math.max(90,Math.min(cw/(IM.corp.w/IM.corp.h),low-top-284*U)),1e4);IM.m6=cardMap(IM.corp,C[6],.56,.4);
    C[7]=R(Math.max(100,Math.min(cw*1.2,low-top-158*U)),158*U);IM.m7=cardMap(IM.portrait,C[7],.43,.12)}
   texts();texts2();navMeasure();if(booted)setWorld(cur,true)}
 }
@@ -1400,11 +1404,11 @@ const RAD=window.RAD={p:0,v:0,t:0,g:false,lt:0,c:null,key:'',ready:false,
  ink(){const i=Math.max(0,Math.min(RL,Math.round(this.p)));return i===0?HOME.col():[WCOL[RST[i]],WINK[RST[i]]]},
  draw(){const[g0,k0]=this.ink(),d=this.d||(this.d=document.getElementById('dial')),c=this.c||(this.c=d.getContext('2d')),h=d.clientHeight,r=Math.min(devicePixelRatio||1,2),key=this.p.toFixed(4)+g0+k0+W+h+document.fonts.check('700 15px Kar','ע');if(key===this.key)return;this.key=key;
   if(d.width!==Math.round(W*r)||d.height!==Math.round(h*r)){d.width=Math.round(W*r);d.height=Math.round(h*r)}
-  const st=document.documentElement.style;if(this.k0!==k0+g0){this.k0=k0+g0;st.setProperty('--now',k0);st.backgroundColor=g0;document.body.style.backgroundColor=g0;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=g0}
+  const st=document.documentElement.style;if(this.k0!==k0+g0){this.k0=k0+g0;st.setProperty('--now',k0);st.setProperty('--gnd',g0);st.backgroundColor=g0;document.body.style.backgroundColor=g0;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=g0}
   {const q=Math.abs(this.p-Math.round(this.p));st.setProperty('--ca',(1+q*7).toFixed(2))}document.body.classList.toggle('hm',this.p<.5);document.body.classList.toggle('mv',Math.abs(this.p-Math.round(this.p))>.02);
   c.setTransform(r,0,0,r,0,0);c.fillStyle=g0;c.fillRect(0,0,W,h);c.fillStyle=k0;c.textAlign='center';c.direction='rtl';const S=this.S=Math.min(150,W*.34),n=10,y=34;
   for(let i=Math.floor((this.p-W/2/S)*n)-1;i<=(this.p+W/2/S)*n+1;i++){const b=((i%n)+n)%n===0,s=i/n;if(s<-.75||s>RL+.75)continue;const x=W/2-(s-this.p)*S,l=b?24:((i%5)===0?14:9),e=Math.min(1,(W/2-Math.abs(x-W/2))/40);c.globalAlpha=Math.max(0,e)*(b?1:.55);c.fillRect(x-(b?1.5:.75),y-l,b?3:1.5,l);
-   if(b&&RNM[s]){const on=Math.max(0,1-Math.abs(s-this.p)*2);c.globalAlpha=Math.max(0,e)*(.55+.45*on);c.font='700 '+(15+4*on)+'px Kar';c.fillText(RNM[s],x,y+22+on)}}
+   if(b&&RNM[s]){const on=Math.max(0,1-Math.abs(s-this.p)*2);c.globalAlpha=Math.max(0,e)*(.55+.45*on);c.font='700 '+(17+5*on)+'px Kar';c.fillText(RNM[s],x,y+22+on)}}
   c.globalAlpha=1;const jx=RM?0:Math.sin(performance.now()*.09)*Math.min(2,Math.abs(this.v)*.8);c.fillStyle='#fff';c.fillRect(W/2-1.5+jx,2,3,y+1);c.beginPath();c.arc(W/2+jx,6,6,0,7);c.fill()}};
 {const d=document.getElementById('dial');let q=null;d.addEventListener('pointerdown',e=>{e.stopPropagation();try{d.setPointerCapture(e.pointerId)}catch(_){}q={x:e.clientX,sx:e.clientX,m:0,was:RAD.p!==RAD.t};if(RAD.p!==RAD.t)RAD.grab()});
  d.addEventListener('pointermove',e=>{if(!q)return;e.stopPropagation();const dx=e.clientX-q.x;q.x=e.clientX;q.m=Math.max(q.m,Math.abs(e.clientX-q.sx));if(q.m>4){if(!RAD.g)RAD.grab();RAD.move(dx/(RAD.S||130))}});
@@ -1819,7 +1823,7 @@ async function atlas(){
   const ph=a=>{const t=tex(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(a));return{t,w:1,h:1,bg:[.05,.043,.04]}};
   const dark=ph([222,216,207,255]);AT=dark.t;
   IM={portrait,live:{...dark,w:900,h:779,ph:1},ticket:{...ph([51,82,65,255]),ph:1},page:ph([0,0,0,0]),mef:dark,lech:dark,mish:dark,corp:{...dark,w:4,h:3}};
-  const get=async([k,u2,pm])=>{try{IM[k]=await loadImg('v3/'+u2,pm,SHOT<0);wake();if(k==='corp'&&LY.card){LY.card[6].h=Math.max(90,Math.min(LY.card[6].w/(IM.corp.w/IM.corp.h),H-108-LY.top-(H<620?440:470)*U));IM.m6=cardMap(IM.corp,LY.card[6],.56,.4);texts2()}if(k==='live'&&LY.card)IM.m1=cardMap(IM.live,LY.card[1],.585,.3)}catch(e){console.warn(e)}};
+  const get=async([k,u2,pm])=>{try{IM[k]=await loadImg('v3/'+u2,pm,SHOT<0);wake();if(k==='corp'&&LY.card){LY.card[6].h=Math.max(90,Math.min(LY.card[6].w/(IM.corp.w/IM.corp.h),H-108-LY.top-(H<620?458:488)*U));IM.m6=cardMap(IM.corp,LY.card[6],.56,.4);texts2()}if(k==='live'&&LY.card)IM.m1=cardMap(IM.live,LY.card[1],.585,.3)}catch(e){console.warn(e)}};
   const near=Promise.all([['live','live.jpg'],['ticket','ticket_top.jpg']].map(get)); // the next station: asked for now, in place on a quiet frame
   const rest=async()=>{
    const deep=(+Q.get('s')||0)>=4||Q.has('open'); // a link straight to the campaigns gets its logos first

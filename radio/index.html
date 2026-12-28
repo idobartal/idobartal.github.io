@@ -181,7 +181,11 @@ body{--fg:#F9BCD3}body[data-w="8"]{--fg:#141216}
 #sig,#tkt,#home .mn button,#home .o a{text-shadow:calc(var(--ca,1)*-.9px) 0 #ff0a3c99,calc(var(--ca,1)*.9px) 0 #00e6ff99}
 /* the radio */
 @media(max-height:620px){#home .mn{top:calc(60px + env(safe-area-inset-top))!important}#home .mn button{min-height:44px;font-size:25px!important}#home .mn button:nth-child(n+2){margin-top:-8px}}
-#dial{position:fixed;z-index:42;left:0;right:0;bottom:0;width:100%;height:calc(68px + env(safe-area-inset-bottom));touch-action:none;cursor:ew-resize}
+#ear{position:fixed;z-index:43;left:14px;bottom:calc(98px + env(safe-area-inset-bottom));width:48px;height:48px;padding:9px;border:0;background:none;color:var(--now,#E5341F);display:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ear .k{fill:currentColor}#ear .w,#ear .x{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}#ear .x,#ear.off .w{display:none}#ear.off .x{display:block}#ear .w{opacity:.35}#ear.sing .w{opacity:1;animation:sing .7s ease-in-out infinite alternate}@keyframes sing{to{opacity:.45}}
+html.gl body:is([data-w="2"],[data-w="3"],[data-w="4"],[data-w="5"]):not(.hm) #ear{display:block}.mv #ear{opacity:.3}
+@media(prefers-reduced-motion:reduce){#ear.sing .w{animation:none}}
+#dial{position:fixed;z-index:42;left:0;right:0;bottom:0;width:100%;height:calc(88px + env(safe-area-inset-bottom));touch-action:none;cursor:ew-resize}
 #sig,#tkt{position:fixed;z-index:43;color:var(--now,#E5341F);transition:color .25s;-webkit-tap-highlight-color:transparent}
 #sig{background:none;border:0;padding:0;right:20px;top:calc(8px + env(safe-area-inset-top));min-height:48px;font:400 42px/1 Ido;rotate:-3deg;cursor:pointer}
 #tkt{left:10px;top:calc(8px + env(safe-area-inset-top));width:104px;height:104px;rotate:-11deg;text-decoration:none;text-shadow:none!important;filter:drop-shadow(0 1px 1px #0004) drop-shadow(0 5px 7px #0003);transition:transform .35s cubic-bezier(.3,1.9,.5,1);touch-action:manipulation}
@@ -200,7 +204,7 @@ body[data-w="1"]{--fg:#F4C21B}body[data-w="2"]{--fg:#F59BBE}body[data-w="3"]{--f
 <div id="home"><canvas aria-label="הפנים של עידו ברטל, אפשר למשוך"></canvas>
 <button type="button" class="x" aria-label="חזרה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
 <nav class="mn" aria-label="תפריט"><button type="button" style="--i:0;background:#2B4BE0;color:#F59BBE">מוזיקה והופעות</button><button type="button" style="--i:1;background:#F59BBE;color:#E5341F">משחק ומסחרי</button><button type="button" style="--i:2;background:#17A36B;color:#F4C21B">דברו איתי</button></nav><div class="o"></div></div>
-<button type="button" id="sig" aria-label="עידו ברטל, לדף הבית">עידו ברטל</button><a id="tkt" href="https://grayclub.co.il/event/397/23118/" draggable="false" aria-label="כרטיסים להופעה בגריי תל אביב, 4.2"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="a" d="M98.8 50.0L98.0 52.4L96.0 54.5L93.9 56.5L92.8 58.5L93.0 60.8L94.2 63.4L95.2 66.2L95.1 68.7L93.4 70.5L90.7 71.8L88.1 72.8L86.3 74.2L85.6 76.4L85.7 79.3L85.6 82.3L84.5 84.5L82.3 85.6L79.3 85.7L76.4 85.6L74.2 86.3L72.8 88.1L71.8 90.7L70.5 93.4L68.7 95.1L66.2 95.2L63.4 94.2L60.8 93.0L58.5 92.8L56.5 93.9L54.5 96.0L52.4 98.0L50.0 98.8L47.6 98.0L45.5 96.0L43.5 93.9L41.5 92.8L39.2 93.0L36.6 94.2L33.8 95.2L31.3 95.1L29.5 93.4L28.2 90.7L27.2 88.1L25.8 86.3L23.6 85.6L20.7 85.7L17.7 85.6L15.5 84.5L14.4 82.3L14.3 79.3L14.4 76.4L13.7 74.2L11.9 72.8L9.3 71.8L6.6 70.5L4.9 68.7L4.8 66.2L5.8 63.4L7.0 60.8L7.2 58.5L6.1 56.5L4.0 54.5L2.0 52.4L1.2 50.0L2.0 47.6L4.0 45.5L6.1 43.5L7.2 41.5L7.0 39.2L5.8 36.6L4.8 33.8L4.9 31.3L6.6 29.5L9.3 28.2L11.9 27.2L13.7 25.8L14.4 23.6L14.3 20.7L14.4 17.7L15.5 15.5L17.7 14.4L20.7 14.3L23.6 14.4L25.8 13.7L27.2 11.9L28.2 9.3L29.5 6.6L31.3 4.9L33.8 4.8L36.6 5.8L39.2 7.0L41.5 7.2L43.5 6.1L45.5 4.0L47.6 2.0L50.0 1.2L52.4 2.0L54.5 4.0L56.5 6.1L58.5 7.2L60.8 7.0L63.4 5.8L66.2 4.8L68.7 4.9L70.5 6.6L71.8 9.3L72.8 11.9L74.2 13.7L76.4 14.4L79.3 14.3L82.3 14.4L84.5 15.5L85.6 17.7L85.7 20.7L85.6 23.6L86.3 25.8L88.1 27.2L90.7 28.2L93.4 29.5L95.1 31.3L95.2 33.8L94.2 36.6L93.0 39.2L92.8 41.5L93.9 43.5L96.0 45.5L98.0 47.6Z"/><circle class="b" cx="50" cy="50" r="42"/><text x="50" y="43" font-size="31">גריי</text><text x="50" y="64" font-size="21.5">כרטיסים</text><text x="50" y="81" font-size="15" direction="ltr">4.2</text></svg></a><canvas id="dial" role="slider" aria-label="סקאלה: גלישה בין התחנות"></canvas>
+<button type="button" id="sig" aria-label="עידו ברטל, לדף הבית">עידו ברטל</button><a id="tkt" href="https://grayclub.co.il/event/397/23118/" draggable="false" aria-label="כרטיסים להופעה בגריי תל אביב, 4.2"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="a" d="M98.8 50.0L98.0 52.4L96.0 54.5L93.9 56.5L92.8 58.5L93.0 60.8L94.2 63.4L95.2 66.2L95.1 68.7L93.4 70.5L90.7 71.8L88.1 72.8L86.3 74.2L85.6 76.4L85.7 79.3L85.6 82.3L84.5 84.5L82.3 85.6L79.3 85.7L76.4 85.6L74.2 86.3L72.8 88.1L71.8 90.7L70.5 93.4L68.7 95.1L66.2 95.2L63.4 94.2L60.8 93.0L58.5 92.8L56.5 93.9L54.5 96.0L52.4 98.0L50.0 98.8L47.6 98.0L45.5 96.0L43.5 93.9L41.5 92.8L39.2 93.0L36.6 94.2L33.8 95.2L31.3 95.1L29.5 93.4L28.2 90.7L27.2 88.1L25.8 86.3L23.6 85.6L20.7 85.7L17.7 85.6L15.5 84.5L14.4 82.3L14.3 79.3L14.4 76.4L13.7 74.2L11.9 72.8L9.3 71.8L6.6 70.5L4.9 68.7L4.8 66.2L5.8 63.4L7.0 60.8L7.2 58.5L6.1 56.5L4.0 54.5L2.0 52.4L1.2 50.0L2.0 47.6L4.0 45.5L6.1 43.5L7.2 41.5L7.0 39.2L5.8 36.6L4.8 33.8L4.9 31.3L6.6 29.5L9.3 28.2L11.9 27.2L13.7 25.8L14.4 23.6L14.3 20.7L14.4 17.7L15.5 15.5L17.7 14.4L20.7 14.3L23.6 14.4L25.8 13.7L27.2 11.9L28.2 9.3L29.5 6.6L31.3 4.9L33.8 4.8L36.6 5.8L39.2 7.0L41.5 7.2L43.5 6.1L45.5 4.0L47.6 2.0L50.0 1.2L52.4 2.0L54.5 4.0L56.5 6.1L58.5 7.2L60.8 7.0L63.4 5.8L66.2 4.8L68.7 4.9L70.5 6.6L71.8 9.3L72.8 11.9L74.2 13.7L76.4 14.4L79.3 14.3L82.3 14.4L84.5 15.5L85.6 17.7L85.7 20.7L85.6 23.6L86.3 25.8L88.1 27.2L90.7 28.2L93.4 29.5L95.1 31.3L95.2 33.8L94.2 36.6L93.0 39.2L92.8 41.5L93.9 43.5L96.0 45.5L98.0 47.6Z"/><circle class="b" cx="50" cy="50" r="42"/><text x="50" y="43" font-size="31">גריי</text><text x="50" y="64" font-size="21.5">כרטיסים</text><text x="50" y="81" font-size="15" direction="ltr">4.2</text></svg></a><button type="button" id="ear" aria-label="להשמיע קטע מהשיר"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="k" d="M4 9.2h3.6L12.5 5v14l-4.900-4.200H4z"/><path class="w" d="M15.600 9a4.200 4.200 0 0 1 0 6M18.200 6.500a7.800 7.800 0 0 1 0 11"/><path class="x" d="M16 9.600l4.800 4.800M20.800 9.600L16 14.400"/></svg></button><canvas id="dial" role="slider" aria-label="סקאלה: גלישה בין התחנות"></canvas>
 <script>
 /* the home. it stands above the surface and works before the surface is up; the surface hands over its own jump with HOME.ready */
 const HOME=(()=>{
@@ -244,7 +248,7 @@ void main(){float fy=u.y*${NS}.,i0=min(floor(fy),${NS-1}.),fr=fy-i0;int i=int(i0
  function lay(){const w=H.clientWidth,h=H.clientHeight;if(!w||w===W&&h===HH)return;W=w;HH=h;D=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*D);cv.height=Math.round(HH*D);gl.viewport(0,0,cv.width,cv.height);
   const s=Math.min(D,1100/W,1500/HH);FW=Math.round(W*(1+2*MX)*s);TW=Math.round(W*s);TH=Math.round(HH*s);FH=Math.round(HH*(1+MY)*s);if(FT){gl.deleteTexture(FT);gl.deleteTexture(TT)}FT=arr(0,FW,FH,N);TT=arr(1,TW,TH,2);P.forEach(q=>q.dirty=q.ok);if(zone>=0)word();wake()}
  function up(unit,n,w,h){gl.activeTexture(gl.TEXTURE0+unit);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,n,w,h,1,gl.RGBA,gl.UNSIGNED_BYTE,c2)}
- function face(n){const q=P[n];q.dirty=false;c2.width=FW;c2.height=FH;const s=TH/HH,i=im[n],w=i.naturalWidth,h=i.naturalHeight,B=HH-69,wide=W>HH*.8;const top=B*(HH<620?.66:.67);let k=top/h;if(!wide&&q[2])k=Math.max(k,W*1.02/w);k=Math.min(k,W*1.45/w);const pw=w*k;let x=W*.5-q[1]*k;if(!wide&&pw>W)x=Math.min(0,Math.max(W-pw,x));else if(!wide)x=Math.max(0,Math.min(W-pw,x));
+ function face(n){const q=P[n];q.dirty=false;c2.width=FW;c2.height=FH;const s=TH/HH,i=im[n],w=i.naturalWidth,h=i.naturalHeight,B=HH-89,wide=W>HH*.8;const top=B*(HH<620?.66:.67);let k=top/h;if(!wide&&q[2])k=Math.max(k,W*1.02/w);k=Math.min(k,W*1.45/w);const pw=w*k;let x=W*.5-q[1]*k;if(!wide&&pw>W)x=Math.min(0,Math.max(W-pw,x));else if(!wide)x=Math.max(0,Math.min(W-pw,x));
   const e=k/.62*s,X=((x/W-.5)/.62+.5+MX)*W*s,Y=(1+MY)*HH*s-Math.min(h*k,top)/.62*s;g.imageSmoothingQuality='high';g.drawImage(i,X,Y,w*e,h*e);if(wide&&q[2]){g.globalCompositeOperation='destination-out';for(const m of[0,1]){const G=g.createLinearGradient(m?X+w*e:X,0,m?X+w*e*.86:X+w*e*.14,0);G.addColorStop(0,'#000');G.addColorStop(1,'#0000');g.fillStyle=G;g.fillRect(m?X+w*e*.86:X,0,w*e*.14+2,FH)}g.globalCompositeOperation='source-over'}up(0,n,FW,FH)}
  function word(){const q=Z[zone];if(!q.w)return;const s=TH/HH,m=Math.min(W*.92,HH*.8);
   q.w.forEach((t,n)=>{c2.width=TW;c2.height=TH;g.fillStyle='#fff';g.textAlign='center';g.direction='rtl';g.font='700 100px Kar';const k=m/g.measureText(t).width,hh=Math.min(HH*(HH<620?.125:.17),72*k*1.2),y=n?HH-O.offsetHeight-44:Math.max(78,HH*.105)+hh;
@@ -1081,17 +1085,17 @@ function texts(){
   c.fillStyle=ACCINK;fit(c,'לרכישת כרטיסים','700 %px Kar',34*u,sw*.8);c.fillText('לרכישת כרטיסים',0,12*u);
   c.restore();
   // beside it, in his hand: press it
-  if(document.fonts.check('40px Ido','לחצו')){c.save();c.translate(W/2+14*u,H<620?Math.min(sy+shh+50*u,H-76):sy+shh+50*u);c.rotate(-.035);c.fillStyle=INKC;c.font='400 '+((H<620?28:43)*u)+'px Ido';c.fillText('לחצו לכרטיסים',0,0);
+  if(document.fonts.check('40px Ido','לחצו')){c.save();c.translate(W/2+14*u,H<620?Math.min(sy+shh+50*u,H-94):sy+shh+50*u);c.rotate(-.035);c.fillStyle=INKC;c.font='400 '+((H<620?28:43)*u)+'px Ido';c.fillText('לחצו לכרטיסים',0,0);
    const w=c.measureText('לחצו לכרטיסים').width/2+13*u;c.strokeStyle=INKC;c.lineWidth=2.3*u;c.lineCap=c.lineJoin='round';
    c.beginPath();c.moveTo(-w,-7*u);c.bezierCurveTo(-w-17*u,-6*u,-w-25*u,-17*u,-w-21*u,-37*u);c.moveTo(-w-29.5*u,-27*u);c.lineTo(-w-20.5*u,-38*u);c.lineTo(-w-12.5*u,-28.5*u);c.stroke();c.restore()}
  });
  zone('zTear',LY.strip.x,LY.strip.y,sw,shh);
  // sand
- {const as=TS.act*u,dh=54*u+38,h=Math.max(160,Math.min(H-118-dh-LY.top-4*u,W*SND.GH/SND.PG)),ly=H-118-Math.min(40*u,Math.max(0,H-118-dh-h-LY.top-4*u)*.4),dt=ly-dh+2,bot=dt-2,w=h*SND.PG/SND.GH,ce=w/SND.PG; // dots, action: the same distances as under the three covers
+ {const as=TS.act*u,dh=54*u+38,h=Math.max(160,Math.min(H-138-dh-LY.top-4*u,W*SND.GH/SND.PG)),ly=H-138-Math.min(40*u,Math.max(0,H-138-dh-h-LY.top-4*u)*.4),dt=ly-dh+2,bot=dt-2,w=h*SND.PG/SND.GH,ce=w/SND.PG; // dots, action: the same distances as under the three covers
   LY.dots2=dt;LY.sp={x:(W-w)/2,y:bot-h,w,h};LY.sc={x:(W-w)/2-SND.MX*ce,y:bot-h,w:SND.GW*ce,h}; // sp: the photograph ; sc: the whole field of grains
  drawText(2,c=>{ // the song's name in his own hand, a word on either side of the crown
   c.fillStyle=INKC;LY.play={x:0,y:0,w:0,h:0};
-  const cx=LY.sp.x+w*.489,hw=w*.125+9*u,m=15*u,sr=Math.min(170*u,W-m-(cx+hw)),sl=Math.min(170*u,cx-hw-m),z=Math.min(fit(c,'נסיך','400 %px Ido',74*u,sr),fit(c,'מחול','400 %px Ido',74*u,sl)),by=LY.sp.y+h*.178;
+  const cx=LY.sp.x+w*.489,hw=w*.125+9*u,m=15*u,sr=Math.min(170*u,W-m-(cx+hw)),sl=Math.min(170*u,cx-hw-m),z=Math.min(fit(c,'נסיך','400 %px Ido',74*u,sr),fit(c,'מחול','400 %px Ido',74*u,sl)),by=Math.max(LY.sp.y+h*.178,(H<620?80:116)+z*.84);
   c.font='400 '+z+'px Ido';c.fillText('נסיך',cx+hw+sr/2,by);c.fillText('מחול',cx-hw-sl/2,by);
   c.font='700 '+as+'px Kar';const lw=c.measureText('לשיר המלא').width;c.fillText('לשיר המלא',W/2+as*.3,ly);arrow(c,W/2-lw/2-as*.34,ly-as*.33,as*.52,-1);
   LY.full={x:W/2-lw/2-50*u,y:ly-as*1.1,w:lw+100*u,h:as*1.5};
@@ -1124,7 +1128,7 @@ function texts2(){
   LY.call6=callText(c,W/2,ib6+160*u,'*2033',TS.act*u);
  });
  zone('zCall6',LY.call6.x,LY.call6.y,LY.call6.w,LY.call6.h);
- {const top=ib6+182*u,bot=Math.max(top+110,H-110);LY.led={top,bot,th:1};BOWL.lay(top,bot)}
+ {const top=ib6+182*u,bot=Math.max(top+110,H-126);LY.led={top,bot,th:1};BOWL.lay(top,bot)}
  // 8 : acting & commercial. the campaigns themselves are the page; the agency's line sits right under the title
  drawText(8,c=>{
   c.fillStyle=INKC;c.font='700 '+(TS.title*u)+'px Kar';c.fillText('משחק ומסחרי',W/2,LY.top+86*u);
@@ -1132,8 +1136,8 @@ function texts2(){
   LY.call7=callText(c,W/2,LY.top+167*u,'03-9004500',TS.act*u);
  });
  zone('zCall7',LY.call7.x,LY.call7.y,LY.call7.w,LY.call7.h);
- chLay(u,W/2-Math.min(W/2,340*u),W/2+Math.min(W/2,340*u),LY.top+180*u,H-76);
- {const top=LY.top+182*u,bot=H-84,cw=Math.min(W,560*u),r=Math.max(30,Math.min(cw/3*.4,(bot-top)/4*.44));
+ chLay(u,W/2-Math.min(W/2,340*u),W/2+Math.min(W/2,340*u),LY.top+180*u,H-96);
+ {const top=LY.top+182*u,bot=H-102,cw=Math.min(W,560*u),r=Math.max(30,Math.min(cw/3*.4,(bot-top)/4*.44));
   w8.r=r;w8.rp=r*.8;w8.pt=Math.min(2.7,(cw*1.08)/w8.rp);BRANDS.forEach((B,i)=>{const ai=i===9,cx=ai?W/2:W/2+((i%3)-1)*cw/3*-1,cy=top+(bot-top)*((ai?.5:Math.floor(i/3)+1.5)/4)+(ai?0:((i%3)-1)*((i%2)?7:-7)*u);
    const o=w8.b[i]||(w8.b[i]={x:cx,y:cy,vx:0,vy:0});o.hx=cx;o.hy=cy;if(!booted){o.x=cx;o.y=cy}
    o.ex=undefined;o.hw=ai?w8.rp*w8.pt:r;o.hh=ai?w8.rp:r;if(o.el){o.el.style.width=2*o.hw+'px';o.el.style.height=2*o.hh+'px';if(ai)o.el.style.borderRadius=o.hh*.86+'px'}});plFit()}
@@ -1153,11 +1157,11 @@ function resize(){
  if(IM.portrait)layout()}
 function layout(){{ // everything that follows the fonts and the screen size; the drawing buffers are not touched
   {/* one grid for every station: a photo is a card 84% of the width, starting right under the strip; text hangs under it on the same lines */
-   const tb=$('tabs').getBoundingClientRect(),top=Math.round((tb.bottom||52)+12),cw=Math.min(W*.84,H*.6,470),cx=(W-cw)/2,low=H-108,yo=(h,below)=>top+Math.round(.55*Math.max(0,low-top-h-below)),R=(h,below)=>({x:cx,y:yo(h,below),w:cw,h}); // what is left over is shared above and below, a little more below
+   const tb=$('tabs').getBoundingClientRect(),top=Math.round((tb.bottom||52)+12),cw=Math.min(W*.84,H*.6,470),cx=(W-cw)/2,low=H-126,yo=(h,below)=>top+Math.round(.55*Math.max(0,low-top-h-below)),R=(h,below)=>({x:cx,y:yo(h,below),w:cw,h}); // what is left over is shared above and below, a little more below
    LY.top=top;LY.cr=1.5;
    const C=LY.card={};
    {const h0=Math.max(120,Math.min(cw*1.4,low-top-cw*.17));C[0]={x:cx,y:top+Math.round(.4*Math.max(0,low-top-cw*.17-h0)),w:cw,h:h0}}IM.m0=cardMap(IM.portrait,C[0],.58,.5);
-   {const un=(212+300/2.42)*U,lo=H-52,h=Math.max(100,Math.min(cw/(IM.live.w/IM.live.h),lo-top-un));C[1]={x:cx,y:top+Math.round(.5*Math.max(0,lo-top-h-un)),w:cw,h}};IM.m1=cardMap(IM.live,C[1],.585,.3);
+   {const un=(212+300/2.42)*U,lo=H-72,h=Math.max(100,Math.min(cw/(IM.live.w/IM.live.h),lo-top-un));C[1]={x:cx,y:top+Math.round(.5*Math.max(0,lo-top-h-un)),w:cw,h}};IM.m1=cardMap(IM.live,C[1],.585,.3);
    {const cs=Math.max(100,Math.min(cw,low-top-56-60*U)),cy=yo(cs,56+60*U);LY.cover={x:(W-cs)/2,y:cy,s:cs};C[3]=C[4]=C[5]={x:(W-cs)/2,y:cy,w:cs,h:cs};IM.mc={S:[W/cs,H/cs],O:[-LY.cover.x/cs,-cy/cs]}}
    C[6]=R(Math.max(90,Math.min(cw/(IM.corp.w/IM.corp.h),low-top-284*U)),1e4);IM.m6=cardMap(IM.corp,C[6],.56,.4);
    C[7]=R(Math.max(100,Math.min(cw*1.2,low-top-158*U)),158*U);IM.m7=cardMap(IM.portrait,C[7],.43,.12)}
@@ -1390,6 +1394,28 @@ function land(){T.on=false;if(T.target===1&&T.to>=0)setWorld(T.to);T.p=0;T.v=0;T
 /* the home is not a station of the surface: going to it closes the strips, leaving it opens them on a station that is already there */
 /* ---- the radio. the whole site is one scale: every station has its place on it, and between two stations there is only noise. p is where the needle stands */
 const RST=[0,1,2,3,4,5,6,8],RNM=['עידו','ההופעה 4.2','נסיך מחול','מפוררת','לך לישון','משתגע','הזמנות','משחק ומסחרי'],RL=RST.length-1;
+/* ---- what it sounds like: every mark is a click of an old safe's dial, a station is its bolt falling, and a song's page plays a few seconds of the song.
+   it goes through the audio context, so the phone's silent switch silences it; a browser only lets it start after the first touch */
+const EAR=window.EAR={x:null,b:{},on:true,at:null,last:0,mark:null,lock:true,cur:null,n:0,F:{2:'nas',3:'mef',4:'lech',5:'mish'},
+ load(k,f){return this.b[k]||(this.b[k]=fetch('radio/snd/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((y,n)=>this.x.decodeAudioData(a,y,n))).catch(()=>{delete this.b[k];return null}))},
+ wake(){if(!this.x){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.x=new A();this.out=this.x.createGain();this.out.connect(this.x.destination);this.load('d','dial.wav').then(b=>this.dial=b)}
+  if(this.x.state!=='running'&&!document.hidden){const p=this.x.resume();if(p)p.then(()=>this.arrive(),()=>{})}},
+ hit(i,g,r){const x=this.x;if(!this.on||!x||x.state!=='running'||!this.dial)return;const s=x.createBufferSource(),v=x.createGain(),big=i===8;s.buffer=this.dial;s.playbackRate.value=r;v.gain.value=g;s.connect(v);v.connect(this.out);s.start(0,big?.8:i*.1+.0002,big?.36:.098)},
+ turn(p,g){const m=Math.floor(p*10+.5),t=performance.now();if(this.mark===null){this.mark=m;return}
+  if(m!==this.mark){const five=m%5===0;this.mark=m;if(t-this.last>24){this.last=t;this.n=(this.n+1+(Math.random()*6|0))%8;this.hit(this.n,(five?.5:.34)*(.85+Math.random()*.3),(five?.74:.86)*(.97+Math.random()*.06))}}
+  const near=!g&&Math.abs(p-RAD.t)<.03&&Math.abs(RAD.v)<.9;if(near&&!this.lock){this.lock=true;this.hit(8,.62,.86);this.arrive()}else if(!near&&this.lock&&Math.abs(p-RAD.t)>.12||g&&Math.abs(p-Math.round(p))>.05){this.lock=false;this.hush(.22)}},
+ arrive(){const w=RST[Math.round(RAD.p)],k=this.F[w];clearTimeout(this.tm);if(!k||!this.on||!this.x||RAD.g||PL.i>=0||this.at===w)return;
+  this.load(k,k+'.mp3');this.tm=setTimeout(()=>this.load(k,k+'.mp3').then(b=>{if(!b||!this.on||!this.lock||RAD.g||RST[Math.round(RAD.p)]!==w||PL.i>=0||document.hidden||this.x.state!=='running'||this.at===w)return;
+   this.hush(.1);this.at=w;const x=this.x,s=x.createBufferSource(),f=x.createBiquadFilter(),h=x.createBiquadFilter(),v=x.createGain(),t=x.currentTime;s.buffer=b;f.type='lowpass';h.type='highpass'; // it comes in the way a station is found: thin first, then whole
+   f.frequency.setValueAtTime(1300,t);f.frequency.exponentialRampToValueAtTime(19000,t+.9);h.frequency.setValueAtTime(700,t);h.frequency.exponentialRampToValueAtTime(20,t+.9);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(.8,t+.25);
+   s.connect(f);f.connect(h);h.connect(v);v.connect(this.out);s.start();const c=this.cur={s,v};s.onended=()=>{if(this.cur===c){this.cur=null;this.face()}};this.face()}),260);
+  for(const d of[-1,1]){const q=this.F[RST[Math.round(RAD.p)+d]];if(q)this.load(q,q+'.mp3')}},
+ hush(d){clearTimeout(this.tm);this.at=null;const c=this.cur;if(!c)return;this.cur=null;const t=this.x.currentTime;c.v.gain.cancelScheduledValues(t);c.v.gain.setTargetAtTime(0,t,d/3);try{c.s.stop(t+d*2)}catch(e){}this.face()},
+ face(){const b=document.getElementById('ear');b.classList.toggle('off',!this.on);b.classList.toggle('sing',!!this.cur);b.setAttribute('aria-label',this.cur?'להשתיק את הקטע מהשיר':'להשמיע קטע מהשיר')}};
+for(const e of['touchend','pointerup','click','keydown'])document.addEventListener(e,()=>EAR.wake(),{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){EAR.hush(.05);if(EAR.x)EAR.x.suspend()}else if(EAR.x)EAR.x.resume()});addEventListener('pagehide',()=>EAR.hush(.03));
+document.getElementById('ear').addEventListener('click',()=>{if(EAR.cur){EAR.on=false;EAR.hush(.1);EAR.face()}else{EAR.on=true;EAR.at=null;EAR.face();EAR.arrive()}});
+for(const q of['zFull','zListen','tkt'])document.getElementById(q).addEventListener('click',()=>EAR.hush(.1));
 const RAD=window.RAD={p:0,v:0,t:0,g:false,lt:0,c:null,key:'',ready:false,
  go(i){if(i<0||i>RL)return;if(PL.i>=0)plStop();this.g=false;this.t=i;wake()},
  grab(){if(PL.i>=0)plStop();this.g=true;this.b=this.t;this.v=0;this.lt=performance.now();flushUploads();wake()},
@@ -1400,16 +1426,16 @@ const RAD=window.RAD={p:0,v:0,t:0,g:false,lt:0,c:null,key:'',ready:false,
   const q=Math.max(0,Math.min(RL,this.p));let a=Math.min(RL,Math.floor(q)),f=q-a;
   if(a===0){if(cur!==1)jump(1);if(T.on){T.on=false;T.to=-1;T.p=0}HOME.set(f)}
   else{HOME.set(1);const w=RST[a];if(cur!==w)jump(w);if(f>.0005){T.on=true;T.drag=true;T.hint=-1;T.to=RST[a+1];T.p=f;T.target=1;T.dir=[1,0]}else if(T.on){T.on=false;T.drag=false;T.to=-1;T.p=0}}
-  this.draw()},
+  EAR.turn(this.p,this.g);this.draw()},
  ink(){const i=Math.max(0,Math.min(RL,Math.round(this.p)));return i===0?HOME.col():[WCOL[RST[i]],WINK[RST[i]]]},
  draw(){const[g0,k0]=this.ink(),d=this.d||(this.d=document.getElementById('dial')),c=this.c||(this.c=d.getContext('2d')),h=d.clientHeight,r=Math.min(devicePixelRatio||1,2),key=this.p.toFixed(4)+g0+k0+W+h+document.fonts.check('700 15px Kar','ע');if(key===this.key)return;this.key=key;
   if(d.width!==Math.round(W*r)||d.height!==Math.round(h*r)){d.width=Math.round(W*r);d.height=Math.round(h*r)}
   const st=document.documentElement.style;if(this.k0!==k0+g0){this.k0=k0+g0;st.setProperty('--now',k0);st.setProperty('--gnd',g0);st.backgroundColor=g0;document.body.style.backgroundColor=g0;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=g0}
   {const q=Math.abs(this.p-Math.round(this.p));st.setProperty('--ca',(1+q*7).toFixed(2))}document.body.classList.toggle('hm',this.p<.5);document.body.classList.toggle('mv',Math.abs(this.p-Math.round(this.p))>.02);
-  c.setTransform(r,0,0,r,0,0);c.fillStyle=g0;c.fillRect(0,0,W,h);c.fillStyle=k0;c.textAlign='center';c.direction='rtl';const S=this.S=Math.min(150,W*.34),n=10,y=34;
-  for(let i=Math.floor((this.p-W/2/S)*n)-1;i<=(this.p+W/2/S)*n+1;i++){const b=((i%n)+n)%n===0,s=i/n;if(s<-.75||s>RL+.75)continue;const x=W/2-(s-this.p)*S,l=b?24:((i%5)===0?14:9),e=Math.min(1,(W/2-Math.abs(x-W/2))/40);c.globalAlpha=Math.max(0,e)*(b?1:.55);c.fillRect(x-(b?1.5:.75),y-l,b?3:1.5,l);
-   if(b&&RNM[s]){const on=Math.max(0,1-Math.abs(s-this.p)*2);c.globalAlpha=Math.max(0,e)*(.55+.45*on);c.font='700 '+(17+5*on)+'px Kar';c.fillText(RNM[s],x,y+22+on)}}
-  c.globalAlpha=1;const jx=RM?0:Math.sin(performance.now()*.09)*Math.min(2,Math.abs(this.v)*.8);c.fillStyle='#fff';c.fillRect(W/2-1.5+jx,2,3,y+1);c.beginPath();c.arc(W/2+jx,6,6,0,7);c.fill()}};
+  c.setTransform(r,0,0,r,0,0);c.fillStyle=g0;c.fillRect(0,0,W,h);c.fillStyle=k0;c.textAlign='center';c.direction='rtl';const S=this.S=Math.min(150,W*.34),n=10,y=45;
+  for(let i=Math.floor((this.p-W/2/S)*n)-1;i<=(this.p+W/2/S)*n+1;i++){const b=((i%n)+n)%n===0,s=i/n;if(s<-.75||s>RL+.75)continue;const x=W/2-(s-this.p)*S,l=b?34:((i%5)===0?21:14),e=Math.min(1,(W/2-Math.abs(x-W/2))/40);c.globalAlpha=Math.max(0,e)*(b?1:.55);c.fillRect(x-(b?2.25:1.1),y-l,b?4.5:2.2,l);
+   if(b&&RNM[s]){const on=Math.max(0,1-Math.abs(s-this.p)*2);c.globalAlpha=Math.max(0,e)*(.55+.45*on);c.font='700 '+((W<380?19:21)+5*on)+'px Kar';c.fillText(RNM[s],x,y+27+2*on)}}
+  c.globalAlpha=1;const jx=RM?0:Math.sin(performance.now()*.09)*Math.min(2,Math.abs(this.v)*.8);c.fillStyle='#fff';c.fillRect(W/2-2+jx,4,4,y);c.beginPath();c.arc(W/2+jx,8,8,0,7);c.fill()}};
 {const d=document.getElementById('dial');let q=null;d.addEventListener('pointerdown',e=>{e.stopPropagation();try{d.setPointerCapture(e.pointerId)}catch(_){}q={x:e.clientX,sx:e.clientX,m:0,was:RAD.p!==RAD.t};if(RAD.p!==RAD.t)RAD.grab()});
  d.addEventListener('pointermove',e=>{if(!q)return;e.stopPropagation();const dx=e.clientX-q.x;q.x=e.clientX;q.m=Math.max(q.m,Math.abs(e.clientX-q.sx));if(q.m>4){if(!RAD.g)RAD.grab();RAD.move(dx/(RAD.S||130))}});
  const up=e=>{if(!q)return;e.stopPropagation();const u=q;q=null;if(u.m<=4&&!u.was){RAD.go(Math.max(0,Math.min(RL,Math.round(RAD.p+(W/2-e.clientX)/(RAD.S||130)))))}else RAD.free(4)};d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);
@@ -1823,7 +1849,7 @@ async function atlas(){
   const ph=a=>{const t=tex(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(a));return{t,w:1,h:1,bg:[.05,.043,.04]}};
   const dark=ph([222,216,207,255]);AT=dark.t;
   IM={portrait,live:{...dark,w:900,h:779,ph:1},ticket:{...ph([51,82,65,255]),ph:1},page:ph([0,0,0,0]),mef:dark,lech:dark,mish:dark,corp:{...dark,w:4,h:3}};
-  const get=async([k,u2,pm])=>{try{IM[k]=await loadImg('v3/'+u2,pm,SHOT<0);wake();if(k==='corp'&&LY.card){LY.card[6].h=Math.max(90,Math.min(LY.card[6].w/(IM.corp.w/IM.corp.h),H-108-LY.top-(H<620?458:488)*U));IM.m6=cardMap(IM.corp,LY.card[6],.56,.4);texts2()}if(k==='live'&&LY.card)IM.m1=cardMap(IM.live,LY.card[1],.585,.3)}catch(e){console.warn(e)}};
+  const get=async([k,u2,pm])=>{try{IM[k]=await loadImg('v3/'+u2,pm,SHOT<0);wake();if(k==='corp'&&LY.card){LY.card[6].h=Math.max(90,Math.min(LY.card[6].w/(IM.corp.w/IM.corp.h),H-126-LY.top-(H<620?458:488)*U));IM.m6=cardMap(IM.corp,LY.card[6],.56,.4);texts2()}if(k==='live'&&LY.card)IM.m1=cardMap(IM.live,LY.card[1],.585,.3)}catch(e){console.warn(e)}};
   const near=Promise.all([['live','live.jpg'],['ticket','ticket_top.jpg']].map(get)); // the next station: asked for now, in place on a quiet frame
   const rest=async()=>{
    const deep=(+Q.get('s')||0)>=4||Q.has('open'); // a link straight to the campaigns gets its logos first

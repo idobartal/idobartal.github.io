@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>עידו ברטל, נסיך מחול ומפוררת</title>
+<meta name="claude:search" content="Minimal Hebrew music press page for two singles, with a full-screen film frame per song, large title behind the figure, video, audio player, lyrics, credits and contact.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta property="og:title" content="עידו ברטל: נסיך מחול, מפוררת"><meta property="og:description" content="שני השירים הראשונים מתוך האלבום ״בדיוק בזמן״"><meta property="og:image" content="https://idobartal.github.io/press/img/yt-n.jpg">
+<style>
+@font-face{font-family:Heebo;src:url(f/heebo.woff2) format("woff2");font-weight:100 900;font-display:block}
+@font-face{font-family:Suez;src:url(f/suez.woff2) format("woff2");font-display:block}
+@font-face{font-family:Ido;src:url(f/ido.woff2) format("woff2");font-display:block}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;background:#161616}
+body{font:400 24px/1.5 Ido,Heebo,Arial,sans-serif;font-synthesis:none;color:#f2f0ec;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #fff;outline-offset:4px}
+nav{position:fixed;z-index:9;inset:0 0 auto;display:flex;align-items:center;gap:32px;padding:38px 58px;font-size:24px;color:var(--nc,var(--c));transition:color .5s,opacity .3s,visibility .3s}
+nav.off{opacity:0;visibility:hidden}
+nav .me{font-size:34px;margin-inline-end:auto}
+.btn{display:inline-block;background:var(--c);color:var(--on,#fff);font-size:24px;line-height:1;padding:9px 18px 11px;transition:background .5s,opacity .2s}
+.btn:hover{opacity:.85}
+.song{background:var(--bg);transition:background .5s}
+.hero{position:relative;height:100svh;min-height:480px;overflow:hidden;--sh:max(max(100svh,480px),100vw/var(--ar))}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--ox) var(--oy)}
+.hero h1{position:absolute;left:0;right:0;top:calc((max(100svh,480px) - var(--sh))*var(--oyn) + var(--sh)*var(--hy));transform:translateY(-78%);text-align:center;white-space:nowrap;color:var(--c);font-weight:400;font-size:var(--fs);line-height:1;padding-inline:var(--pl,0) var(--pr,0)}
+.song.front .f{display:none}.song.front h1{z-index:2}
+.hero:after{content:"";position:absolute;inset:auto 0 0;height:38%;background:linear-gradient(transparent,var(--bg))}
+.in{max-width:825px;margin:0 auto;padding:110px 0 150px}
+.vid{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;background:#000;cursor:pointer;overflow:hidden}
+.vid img,.vid iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.vid i{position:absolute;inset:0;margin:auto;width:74px;height:74px;border-radius:50%;background:var(--c)}
+.vid i:after{content:"";position:absolute;inset:0;margin:auto;translate:3px 0;width:22px;height:26px;background:var(--on,#fff);clip-path:polygon(0 0,100% 50%,0 100%)}
+.txt{margin:56px auto 0;max-width:640px;text-align:center;font-size:32px;line-height:1.35;text-wrap:balance}
+.pl{display:flex;align-items:center;gap:18px;margin:44px 0 0}
+.pl button{flex:none;width:46px;height:46px;border:0;border-radius:50%;background:var(--c);cursor:pointer;position:relative}
+.pl button:after{content:"";position:absolute;inset:0;margin:auto;translate:2px 0;width:13px;height:16px;background:var(--on,#fff);clip-path:polygon(0 0,100% 50%,0 100%)}
+.pl button.on:after{translate:0;clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
+.bar{flex:1;height:44px;position:relative;cursor:pointer;direction:ltr}
+.bar:before,.bar b{content:"";position:absolute;left:0;top:21px;height:2px;width:100%;background:#ffffff3d}
+.bar b{width:0;background:var(--c)}
+.pl span{font:400 14px Heebo;font-variant-numeric:tabular-nums;min-width:34px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 30px;margin-top:36px;font:400 23px/1.2 Suez,Ido}
+.row a{border-bottom:2px solid var(--c);padding:6px 0 3px}
+.more{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;margin:64px -70px 0}
+.more h3{font:400 42px/1.1 Suez,Ido;color:var(--c);margin-bottom:16px}
+.more p{white-space:pre-line;font-size:24px;line-height:1.45}
+.about{background:#161616;padding:130px 24px}
+.about div{max-width:825px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.about img{width:100%;display:block}
+.about h2{font:400 60px/1.1 Suez,Ido;margin-bottom:16px}
+footer{background:#161616;text-align:center;padding:20px 24px 150px;--c:#f2f0ec;--on:#161616}
+footer .ic{display:flex;justify-content:center;gap:12px;margin:34px 0 26px}
+footer .ic a{padding:12px}footer svg{width:22px;height:22px;fill:#f2f0ec;display:block}
+footer p{font:400 15px Heebo}
+@media(max-width:860px){.song.frontm .f{display:none}.song.frontm h1{z-index:2}
+nav{padding:16px 20px;gap:18px}nav .me{font-size:30px}nav .btn{font-size:22px}nav .l{display:none}
+.in{padding:70px 20px 110px}.hero h1{font-size:var(--fm);top:calc((max(100svh,480px) - var(--sh))*var(--oyn) + var(--sh)*var(--hm,var(--hy)));padding:0}
+.hero img{object-position:var(--om) var(--oy)}
+.more,.about div{grid-template-columns:1fr;gap:36px}.more{margin-inline:0}.more p{font-size:21px}.txt{font-size:28px}.row{gap:12px 0;justify-content:space-between;font-size:18px}.about{padding:80px 20px}.vid{width:calc(100% + 40px);margin-inline:-20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<nav><a class="me" href="#nasich">עידו ברטל</a><a class="l" href="#nasich">נסיך מחול</a><a class="l" href="#mefureret">מפוררת</a><a class="btn" id="listen" href="#">להאזנה</a></nav>
+<main id="m"></main>
+<section class="about"><div><img src="img/ido.jpg" alt="עידו ברטל"><section><h2>עידו ברטל</h2><p>זמר ויוצר. כותב, מלחין ומעבד את השירים שלו בעצמו, שירים אישיים על אהבה, פרידה ומה שנשאר אחריהן. מוכר גם מהמאש־אפים שלו ברשת.<br><br>אלבום הבכורה, ״בדיוק בזמן״, יוצא עכשיו, שיר אחר שיר.</p></section></div></section>
+<footer><a class="btn" href="mailto:idobartal@gmail.com">ליצירת קשר</a>
+<div class="ic"><a aria-label="אינסטגרם" href="https://www.instagram.com/idobartal"><svg viewBox="0 0 24 24"><path d="M7 1h10a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H7a6 6 0 0 1-6-6V7a6 6 0 0 1 6-6zm0 2.2A3.8 3.8 0 0 0 3.2 7v10A3.8 3.8 0 0 0 7 20.800h10a3.800 3.800 0 0 0 3.800-3.800V7A3.800 3.800 0 0 0 17 3.200zM12 6.300a5.700 5.700 0 1 1 0 11.400 5.700 5.700 0 0 1 0-11.400zm0 2.200a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM18 4.700a1.300 1.300 0 1 1 0 2.600 1.300 1.300 0 0 1 0-2.600z" fill-rule="evenodd"/></svg></a><a aria-label="טיקטוק" href="https://www.tiktok.com/@ido.bartal"><svg viewBox="0 0 24 24"><path d="M12.500 1h3.900c.3 2.900 2 4.700 4.800 4.900v3.900c-1.800 0-3.400-.5-4.800-1.500v7.200c0 9-11.700 9.600-13.300 2.200C1.900 12.300 6 8.600 11 9.400v4c-2.400-.7-4.300.6-3.900 2.800.6 3 5.400 2.500 5.400-1.100z"/></svg></a><a aria-label="יוטיוב" href="https://www.youtube.com/@idobartal"><svg viewBox="0 0 24 24"><path d="M4 4h16a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4zm5.600 4.200v7.600l6.600-3.800z" fill-rule="evenodd"/></svg></a></div>
+<p dir="ltr">idobartal@gmail.com</p></footer>
+<script>{
+const cr='מילים, לחן, שירה ועיבוד: עידו ברטל\nהפקה מוזיקלית: עידו ברטל ויהל דורון\nעריכה וגיטרות: יהל דורון\nמיקס ומאסטרינג: יהל דורון\nעיצוב עטיפה: עידו ברטל';
+const ch='ואולי עוד יהיה לי פה נחמד כאן לבד\nעוד אבנה פה ארמון גדול\nעם נסיך שעשוי מחול';
+// c color, on text on color, bg ground, ar image ratio, ox/oy crop, om crop on phone, hy title line (0-1 of image), fs/fm title size
+const songs=[{id:'nasich',k:'n',t:'נסיך מחול',yt:'ESBep1abF3k',sp:'1Lg4F17t9F5Fcpt6RaOtkM',d:'24.12.2026',
+x:'עברה כמעט שנה מהפרידה, והבית שאליו עברתי עדיין בארגזים. ואני מקווה שאצליח להתאושש.',
+ly:'הכל עוד ארוז בפינה של הבית\nלא פרקתי עדיין למרות שעברה כמעט שנה\nכבר לא מדמיין אותך לידי בספה\nכל יום את יותר רחוקה\n\n'+ch+'\n\n'+ch+'\n\nאמרו לי שיש לך איזה מישהו חדש\nנחמד ורגוע ממש\nואיך ששמחתי בשבילך\nרק אם אפשר לבקש בקשה\nתעברו למדינה חדשה\n\nשיהיה לכולנו פה נחמד כאן לבד\nעוד אבנה פה ארמון גדול\nעם נסיך שעשוי מחול\n\n'+ch,
+o:[{c:'#c8664f',on:'#fff',bg:'#0b1a19',ar:1.337,ox:'50%',oy:.42,om:'86%',hy:.56,hm:.17,fs:'12vw',fm:'19vw',pl:'32vw'},
+{c:'#e8c040',on:'#1a1408',bg:'#1b1410',nc:'#1a1408',front:1,ar:1.778,ox:'50%',oy:.1,om:'24%',hy:.86,hm:.8,fs:'16vw',fm:'19vw'},
+{c:'#d2744a',on:'#fff',bg:'#0a0f16',frontm:1,ar:1.778,ox:'50%',oy:.1,om:'24%',hy:.37,hm:.8,fs:'10.8vw',fm:'19vw',pr:'37vw'}]},
+{id:'mefureret',k:'m',t:'מפוררת',yt:'7kl_6jMBcWA',sp:'7LnzEMDhIwsJ0EfWWX3l00',d:'17.12.2026',
+x:'גבר עומד מול דלת סגורה ומתחנן לראות אותה פעם אחרונה, גם אם היא בוכה בגללו.',
+ly:'פתחי את הדלת אני רוצה לדבר איתך\nכי אם את הולכת אני רוצה לראות אותך שוב\nפתחי את הדלת אני מבטיח לסתום תפה\nלהביט בך בשקט פעם אחרונה זה חשוב, בשבילי זה חשוב\n\nמפוררת חצי כדור\nלתוך כוס שתייה לבנה\nרק אני יודע מה הולך לך בפנים\nתפתחי ילדה...\n\nפתחי את הדלת אני רוצה לדבר איתך\nכי אם את הולכת אני רוצה לראות אותך שוב\nפתחי את הדלת אני מתחנן בפנייך\nתני לי לראות את עינייך\nגם אם הן בוכות בגללי\nאני מצטער על זה\n\nמפוררת חצי כדור\nלתוך כוס שתייה לבנה\nרק אני יודע מה הולך לך בפנים\nתפתחי ילדה...',
+o:[{c:'#d9583a',on:'#fff',bg:'#17110a',ar:1.778,ox:'50%',oy:.5,om:'24%',hy:.475,hm:.505,frontm:1,fs:'21vw',fm:'26vw'},
+{c:'#e6bd3f',on:'#1a1408',bg:'#12100a',ar:1.778,ox:'50%',oy:.4,om:'48%',hy:.5,hm:.375,fs:'17vw',fm:'25vw'},
+{c:'#d8432a',on:'#fff',bg:'#1c1712',nc:'#1a1408',ar:1.778,ox:'50%',oy:.3,om:'58%',hy:.34,hm:.2,fs:'19vw',fm:'25vw'}]}];
+const $=(q,e=document)=>e.querySelector(q),pick=[2,0];
+$('#m').innerHTML=songs.map(s=>`<section class="song" id="${s.id}"><div class="hero"><img class="b" alt=""><h1>${s.t}</h1><img class="f" alt=""></div><div class="in">
+<a class="vid" href="https://youtu.be/${s.yt}" aria-label="לצפייה בקליפ ${s.t}"><img src="img/yt-${s.k}.jpg" alt=""><i></i></a>
+<p class="txt">${s.x}</p>
+<div class="pl"><button aria-label="ניגון ${s.t}"></button><div class="bar"><b></b></div><span>0:00</span><audio preload="none" src="files/${s.id}.mp3"></audio></div>
+<div class="row"><a href="https://open.spotify.com/track/${s.sp}">ספוטיפיי</a><a href="files/${s.id}.mp3" download="עידו ברטל - ${s.t}.mp3">הורדת השיר</a><a href="files/${s.id}-cover.jpg" download="עידו ברטל - ${s.t} - עטיפה.jpg">עטיפה</a><a href="files/${s.id}.pdf" download="עידו ברטל - ${s.t} - קומוניקט.pdf">קומוניקט</a></div>
+<div class="more"><div><h3>מילים</h3><p>${s.ly}</p></div><div><h3>קרדיטים</h3><p>${cr}\n\nיצא ב־${s.d}</p></div></div></div></section>`).join('');
+let cur=0;
+const put=i=>{const s=songs[i],o=s.o[pick[i]],e=$('#'+s.id),n=pick[i]+1;
+for(const [k,v] of Object.entries(o))e.style.setProperty('--'+k,k=='oy'?v*100+'%':v);for(const k of['pl','pr'])if(!o[k])e.style.removeProperty('--'+k);e.style.setProperty('--oyn',o.oy);e.classList.toggle('front',!!o.front);e.classList.toggle('frontm',!!o.frontm);
+$('.b',e).src=`img/${s.k}${n}.jpg`;$('.f',e).src=`img/${s.k}${n}f.webp`;if(i==cur)top_()};
+const nc=()=>{const o=songs[cur].o[pick[cur]],b=$('#'+songs[cur].id+' .hero').getBoundingClientRect().bottom;$('nav').classList.toggle('off',b<90);document.body.style.setProperty('--nc',o.nc&&b>innerHeight*.3?o.nc:o.c)};
+const top_=()=>{const s=songs[cur],o=s.o[pick[cur]],r=document.body.style;r.setProperty('--c',o.c);r.setProperty('--on',o.on);nc();$('#listen').href='https://open.spotify.com/track/'+s.sp;
+};
+songs.forEach((s,i)=>put(i));
+const sc=()=>{const c=$('#mefureret').getBoundingClientRect().top<innerHeight/2?1:0;if(c!=cur){cur=c;top_()}nc()};addEventListener('scroll',sc,{passive:true});sc();
+document.querySelectorAll('.vid').forEach(v=>v.onclick=e=>{if(/claude/.test(location.host)||location.protocol=='file:')return;e.preventDefault();const id=v.href.split('/').pop();v.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" allow="autoplay;fullscreen;encrypted-media" allowfullscreen title="קליפ"></iframe>`});
+const as=[...document.querySelectorAll('audio')];
+as.forEach(a=>{const p=a.parentNode,b=$('button',p),l=$('.bar',p);b.onclick=()=>{if(a.paused){as.forEach(z=>z!=a&&z.pause());a.play().catch(()=>{})}else a.pause()};
+a.onplay=a.onpause=()=>b.classList.toggle('on',!a.paused);a.ontimeupdate=()=>{$('b',l).style.width=(a.currentTime/a.duration*100||0)+'%';const t=a.currentTime|0;$('span',p).textContent=(t/60|0)+':'+String(t%60).padStart(2,'0')};
+l.onclick=e=>{const r=l.getBoundingClientRect();if(a.duration)a.currentTime=(e.clientX-r.left)/r.width*a.duration}});
+}</script></body></html>

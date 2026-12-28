@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#F4C21B">
+<script>/* seven palettes. the first visit gets the site's own colours (the ones in the launch film), every visit after it a different one, never the same twice in a row.
+   yellow, green, blue, red, pink, light pink, stations with colours of their own [ground, ink], the title over the bowl. ?c=1..7 shows one of them */
+var CLR=(function(){var T=[["F4C21B","17A36B","2B4BE0","E5341F","F59BBE","FFB6CE"],["F4C21B","17A36B","2B4BE0","E5341F","F59BBE","FFB6CE",{"2":["5B2BD6","FFB6CE"],"5":["19BDBD","10246B"],"6":["FF7A1F","3B1478"]},"3B1478"],["F2B53A","5A2A1B","D9501E","8F2412","F7DDB4","F9C46B",{"5":["6B7A2A","F7DDB4"]},"F7DDB4"],["D6FF3D","0B6BFF","15111F","5A12E6","FF7CC4","D6FF3D"],["BDE6F0","0C6570","1546D6","0B2F7A","FFC7A6","FF9472"],["F4D8C2","1D3B2E","2C1546","7E1030","F3A3B6","FFBE95"],["F5EBDA","DF2A1B","17141A","DF2A1B","F5EBDA","F5EBDA"]],n=0,s=null,q=+(/[?&]c=(\d)/.exec(location.search)||[])[1];
+try{s=localStorage.getItem('clr')}catch(e){}
+if(q>=1&&q<=T.length)n=q-1;else{if(s!==null&&+s>=0&&+s<T.length){var v=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;n=v==='back_forward'?+s:(+s+1+Math.floor(Math.random()*(T.length-1)))%T.length}
+try{localStorage.setItem('clr',n)}catch(e){}}
+var a=T[n],r={i:n,n:n>0,g:{},k:{}},st=document.documentElement.style;'YGBRPL'.split('').forEach(function(c,i){r[c]='#'+a[i];st.setProperty('--c'+c,r[c])});r.t=a[7]?'#'+a[7]:r.Y;
+for(var w in a[6]||{}){r.g[w]='#'+a[6][w][0];r.k[w]='#'+a[6][w][1];st.setProperty('--k'+w,r.k[w])}
+var m=document.querySelector('meta[name=theme-color]');if(m)m.content=r.Y;return r})();</script>
 <script>/* a fine colour fringe on every word that is drawn: a red one to one side, a cyan one to the other */
 {const T=CanvasRenderingContext2D.prototype,f=T.fillText;T.fillText=function(t,x,y,...m){const z=parseFloat((/([\d.]+)px/.exec(this.font)||[0,16])[1]);if(!this.noca&&z>9&&z<100){const F=this.fillStyle,a=this.globalAlpha,d=Math.max(.6,Math.min(1.35,z*.03));this.globalAlpha=a*.6;this.fillStyle='#ff0a3c';f.call(this,t,x-d,y,...m);this.fillStyle='#00e6ff';f.call(this,t,x+d,y,...m);this.fillStyle=F;this.globalAlpha=a}return f.call(this,t,x,y,...m)}}</script>
 <link rel="preload" as="image" href="radio/faces/fur.webp?3" fetchpriority="high">
@@ -149,7 +158,7 @@ html.noblur *{-webkit-backdrop-filter:none!important;backdrop-filter:none!import
 html.gl body.tkt #buy{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
 body.tkt #chev{bottom:calc(14px + env(safe-area-inset-bottom))}
 /* ---- the home: his face as a living material. the picture is cut into thin strips, each a tape of faces that the finger pulls ---- */
-#home{position:fixed;inset:0;z-index:30;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:#F4C21B;transition:visibility 0s}
+#home{position:fixed;inset:0;z-index:30;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:var(--cY,#F4C21B);transition:visibility 0s}
 #home.up{background:none}#home.off{visibility:hidden;pointer-events:none}#home.go{pointer-events:none}
 #home canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #home .sg{position:absolute;z-index:5;top:calc(14px + env(safe-area-inset-top));right:14px;font:34px/1 Ido;color:#141216;background:#fff;padding:3px 12px 11px;border-radius:9px;rotate:-4deg;pointer-events:none}
@@ -170,7 +179,7 @@ body.tkt #chev{bottom:calc(14px + env(safe-area-inset-bottom))}
 body{--fg:#F9BCD3}body[data-w="8"]{--fg:#141216}
 #buy{color:#fff}
 /* minimal */
-#home{--ink:#E5341F}#home .sg,#home .tk,#home .mn button,#home .o a,#home .x{background:none!important;color:var(--ink)!important;transition:color .5s,opacity .3s,visibility 0s}
+#home{--ink:var(--cR,#E5341F)}#home .sg,#home .tk,#home .mn button,#home .o a,#home .x{background:none!important;color:var(--ink)!important;transition:color .5s,opacity .3s,visibility 0s}
 #home .sg{rotate:-3deg;padding:0;font-size:38px;right:22px;top:calc(20px + env(safe-area-inset-top))}
 #home .tk{left:22px;top:calc(18px + env(safe-area-inset-top));padding:0;font-size:19px;min-height:44px}#home .x{left:12px}
 #home .mn,#home .o{top:calc(80px + env(safe-area-inset-top));bottom:auto;right:22px;left:auto;flex-direction:column;align-items:flex-start;gap:0;transform:none}
@@ -180,30 +189,30 @@ body{--fg:#F9BCD3}body[data-w="8"]{--fg:#141216}
 #sig,#tkt,#home .mn button,#home .o a{text-shadow:calc(var(--ca,1)*-.9px) 0 #ff0a3c99,calc(var(--ca,1)*.9px) 0 #00e6ff99}
 /* the radio */
 @media(max-height:620px){#home .mn{top:calc(60px + env(safe-area-inset-top))!important}#home .mn button{min-height:44px;font-size:25px!important}#home .mn button:nth-child(n+2){margin-top:-8px}}
-#ear{position:fixed;z-index:43;left:14px;bottom:calc(98px + env(safe-area-inset-bottom));width:48px;height:48px;padding:9px;border:0;background:none;color:var(--now,#E5341F);display:none;align-items:center;gap:6px;direction:ltr;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#ear{position:fixed;z-index:43;left:14px;bottom:calc(98px + env(safe-area-inset-bottom));width:48px;height:48px;padding:9px;border:0;background:none;color:var(--now,var(--cR,#E5341F));display:none;align-items:center;gap:6px;direction:ltr;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #ear svg{display:block;width:30px;height:30px;flex:none}#ear span{display:none;direction:rtl;font:400 27px/1 Ido;white-space:nowrap;rotate:-2deg}#ear.ask{width:auto}#ear.ask span{display:block}#ear .k{fill:currentColor}#ear .w,#ear .x{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}#ear .x,#ear.off .w{display:none}#ear.off .x{display:block}#ear .w{opacity:.35}#ear.sing .w{opacity:1;animation:sing .7s ease-in-out infinite alternate}@keyframes sing{to{opacity:.45}}
 html.gl body:is([data-w="2"],[data-w="3"],[data-w="4"],[data-w="5"]):not(.hm) #ear{display:flex}.mv #ear{opacity:.3}
 @media(max-height:620px){#ear{bottom:86px;height:34px;padding:3px 9px}#ear svg{width:26px;height:26px}#ear span{font-size:20px}}
 @media(prefers-reduced-motion:reduce){#ear.sing .w{animation:none}}
 #dial{position:fixed;z-index:42;left:0;right:0;bottom:0;width:100%;height:calc(88px + env(safe-area-inset-bottom));touch-action:none;cursor:ew-resize}
-#sig,#tkt{position:fixed;z-index:43;color:var(--now,#E5341F);transition:color .25s;-webkit-tap-highlight-color:transparent}
+#sig,#tkt{position:fixed;z-index:43;color:var(--now,var(--cR,#E5341F));transition:color .25s;-webkit-tap-highlight-color:transparent}
 #sig{background:none;border:0;padding:0;right:20px;top:calc(8px + env(safe-area-inset-top));min-height:48px;font:400 42px/1 Ido;rotate:-3deg;cursor:pointer}
 #tkt{left:10px;top:calc(8px + env(safe-area-inset-top));width:104px;height:104px;rotate:-11deg;text-decoration:none;text-shadow:none!important;filter:drop-shadow(0 1px 1px #0004) drop-shadow(0 5px 7px #0003);transition:transform .35s cubic-bezier(.3,1.9,.5,1);touch-action:manipulation}
-#tkt svg{display:block;width:100%;height:100%;overflow:visible}#tkt .a{fill:#fff}#tkt .b{fill:var(--now,#E5341F);transition:fill .25s}#tkt text{fill:var(--gnd,#F4C21B);transition:fill .25s;font-family:Kar,Asi,sans-serif;font-weight:700;text-anchor:middle}
+#tkt svg{display:block;width:100%;height:100%;overflow:visible}#tkt .a{fill:#fff}#tkt .b{fill:var(--now,var(--cR,#E5341F));transition:fill .25s}#tkt text{fill:var(--gnd,var(--cY,#F4C21B));transition:fill .25s;font-family:Kar,Asi,sans-serif;font-weight:700;text-anchor:middle}
 #tkt:active{transform:scale(.92) rotate(5deg)}.mv #tkt{transform:rotate(9deg) scale(1.05)}
 @media(max-height:620px){#tkt{width:68px;height:68px;left:8px;top:6px}}
 @media(prefers-reduced-motion:reduce){#tkt{transition:none}.mv #tkt{transform:none}}
 body:has(#home.one:not(.off)) #tkt{top:calc(60px + env(safe-area-inset-top))}
-html:not(.gl) #sig,html:not(.gl) #tkt,html:not(.gl) #dial,html.nogl #home{display:none!important}html.nogl body{--fg:#E5341F!important;background:#F4C21B!important;color:#E5341F}
+html:not(.gl) #sig,html:not(.gl) #tkt,html:not(.gl) #dial,html.nogl #home{display:none!important}html.nogl body{--fg:var(--cR,#E5341F)!important;background:var(--cY,#F4C21B)!important;color:var(--cR,#E5341F)}
 #tabs,#chev,#rowL,#rowR,#dots,#buy,#hint{display:none!important}
 #home .mn,#home .o{opacity:var(--o,1)}#home .x{top:calc(9px + env(safe-area-inset-top))!important}
-body[data-w="1"]{--fg:#F4C21B}body[data-w="2"]{--fg:#F59BBE}body[data-w="3"]{--fg:#E5341F}body[data-w="4"]{--fg:#FFB6CE}body[data-w="5"]{--fg:#F4C21B}body[data-w="6"]{--fg:#F59BBE}body[data-w="8"]{--fg:#E5341F}
+body[data-w="1"]{--fg:var(--k1,var(--cY,#F4C21B))}body[data-w="2"]{--fg:var(--k2,var(--cP,#F59BBE))}body[data-w="3"]{--fg:var(--k3,var(--cR,#E5341F))}body[data-w="4"]{--fg:var(--k4,var(--cL,#FFB6CE))}body[data-w="5"]{--fg:var(--k5,var(--cY,#F4C21B))}body[data-w="6"]{--fg:var(--k6,var(--cP,#F59BBE))}body[data-w="8"]{--fg:var(--k8,var(--cR,#E5341F))}
 </style>
 </head>
 <body data-w="0">
 <div id="home"><canvas aria-label="הפנים של עידו ברטל, אפשר למשוך"></canvas>
 <button type="button" class="x" aria-label="חזרה"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
-<nav class="mn" aria-label="תפריט"><button type="button" style="--i:0;background:#2B4BE0;color:#F59BBE">מוזיקה והופעות</button><button type="button" style="--i:1;background:#F59BBE;color:#E5341F">משחק ומסחרי</button><button type="button" style="--i:2;background:#17A36B;color:#F4C21B">דברו איתי</button></nav><div class="o"></div></div>
+<nav class="mn" aria-label="תפריט"><button type="button" style="--i:0;background:var(--cB,#2B4BE0);color:var(--cP,#F59BBE)">מוזיקה והופעות</button><button type="button" style="--i:1;background:var(--cP,#F59BBE);color:var(--cR,#E5341F)">משחק ומסחרי</button><button type="button" style="--i:2;background:var(--cG,#17A36B);color:var(--cY,#F4C21B)">דברו איתי</button></nav><div class="o"></div></div>
 <button type="button" id="sig" aria-label="עידו ברטל, לדף הבית">עידו ברטל</button><a id="tkt" href="https://grayclub.co.il/event/397/23118/" draggable="false" aria-label="כרטיסים להופעה בגריי תל אביב, 4.2"><svg viewBox="0 0 100 100" aria-hidden="true"><path class="a" d="M98.8 50.0L98.0 52.4L96.0 54.5L93.9 56.5L92.8 58.5L93.0 60.8L94.2 63.4L95.2 66.2L95.1 68.7L93.4 70.5L90.7 71.8L88.1 72.8L86.3 74.2L85.6 76.4L85.7 79.3L85.6 82.3L84.5 84.5L82.3 85.6L79.3 85.7L76.4 85.6L74.2 86.3L72.8 88.1L71.8 90.7L70.5 93.4L68.7 95.1L66.2 95.2L63.4 94.2L60.8 93.0L58.5 92.8L56.5 93.9L54.5 96.0L52.4 98.0L50.0 98.8L47.6 98.0L45.5 96.0L43.5 93.9L41.5 92.8L39.2 93.0L36.6 94.2L33.8 95.2L31.3 95.1L29.5 93.4L28.2 90.7L27.2 88.1L25.8 86.3L23.6 85.6L20.7 85.7L17.7 85.6L15.5 84.5L14.4 82.3L14.3 79.3L14.4 76.4L13.7 74.2L11.9 72.8L9.3 71.8L6.6 70.5L4.9 68.7L4.8 66.2L5.8 63.4L7.0 60.8L7.2 58.5L6.1 56.5L4.0 54.5L2.0 52.4L1.2 50.0L2.0 47.6L4.0 45.5L6.1 43.5L7.2 41.5L7.0 39.2L5.8 36.6L4.8 33.8L4.9 31.3L6.6 29.5L9.3 28.2L11.9 27.2L13.7 25.8L14.4 23.6L14.3 20.7L14.4 17.7L15.5 15.5L17.7 14.4L20.7 14.3L23.6 14.4L25.8 13.7L27.2 11.9L28.2 9.3L29.5 6.6L31.3 4.9L33.8 4.8L36.6 5.8L39.2 7.0L41.5 7.2L43.5 6.1L45.5 4.0L47.6 2.0L50.0 1.2L52.4 2.0L54.5 4.0L56.5 6.1L58.5 7.2L60.8 7.0L63.4 5.8L66.2 4.8L68.7 4.9L70.5 6.6L71.8 9.3L72.8 11.9L74.2 13.7L76.4 14.4L79.3 14.3L82.3 14.4L84.5 15.5L85.6 17.7L85.7 20.7L85.6 23.6L86.3 25.8L88.1 27.2L90.7 28.2L93.4 29.5L95.1 31.3L95.2 33.8L94.2 36.6L93.0 39.2L92.8 41.5L93.9 43.5L96.0 45.5L98.0 47.6Z"/><circle class="b" cx="50" cy="50" r="42"/><text x="50" y="43" font-size="31">גריי</text><text x="50" y="64" font-size="21.5">כרטיסים</text><text x="50" y="81" font-size="15" direction="ltr">4.2</text></svg></a><button type="button" id="ear" aria-label="להשמיע קטע מהשיר"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="k" d="M4 9.2h3.6L12.5 5v14l-4.900-4.200H4z"/><path class="w" d="M15.600 9a4.200 4.200 0 0 1 0 6M18.200 6.500a7.800 7.800 0 0 1 0 11"/><path class="x" d="M16 9.600l4.800 4.800M20.800 9.600L16 14.400"/></svg><span>לחצו לסאונד</span></button><canvas id="dial" role="slider" aria-label="סקאלה: גלישה בין התחנות"></canvas>
 <script>
 /* the home. it stands above the surface and works before the surface is up; the surface hands over its own jump with HOME.ready */
@@ -212,7 +221,7 @@ const HOME=(()=>{
  const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false});
  // photograph, the point between the eyes (x,y), the mouth (y), ground, ink
  // photograph, the middle of the head (x), does it reach the sides, ground, ink
- const P=[['fur',432,1,0,'#F4C21B','#E5341F'],['hood',447,1,0,'#2B4BE0','#F59BBE'],['cap',411,1,0,'#F59BBE','#E5341F'],['coat',397,1,0,'#17A36B','#F4C21B'],['shout',410,0,0,'#E5341F','#FFB6CE']],N=P.length;
+ const P=[['fur',432,1,0,CLR.Y,CLR.R],['hood',447,1,0,CLR.B,CLR.P],['cap',411,1,0,CLR.P,CLR.R],['coat',397,1,0,CLR.G,CLR.Y],['shout',410,0,0,CLR.R,CLR.L]],N=P.length;
  const TK='https://grayclub.co.il/event/397/23118/';
  const Z=[{f:4,w:['מוזיקה','והופעות'],a:[['לכרטיסים <small>גריי תל אביב · 4.2</small>',TK],['להאזנה',2],['להזמין הופעה',6]]},{f:0,go:8},
   {f:3,w:['דברו','איתי'],a:[['הופעות <small dir="ltr">*2033</small>','tel:*2033'],['משחק ומסחרי <small dir="ltr">03-9004500</small>','tel:+97239004500']]}];
@@ -894,7 +903,7 @@ const w6={seg:null,scroll:0};
 /* the bowl: everyone they have already played for, a ball each. drawn in 2d into the texture that used to hold the wall of names; the finger stirs them */
 const LOGO=new Image();LOGO.onload=()=>{LOGO.ok=true;BOWL.rest=0;BOWL.drawn=false;wake()};LOGO.src='radio/logos.webp';
 const BOWL={c:document.createElement('canvas'),b:[],box:null,rest:0,drawn:false,hot:false,acc:0,sz:'',
- COL:[['#F4C21B','#141216'],['#F59BBE','#141216'],['#E5341F','#ffffff'],['#17A36B','#ffffff'],['#ffffff','#141216']],
+ COL:[[CLR.Y,'#141216'],[CLR.P,'#141216'],[CLR.R,'#ffffff'],[CLR.G,'#ffffff'],['#ffffff','#141216']],
  lay(top,bot){const B=this,u=U,h=bot-top,cx=W/2;B.title=Math.min(43*u,h*.16);const bh=(h-B.title-10*u)*.77,bw=Math.min(W*.465,bh*1.2,250*Math.max(1,u));
   B.box={top,bot,h,cx,a:bw,rim:h-bh-4,bh};// everything is measured from the top of the region
   const area=1.5708*bw*bh*1.12;let s=0;const wt=[1.1,1,.96,1.1,1.04,1.16,1.12,1.04,.94,1.06,1.16,.96,.98,1.04,.96,1.1,.96];wt.forEach(w=>s+=w*w);
@@ -920,7 +929,7 @@ const BOWL={c:document.createElement('canvas'),b:[],box:null,rest:0,drawn:false,
   if(this.c.width!==w||this.c.height!==h){this.c.width=w;this.c.height=h}
   c.setTransform(ts,0,0,ts,0,0);c.clearRect(0,0,W,X.h);const u=U,{cx,a,rim,bh}=X,ry=a*.13;c.lineCap=c.lineJoin='round';c.textAlign='center';c.textBaseline='alphabetic';
   // his hand above it
-  c.direction='rtl';c.fillStyle='#F4C21B';c.font='400 '+this.title*1.12+'px Ido';c.fillText('איפה הופענו כבר',cx,this.title*.8+6*u);
+  c.direction='rtl';c.fillStyle=CLR.t;c.font='400 '+this.title*1.12+'px Ido';c.fillText('איפה הופענו כבר',cx,this.title*.8+6*u);
   // the back of the glass
   const shape=()=>{c.beginPath();c.moveTo(cx-a,rim);c.ellipse(cx,rim,a,bh,0,Math.PI,0,true);c.ellipse(cx,rim,a,ry,0,0,Math.PI,true);c.closePath()};
   shape();c.fillStyle='rgba(255,255,255,.13)';c.fill();
@@ -1054,7 +1063,7 @@ for(const k in LIGHTS2)LIGHTS2[k]=['#fbf9f5','#ffe6c4']; // the room has one lig
 if(Q.has('ls'))PAL.ls=+Q.get('ls');
 const GL3={base:hx(PAL.base),ink:hx(PAL.ink),acc:hx(PAL.acc)};for(const k in LIGHTS2)GL3[k]=LIGHTS2[k].map(hx);
 /* two grounds for the whole site, the same as the home's: blue for the music and the shows, pink for the campaigns */
-const INKP=hx('#FBC4D9'),WALL={},WCOL={0:'#F4C21B',1:'#17A36B',2:'#2B4BE0',3:'#F4C21B',4:'#E5341F',5:'#17A36B',6:'#2B4BE0',7:'#2B4BE0',8:'#F59BBE'},WINK={0:'#E5341F',1:'#F4C21B',2:'#F59BBE',3:'#E5341F',4:'#FFB6CE',5:'#F4C21B',6:'#F59BBE',7:'#F59BBE',8:'#E5341F'},WI3={};for(const k in WCOL){WALL[k]=hx(WCOL[k]);WI3[k]=hx(WINK[k])}const INKS=WINK;let INKC=PAL.ink;const ACCINK=PAL.base;
+const INKP=hx('#FBC4D9'),WALL={},WCOL=Object.assign({0:CLR.Y,1:CLR.G,2:CLR.B,3:CLR.Y,4:CLR.R,5:CLR.G,6:CLR.B,7:CLR.B,8:CLR.P},CLR.g),WINK=Object.assign({0:CLR.R,1:CLR.Y,2:CLR.P,3:CLR.R,4:CLR.L,5:CLR.Y,6:CLR.P,7:CLR.P,8:CLR.R},CLR.k),WI3={};for(const k in WCOL){WALL[k]=hx(WCOL[k]);WI3[k]=hx(WINK[k])}const INKS=WINK;let INKC=PAL.ink;const ACCINK=PAL.base;
 {const st=document.documentElement.style;st.setProperty('--base',PAL.base);st.setProperty('--fg',PAL.ink);st.setProperty('--gl',PAL.gl);st.setProperty('--gb',PAL.gb);st.setProperty('--bb',PAL.bb);st.setProperty('--bf',PAL.bf);
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=PAL.base}
 /* type scale (px at a 393 wide phone): the name, a station's title, an action, a line of detail */
@@ -1441,7 +1450,7 @@ const RAD=window.RAD={p:0,v:0,t:0,g:false,lt:0,c:null,key:'',ready:false,
   c.setTransform(r,0,0,r,0,0);c.fillStyle=g0;c.fillRect(0,0,W,h);c.fillStyle=k0;c.textAlign='center';c.direction='rtl';const S=this.S=Math.min(150,W*.34),n=10,y=45;
   for(let i=Math.floor((this.p-W/2/S)*n)-1;i<=(this.p+W/2/S)*n+1;i++){const b=((i%n)+n)%n===0,s=i/n;if(s<-.75||s>RL+.75)continue;const x=W/2-(s-this.p)*S,l=b?34:((i%5)===0?21:14),e=Math.min(1,(W/2-Math.abs(x-W/2))/40);c.globalAlpha=Math.max(0,e)*(b?1:.55);c.fillRect(x-(b?2.25:1.1),y-l,b?4.5:2.2,l);
    if(b&&RNM[s]){const on=Math.max(0,1-Math.abs(s-this.p)*2);c.globalAlpha=Math.max(0,e)*(.55+.45*on);c.font='700 '+((W<380?19:21)+5*on)+'px Kar';c.fillText(RNM[s],x,y+27+2*on)}}
-  c.globalAlpha=1;const jx=RM?0:Math.sin(performance.now()*.09)*Math.min(2,Math.abs(this.v)*.8);c.fillStyle='#fff';c.fillRect(W/2-2+jx,4,4,y);c.beginPath();c.arc(W/2+jx,8,8,0,7);c.fill()}};
+  c.globalAlpha=1;const jx=RM?0:Math.sin(performance.now()*.09)*Math.min(2,Math.abs(this.v)*.8);c.fillStyle=CLR.n&&(m=>.3*(m>>16)+.59*(m>>8&255)+.11*(m&255)>214)(parseInt(g0.slice(1),16))?k0:'#fff';c.fillRect(W/2-2+jx,4,4,y);c.beginPath();c.arc(W/2+jx,8,8,0,7);c.fill()}};
 {const d=document.getElementById('dial');let q=null;d.addEventListener('pointerdown',e=>{e.stopPropagation();try{d.setPointerCapture(e.pointerId)}catch(_){}q={x:e.clientX,sx:e.clientX,m:0,was:RAD.p!==RAD.t};if(RAD.p!==RAD.t)RAD.grab()});
  d.addEventListener('pointermove',e=>{if(!q)return;e.stopPropagation();const dx=e.clientX-q.x;q.x=e.clientX;q.m=Math.max(q.m,Math.abs(e.clientX-q.sx));if(q.m>4){if(!RAD.g)RAD.grab();RAD.move(dx/(RAD.S||130))}});
  const up=e=>{if(!q)return;e.stopPropagation();const u=q;q=null;if(u.m<=4&&!u.was){RAD.go(Math.max(0,Math.min(RL,Math.round(RAD.p+(W/2-e.clientX)/(RAD.S||130)))))}else RAD.free(4)};d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up);

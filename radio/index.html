@@ -7,7 +7,7 @@
 <base href="../"><meta name="robots" content="noindex">
 <script>/* a fine colour fringe on every word that is drawn: a red one to one side, a cyan one to the other */
 {const T=CanvasRenderingContext2D.prototype,f=T.fillText;T.fillText=function(t,x,y,...m){const z=parseFloat((/([\d.]+)px/.exec(this.font)||[0,16])[1]);if(!this.noca&&z>9&&z<100){const F=this.fillStyle,a=this.globalAlpha,d=Math.max(.6,Math.min(1.35,z*.03));this.globalAlpha=a*.6;this.fillStyle='#ff0a3c';f.call(this,t,x-d,y,...m);this.fillStyle='#00e6ff';f.call(this,t,x+d,y,...m);this.fillStyle=F;this.globalAlpha=a}return f.call(this,t,x,y,...m)}}</script>
-<link rel="preload" as="image" href="radio/faces/fur.webp" fetchpriority="high">
+<link rel="preload" as="image" href="radio/faces/fur.webp?2" fetchpriority="high">
 <title>עידו ברטל</title>
 <meta name="description" content="עידו ברטל: כרטיסים למופע בגריי תל אביב 4.2, שירים, הזמנת מופע, משחק ומסחרי.">
 <meta property="og:type" content="website"><meta property="og:title" content="עידו ברטל">
@@ -213,7 +213,7 @@ const HOME=(()=>{
  const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false});
  // photograph, the point between the eyes (x,y), the mouth (y), ground, ink
  // photograph, the middle of the head (x), does it reach the sides, ground, ink
- const P=[['fur',435,1,0,'#F4C21B','#E5341F'],['hood',449,1,0,'#2B4BE0','#F59BBE'],['cap',412,1,0,'#F59BBE','#E5341F'],['coat',393,1,0,'#17A36B','#F4C21B'],['shout',410,0,0,'#E5341F','#FFB6CE'],['sing',371,1,0,'#2B4BE0','#F59BBE'],['mic',486,1,0,'#F4C21B','#E5341F'],['shades',471,0,0,'#F59BBE','#E5341F']],N=P.length;
+ const P=[['fur',432,1,0,'#F4C21B','#E5341F'],['hood',447,1,0,'#2B4BE0','#F59BBE'],['cap',411,1,0,'#F59BBE','#E5341F'],['coat',397,1,0,'#17A36B','#F4C21B'],['shout',410,0,0,'#E5341F','#FFB6CE']],N=P.length;
  const TK='https://grayclub.co.il/event/397/23118/';
  const Z=[{f:5,w:['מוזיקה','והופעות'],a:[['לכרטיסים <small>גריי תל אביב · 4.2</small>',TK],['להאזנה',2],['להזמין הופעה',6]]},{f:7,go:8},
   {f:3,w:['דברו','איתי'],a:[['הופעות <small dir="ltr">*2033</small>','tel:*2033'],['משחק ומסחרי <small dir="ltr">03-9004500</small>','tel:+97239004500']]}];
@@ -242,15 +242,15 @@ void main(){float fy=u.y*${NS}.,i0=min(floor(fy),${NS-1}.),fr=fy-i0;int i=int(i0
   prog=gl.createProgram();gl.attachShader(prog,mk(gl.VERTEX_SHADER,VS));gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(prog,0,'a');const l=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
   for(const k of['F','T','S','Z','L','X','G','I','K','M','B'])U[k]=gl.getUniformLocation(prog,k);gl.uniform1i(U.F,0);gl.uniform1i(U.T,1);gl.uniform3fv(U.G,P.flatMap(q=>hx(q[4])));gl.uniform3f(U.I,1,1,1);gl.uniform1f(U.K,-1)}
- const im=P.map((q,n)=>{const i=new Image();i.decoding='async';i.onload=()=>{q.ok=true;q.dirty=true;wake()};i.src='radio/faces/'+q[0]+'.webp';return i});
+ const im=P.map((q,n)=>{const i=new Image();i.decoding='async';i.onload=()=>{q.ok=true;q.dirty=true;wake()};i.src='radio/faces/'+q[0]+'.webp?2';return i});
  const c2=document.createElement('canvas'),g=c2.getContext('2d',{willReadFrequently:false});
  function arr(unit,w,h,n){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,1,gl.RGBA8,w,h,n);for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D_ARRAY,a,b);return t}
  let FW=0,FH=0,TW=0,TH=0;
  function lay(){const w=H.clientWidth,h=H.clientHeight;if(!w||w===W&&h===HH)return;W=w;HH=h;D=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*D);cv.height=Math.round(HH*D);gl.viewport(0,0,cv.width,cv.height);
   const s=Math.min(D,1100/W,1500/HH);FW=Math.round(W*(1+2*MX)*s);TW=Math.round(W*s);TH=Math.round(HH*s);FH=Math.round(HH*(1+MY)*s);if(FT){gl.deleteTexture(FT);gl.deleteTexture(TT)}FT=arr(0,FW,FH,N);TT=arr(1,TW,TH,2);P.forEach(q=>q.dirty=q.ok);if(zone>=0)word();wake()}
  function up(unit,n,w,h){gl.activeTexture(gl.TEXTURE0+unit);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,n,w,h,1,gl.RGBA,gl.UNSIGNED_BYTE,c2)}
- function face(n){const q=P[n];q.dirty=false;c2.width=FW;c2.height=FH;const s=TH/HH,i=im[n],w=i.naturalWidth,h=i.naturalHeight,B=HH-89,wide=W>HH*.8;const top=B*(HH<620?.66:.67);let k=top/h;if(!wide&&q[2])k=Math.max(k,W*1.02/w);k=Math.min(k,W*1.45/w);const pw=w*k;let x=W*.5-q[1]*k;if(!wide&&pw>W)x=Math.min(0,Math.max(W-pw,x));else if(!wide)x=Math.max(0,Math.min(W-pw,x));
-  const e=k/.62*s,X=((x/W-.5)/.62+.5+MX)*W*s,Y=(1+MY)*HH*s-Math.min(h*k,top)/.62*s;g.imageSmoothingQuality='high';g.drawImage(i,X,Y,w*e,h*e);if(wide&&q[2]){g.globalCompositeOperation='destination-out';for(const m of[0,1]){const G=g.createLinearGradient(m?X+w*e:X,0,m?X+w*e*.86:X+w*e*.14,0);G.addColorStop(0,'#000');G.addColorStop(1,'#0000');g.fillStyle=G;g.fillRect(m?X+w*e*.86:X,0,w*e*.14+2,FH)}g.globalCompositeOperation='source-over'}up(0,n,FW,FH)}
+ function face(n){const q=P[n];q.dirty=false;c2.width=FW;c2.height=FH;const s=TH/HH,i=im[n],w=i.naturalWidth,h=i.naturalHeight,B=HH-89,wide=W>HH*.8;const top=B*(wide?.76:HH<620?.66:.67);let k=top/h;if(!wide&&q[2])k=Math.max(k,W*1.02/w);k=Math.min(k,W*1.45/w);const pw=w*k;let x=W*.5-q[1]*k;if(!wide&&pw>W)x=Math.min(0,Math.max(W-pw,x));else if(!wide)x=Math.max(0,Math.min(W-pw,x));
+  const e=k/.62*s,X=((x/W-.5)/.62+.5+MX)*W*s,Y=(1+MY)*HH*s-Math.min(h*k,top)/.62*s;g.imageSmoothingQuality='high';if(wide){/* a wide page: a plain stripe of the second colour, and the photograph is cut exactly where the stripe is */const m=q[2]?1:w*e*.1;g.fillStyle=q[5];g.fillRect(X+m*(q[2]?1:-1),0,w*e-2*m*(q[2]?1:-1),FH)}g.drawImage(i,X,Y,w*e,h*e);up(0,n,FW,FH)}
  function word(){const q=Z[zone];if(!q.w)return;const s=TH/HH,m=Math.min(W*.92,HH*.8);
   q.w.forEach((t,n)=>{c2.width=TW;c2.height=TH;g.fillStyle='#fff';g.textAlign='center';g.direction='rtl';g.font='700 100px Kar';const k=m/g.measureText(t).width,hh=Math.min(HH*(HH<620?.125:.17),72*k*1.2),y=n?HH-O.offsetHeight-44:Math.max(78,HH*.105)+hh;
    g.save();g.translate(W/2*s,y*s);g.scale(k*s,hh/72*s);g.fillText(t,0,0);g.restore();up(1,n,TW,TH)})}

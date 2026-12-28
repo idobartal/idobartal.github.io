@@ -910,11 +910,11 @@ const BOWL={c:document.createElement('canvas'),b:[],box:null,rest:0,drawn:false,
   const area=1.5708*bw*bh*1.12;let s=0;const wt=[1.1,1,.96,1.1,1.04,1.16,1.12,1.04,.94,1.06,1.16,.96,.98,1.04,.96,1.1,.96];wt.forEach(w=>s+=w*w);
   const EQ=[2,3,4,3,3,2],X=B.box,re=Math.min((X.a-6*u)/6-1.5*u,X.bh/9.4),r0=BM===1?Math.sqrt(X.a*2*X.bh*.61/(Math.PI*s)):Math.sqrt(area*.7/(Math.PI*s));const at=[];EQ.forEach((n,c)=>{for(let k=0;k<n;k++)at.push([c,k])});at.sort((p,q)=>p[1]-q[1]);B.b=COMPANIES.map((n,i)=>{const o=B.b[i]||{};o.n=n;o.r=BM===2?re:r0*wt[i];if(BM===2){o.c=at[i*5%17][0];o.q=at[i*5%17][1]}o.i=i;o.k=[i===9?'#141216':i===15?'#10243f':'#ffffff',i===9||i===15?'#ffffff':'#141216'];o.t=((i*37)%17/17-.5)*.5;return o});B.drop();
   if(SHOT===6||cur===6)for(let i=0;i<700;i++)B.step(1/90);B.drawn=false},
- drop(){const X=this.box;this.b.forEach((o,i)=>{o.x=X.cx+(((i*.618)%1)-.5)*X.a*1.1;o.y=-o.r*(1+i*1.25);o.vx=0;o.vy=0;o.a=o.t+(i%2?1:-1)*1.2;o.w=0;if(BM===2){o.x=X.cx+(o.c-2.5)*(X.a/3-U);o.y=-o.r*(1+o.q*2.4+o.c*.8)}});this.rest=0},
+ drop(){const X=this.box;this.b.forEach((o,i)=>{o.x=X.cx+(((i*.618)%1)-.5)*X.a*1.1;o.y=-o.r*(1+i*1.25);o.vx=0;o.vy=0;o.a=o.t+(i%2?1:-1)*1.2;o.w=0;this.tm=0;if(BM===2){o.x=X.cx+(o.c-2.5)*(X.a/3-U);o.y=-o.r*(1+o.q*2.4+o.c*.8)}});this.rest=0},
  step(q){const X=this.box,F=this.f;let mv=0;
   this.tm=(this.tm||0)+q;
   for(const o of this.b){if(BM===2){ // a column of the meter: the higher a ball stands the further it is thrown
-    const t=this.tm*2.05,b=t-Math.floor(t),z=Math.max(0,Math.sin((t+o.c*.37)*1.9)*.6+Math.sin(t*.73+o.c*2.1)*.5),e=Math.exp(-b*3.2)*(.35+z),hx=X.cx+(o.c-2.5)*(X.a/3-U),hy=X.fl-o.r-o.q*(o.r*2+1.5*U+(RM?0:e*o.r*.46));o.vx+=((hx-o.x)*130-o.vx*13)*q;o.vy+=((hy-o.y)*190-o.vy*15)*q}else o.vy+=1500*U*q;const d=Math.exp(-q*.9);o.vx*=d;o.vy*=d;
+    const t=this.tm*2.05,b=t-Math.floor(t),z=Math.max(0,Math.sin((t+o.c*.37)*1.9)*.6+Math.sin(t*.73+o.c*2.1)*.5),e=Math.exp(-b*3.2)*(.35+z),hx=X.cx+(o.c-2.5)*(X.a/3-U),hy=X.fl-o.r-o.q*(o.r*2+1.5*U+(RM?0:e*o.r*.46));o.vx+=((hx-o.x)*130-o.vx*13)*q;o.vy+=((hy-o.y)*(this.tm>1.6?1100:190)-o.vy*(this.tm>1.6?44:15))*q}else o.vy+=1500*U*q;const d=Math.exp(-q*.9);o.vx*=d;o.vy*=d;
    if(F){const dx=o.x-F.x,dy=o.y-F.y,l=Math.hypot(dx,dy)||1,R=o.r+26*U;if(l<R){const p=(R-l);o.x+=dx/l*p*.5;o.y+=dy/l*p*.5;o.vx+=dx/l*p*14+F.vx*.25;o.vy+=dy/l*p*14+F.vy*.25}}
    const m=Math.hypot(o.vx,o.vy),M=900*U;if(m>M){o.vx*=M/m;o.vy*=M/m}o.px=o.x;o.py=o.y;o.x+=o.vx*q;o.y+=o.vy*q}
   for(let k=0;k<5;k++){if(BM!==2||F)for(let i=0;i<this.b.length;i++){const o=this.b[i];for(let j=i+1;j<this.b.length;j++){const e=this.b[j],dx=e.x-o.x,dy=e.y-o.y,R=o.r+e.r+1,l=Math.hypot(dx,dy);if(l<R&&l>0){const p=(R-l)/l*.5;o.x-=dx*p;o.y-=dy*p;e.x+=dx*p;e.y+=dy*p}}}

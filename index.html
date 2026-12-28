@@ -1394,16 +1394,21 @@ function land(){T.on=false;if(T.target===1&&T.to>=0)setWorld(T.to);T.p=0;T.v=0;T
 /* the home is not a station of the surface: going to it closes the strips, leaving it opens them on a station that is already there */
 /* ---- the radio. the whole site is one scale: every station has its place on it, and between two stations there is only noise. p is where the needle stands */
 const RST=[0,1,2,3,4,5,6,8],RNM=['עידו','ההופעה 4.2','נסיך מחול','מפוררת','לך לישון','משתגע','הזמנות','משחק ומסחרי'],RL=RST.length-1;
-/* ---- what it sounds like: every mark is a click of an old safe's dial, a station is its bolt falling, and a song's page plays a few seconds of the song.
+/* ---- what it sounds like: between two stations an old transistor radio is searching, the marks tick quietly under it, and a song's page plays a few seconds of the song.
    it goes through the audio context, so the phone's silent switch silences it; a browser only lets it start after the first touch */
-const EAR=window.EAR={x:null,b:{},on:true,at:null,last:0,mark:null,lock:true,cur:null,n:0,F:{2:'nas',3:'mef',4:'lech',5:'mish'},
+const EAR=window.EAR={x:null,b:{},on:true,at:null,last:0,mark:null,lock:true,cur:null,n:0,am:null,sp:0,st:0,sv:0,ht:0,F:{2:'nas',3:'mef',4:'lech',5:'mish'},
  load(k,f){return this.b[k]||(this.b[k]=fetch('radio/snd/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((y,n)=>this.x.decodeAudioData(a,y,n))).catch(()=>{delete this.b[k];return null}))},
- wake(){if(!this.x){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.x=new A();this.x.onstatechange=()=>{this.face();if(this.x.state==='running')this.arrive()};this.out=this.x.createGain();this.out.connect(this.x.destination);this.load('d','dial.wav').then(b=>this.dial=b)}
+ wake(){if(!this.x){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.x=new A();this.x.onstatechange=()=>{this.face();if(this.x.state==='running')this.arrive()};this.out=this.x.createGain();this.out.connect(this.x.destination);this.load('d','tick.wav').then(b=>this.dial=b);this.load('am','am.mp3').then(b=>b&&this.bed(b))}
   if(this.x.state!=='running'&&!document.hidden){const p=this.x.resume();if(p)p.catch(()=>{})}else this.face()},
- hit(i,g,r){const x=this.x;if(!this.on||!x||x.state!=='running'||!this.dial)return;const s=x.createBufferSource(),v=x.createGain(),big=i===8;s.buffer=this.dial;s.playbackRate.value=r;v.gain.value=g*.3;s.connect(v);v.connect(this.out);s.start(0,big?.8:i*.1+.0002,big?.36:.098)},
- turn(p,g){const m=Math.floor(p*10+.5),t=performance.now();if(this.mark===null){this.mark=m;return}
-  if(m!==this.mark){const five=m%5===0;this.mark=m;if(t-this.last>24){this.last=t;this.n=(this.n+1+(Math.random()*6|0))%8;this.hit(this.n,(five?.5:.34)*(.85+Math.random()*.3),(five?.74:.86)*(.97+Math.random()*.06))}}
-  const near=!g&&Math.abs(p-RAD.t)<.03&&Math.abs(RAD.v)<.9;if(near&&!this.lock){this.lock=true;this.hit(8,.62,.86);this.arrive()}else if(!near&&this.lock&&Math.abs(p-RAD.t)>.12||g&&Math.abs(p-Math.round(p))>.05){this.lock=false;this.hush(.22)}},
+ bed(b){const x=this.x,s=x.createBufferSource(),h=x.createBiquadFilter(),l=x.createBiquadFilter(),v=x.createGain();s.buffer=b;s.loop=true;s.loopStart=.15;s.loopEnd=3.75;h.type='highpass';h.frequency.value=380;h.Q.value=.8;l.type='lowpass';l.frequency.value=2700;l.Q.value=.9;v.gain.value=0;s.connect(h);h.connect(l);l.connect(v);v.connect(this.out);s.start(0,.15+Math.random()*3.6);this.am={s,v}},
+ air(a,k){if(this.am)this.am.v.gain.setTargetAtTime(this.on&&PL.i<0?a*.22:0,this.x.currentTime,k||.05)},
+ search(p){const t=performance.now(),dt=Math.max(.004,(t-this.st)/1000),v=dt>.3?0:Math.abs(p-this.sp)/dt;this.st=t;this.sp=p;this.sv+=(v-this.sv)*.25;if(!this.am||this.x.state!=='running')return;
+  const q=Math.min(1,this.sv/1.6),d=Math.min(1,Math.max(0,(Math.abs(p-Math.round(p))*2-.02)/.28)),a=d*d*(3-2*d)*(.62+.38*q);this.air(a);this.am.s.playbackRate.setTargetAtTime(.86+.3*q,this.x.currentTime,.12);
+  clearTimeout(this.ht);this.ht=setTimeout(()=>{if(!RAD.g||Math.abs(RAD.p-Math.round(RAD.p))<.03)this.air(0,.06);else{this.air(a*.7);this.ht=setTimeout(()=>this.air(0,.4),5000)}},130)}, // a finger resting between two stations still hears them
+ hit(i){const x=this.x;if(!this.on||!x||x.state!=='running'||!this.dial)return;const s=x.createBufferSource(),v=x.createGain(),f=x.createBiquadFilter(),end=i===8;s.buffer=this.dial;s.playbackRate.value=(end?.62:.9)*(.97+Math.random()*.06);f.type='lowpass';f.frequency.value=3000;v.gain.value=(end?.051:.03)*(.8+Math.random()*.4);s.connect(f);f.connect(v);v.connect(this.out);s.start(0,(i%8)*.09,.09)},
+ turn(p,g){this.search(p);const m=Math.floor(p*10+.5),t=performance.now();if(this.mark===null){this.mark=m;return}
+  if(m!==this.mark){this.mark=m;if(t-this.last>24){this.last=t;this.n=(this.n+1+(Math.random()*6|0))%8;this.hit(this.n)}}
+  const near=!g&&Math.abs(p-RAD.t)<.03&&Math.abs(RAD.v)<.9;if(near&&!this.lock){this.lock=true;this.hit(8);this.arrive()}else if(!near&&this.lock&&Math.abs(p-RAD.t)>.12||g&&Math.abs(p-Math.round(p))>.05){this.lock=false;this.hush(.22)}},
  arrive(){const w=RST[Math.round(RAD.p)],k=this.F[w];clearTimeout(this.tm);if(!k||!this.on||!this.x||RAD.g||PL.i>=0||this.at===w)return;
   this.load(k,k+'.mp3');this.tm=setTimeout(()=>this.load(k,k+'.mp3').then(b=>{if(!b||!this.on||!this.lock||RAD.g||RST[Math.round(RAD.p)]!==w||PL.i>=0||document.hidden||this.x.state!=='running'||this.at===w)return;
    this.hush(.1);this.at=w;const x=this.x,s=x.createBufferSource(),f=x.createBiquadFilter(),h=x.createBiquadFilter(),v=x.createGain(),t=x.currentTime;s.buffer=b;f.type='lowpass';h.type='highpass'; // it comes in the way a station is found: thin first, then whole

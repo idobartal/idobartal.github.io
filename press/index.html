@@ -85,7 +85,7 @@ $('#m').innerHTML=songs.map(s=>`<section class="song" id="${s.id}"><div class="h
 <a class="vid" href="https://youtu.be/${s.yt}" aria-label="לצפייה בקליפ ${s.t}"><img src="img/yt-${s.k}.jpg" alt=""><i></i></a>
 <p class="txt">${s.x}</p>
 <div class="pl"><button aria-label="ניגון ${s.t}"></button><div class="bar"><b></b></div><span>0:00</span><audio preload="none" src="files/${s.id}.mp3"></audio></div>
-<div class="row"><a href="https://open.spotify.com/track/${s.sp}">ספוטיפיי</a><a href="files/${s.id}.mp3" download="עידו ברטל - ${s.t}.mp3">הורדת השיר</a><a href="files/${s.id}-cover.jpg" download="עידו ברטל - ${s.t} - עטיפה.jpg">עטיפה</a><a href="files/${s.id}.pdf" download="עידו ברטל - ${s.t} - קומוניקט.pdf">קומוניקט</a></div>
+<div class="row"><a href="https://open.spotify.com/track/${s.sp}">ספוטיפיי</a><a href="files/${s.id}.mp3" download="עידו ברטל - ${s.t}.mp3">הורדה MP3</a><a href="files/${s.id}.wav" download="עידו ברטל - ${s.t}.wav">הורדה WAV</a><a href="files/${s.id}-cover.jpg" download="עידו ברטל - ${s.t} - עטיפה.jpg">עטיפה</a><a href="files/${s.id}.pdf" download="עידו ברטל - ${s.t} - קומוניקט.pdf">קומוניקט</a></div>
 <div class="more"><div><h3>מילים</h3><p>${s.ly}</p></div><div><h3>קרדיטים</h3><p>${cr}\n\nיצא ב־${s.d}</p></div></div></div></section>`).join('');
 let cur=0;
 const put=i=>{const s=songs[i],o=s.o[pick[i]],e=$('#'+s.id),n=pick[i]+1;

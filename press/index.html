@@ -79,6 +79,8 @@ o:[{c:'#d9583a',on:'#fff',bg:'#17110a',ar:1.778,ox:'50%',oy:.5,om:'24%',hy:.475,
 {c:'#e6bd3f',on:'#1a1408',bg:'#12100a',ar:1.778,ox:'50%',oy:.4,om:'48%',hy:.5,hm:.375,fs:'17vw',fm:'25vw'},
 {c:'#d8432a',on:'#fff',bg:'#1c1712',nc:'#1a1408',ar:1.778,ox:'50%',oy:.3,om:'58%',hy:.34,hm:.2,fs:'19vw',fm:'25vw'}]}];
 const $=(q,e=document)=>e.querySelector(q),pick=[2,0];
+const only=new URLSearchParams(location.search).get('s'),oi=songs.findIndex(s=>s.id==only);
+if(oi>=0){pick.splice(0,pick.length,pick[oi]);songs.splice(0,songs.length,songs[oi]);document.querySelectorAll('nav .l').forEach(l=>{if(l.getAttribute('href')!='#'+only)l.remove()});$('nav .me').href='#'+only;document.title='עידו ברטל, '+songs[0].t}
 $('#m').innerHTML=songs.map(s=>`<section class="song" id="${s.id}"><div class="hero"><img class="b" alt=""><h1>${s.t}</h1><img class="f" alt=""></div><div class="in">
 <a class="vid" href="https://youtu.be/${s.yt}" aria-label="לצפייה בקליפ ${s.t}"><img src="img/yt-${s.k}.jpg" alt=""><i></i></a>
 <p class="txt">${s.x}</p>
@@ -93,7 +95,7 @@ const nc=()=>{const o=songs[cur].o[pick[cur]],b=$('#'+songs[cur].id+' .hero').ge
 const top_=()=>{const s=songs[cur],o=s.o[pick[cur]],r=document.body.style;r.setProperty('--c',o.c);r.setProperty('--on',o.on);nc();$('#listen').href='https://open.spotify.com/track/'+s.sp;
 };
 songs.forEach((s,i)=>put(i));
-const sc=()=>{const c=$('#mefureret').getBoundingClientRect().top<innerHeight/2?1:0;if(c!=cur){cur=c;top_()}nc()};addEventListener('scroll',sc,{passive:true});sc();
+const sc=()=>{const m2=$('#mefureret'),c=songs.length>1&&m2&&m2.getBoundingClientRect().top<innerHeight/2?1:0;if(c!=cur){cur=c;top_()}nc()};addEventListener('scroll',sc,{passive:true});sc();
 document.querySelectorAll('.vid').forEach(v=>v.onclick=e=>{if(/claude/.test(location.host)||location.protocol=='file:')return;e.preventDefault();const id=v.href.split('/').pop();v.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" allow="autoplay;fullscreen;encrypted-media" allowfullscreen title="קליפ"></iframe>`});
 const as=[...document.querySelectorAll('audio')];
 as.forEach(a=>{const p=a.parentNode,b=$('button',p),l=$('.bar',p);b.onclick=()=>{if(a.paused){as.forEach(z=>z!=a&&z.pause());a.play().catch(()=>{})}else a.pause()};

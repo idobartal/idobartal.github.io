@@ -191,7 +191,7 @@ body{--fg:#F9BCD3}body[data-w="8"]{--fg:#141216}
 @media(max-height:620px){#home .mn{top:calc(60px + env(safe-area-inset-top))!important}#home .mn button{min-height:44px;font-size:25px!important}#home .mn button:nth-child(n+2){margin-top:-8px}}
 #ear{position:fixed;z-index:43;left:14px;bottom:calc(98px + env(safe-area-inset-bottom));width:48px;height:48px;padding:9px;border:0;background:none;color:var(--now,var(--cR,#E5341F));display:none;align-items:center;gap:6px;direction:ltr;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #ear svg{display:block;width:30px;height:30px;flex:none}#ear span{display:none;direction:rtl;font:400 27px/1 Ido;white-space:nowrap;rotate:-2deg}#ear.ask{width:auto}#ear.ask span{display:block}#ear .k{fill:currentColor}#ear .w,#ear .x{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}#ear .x,#ear.off .w{display:none}#ear.off .x{display:block}#ear .w{opacity:.35}#ear.sing .w{opacity:1;animation:sing .7s ease-in-out infinite alternate}@keyframes sing{to{opacity:.45}}
-html.gl body:is([data-w="2"],[data-w="3"],[data-w="4"],[data-w="5"]):not(.hm) #ear{display:flex}.mv #ear{opacity:.3}
+html.gl body:is([data-w="2"],[data-w="3"],[data-w="4"],[data-w="5"],[data-w="9"]):not(.hm) #ear{display:flex}.mv #ear{opacity:.3}
 @media(max-height:620px){#ear{bottom:86px;height:34px;padding:3px 9px}#ear svg{width:26px;height:26px}#ear span{font-size:20px}}
 @media(prefers-reduced-motion:reduce){#ear.sing .w{animation:none}}
 #dial{position:fixed;z-index:42;left:0;right:0;bottom:0;width:100%;height:calc(88px + env(safe-area-inset-bottom));touch-action:none;cursor:ew-resize}
@@ -206,7 +206,7 @@ body:has(#home.one:not(.off)) #tkt{top:calc(60px + env(safe-area-inset-top))}
 html:not(.gl) #sig,html:not(.gl) #tkt,html:not(.gl) #dial,html.nogl #home{display:none!important}html.nogl body{--fg:var(--cR,#E5341F)!important;background:var(--cY,#F4C21B)!important;color:var(--cR,#E5341F)}
 #tabs,#chev,#rowL,#rowR,#dots,#buy,#hint{display:none!important}
 #home .mn,#home .o{opacity:var(--o,1)}#home .x{top:calc(9px + env(safe-area-inset-top))!important}
-body[data-w="1"]{--fg:var(--k1,var(--cY,#F4C21B))}body[data-w="2"]{--fg:var(--k2,var(--cP,#F59BBE))}body[data-w="3"]{--fg:var(--k3,var(--cR,#E5341F))}body[data-w="4"]{--fg:var(--k4,var(--cL,#FFB6CE))}body[data-w="5"]{--fg:var(--k5,var(--cY,#F4C21B))}body[data-w="6"]{--fg:var(--k6,var(--cP,#F59BBE))}body[data-w="8"]{--fg:var(--k8,var(--cR,#E5341F))}
+body[data-w="1"]{--fg:var(--k1,var(--cY,#F4C21B))}body[data-w="2"]{--fg:var(--k2,var(--cP,#F59BBE))}body[data-w="3"]{--fg:var(--k3,var(--cR,#E5341F))}body[data-w="4"]{--fg:var(--k4,var(--cL,#FFB6CE))}body[data-w="5"]{--fg:var(--k5,var(--cY,#F4C21B))}body[data-w="6"]{--fg:var(--k6,var(--cP,#F59BBE))}body[data-w="9"]{--fg:var(--k9,var(--cB,#2B4BE0))}body[data-w="8"]{--fg:var(--k8,var(--cR,#E5341F))}
 </style>
 </head>
 <body data-w="0">
@@ -319,6 +319,7 @@ void main(){float fy=u.y*${NS}.,i0=min(floor(fy),${NS-1}.),fr=fy-i0;int i=int(i0
   <p>בדיוק בזמן<br>יום חמישי 4.2 · גריי תל אביב · דלתות 21:00</p>
   <a class="m" href="https://grayclub.co.il/event/397/23118/">לרכישת כרטיסים</a>
   <a href="https://nasich-mechol.netlify.app/">נסיך מחול · לשיר המלא</a>
+  <a href="https://open.spotify.com/track/41WVbJeruPuVAAZJQGE3SD">אבנים בשיניים · להאזנה</a>
   <a href="https://open.spotify.com/track/7LnzEMDhIwsJ0EfWWX3l00">מפוררת · להאזנה</a>
   <a href="https://open.spotify.com/track/4eDkDCoBi9nz78rxZWFLeX">לך לישון / איפה היית · להאזנה</a>
   <a href="https://open.spotify.com/track/1Mntz12ChWq53ix2F9xIZA">משתגע · להאזנה</a>
@@ -331,7 +332,7 @@ void main(){float fy=u.y*${NS}.,i0=min(floor(fy),${NS-1}.),fr=fy-i0;int i=int(i0
 <nav id="tabs" aria-label="תחנות"><div><button type="button" class="home">עידו ברטל</button><button type="button">המופע</button><button type="button">מוזיקה</button><button type="button">הזמנות</button><button type="button">משחק ומסחרי</button><i id="tabU"></i></div></nav>
 <button id="rowR" class="nb" type="button" aria-label="השיר הקודם" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 <button id="rowL" class="nb" type="button" aria-label="השיר הבא" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-<nav id="dots" aria-label="שירים"><button type="button" aria-label="נסיך מחול"></button><button type="button" aria-label="מפוררת"></button><button type="button" aria-label="לך לישון / איפה היית"></button><button type="button" aria-label="משתגע"></button></nav>
+<nav id="dots" aria-label="שירים"><button type="button" aria-label="נסיך מחול"></button><button type="button" aria-label="אבנים בשיניים"></button><button type="button" aria-label="מפוררת"></button><button type="button" aria-label="לך לישון / איפה היית"></button><button type="button" aria-label="משתגע"></button></nav>
 <button id="chev" class="nb" type="button" aria-label="לתחנה הבאה" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button>
 <i id="hint" aria-hidden="true"></i>
 <a id="zCall6" class="hz" data-ws="6" href="tel:*2033" draggable="false">המופע של המאשאפס · הזמנת מופע להקה · חיוג *2033</a>
@@ -353,7 +354,7 @@ void main(){float fy=u.y*${NS}.,i0=min(floor(fy),${NS-1}.),fr=fy-i0;int i=int(i0
 <script>
 (()=>{'use strict';
 const Q=new URLSearchParams(location.search);
-const SHOT=Q.has('shot')?Math.max(0,Math.min(8,+Q.get('shot')||0)):-1, FX=Q.get('fx')||'', SHOT_T=parseFloat(Q.get('t')||'0')||0;
+const SHOT=Q.has('shot')?Math.max(0,Math.min(9,+Q.get('shot')||0)):-1, FX=Q.get('fx')||'', SHOT_T=parseFloat(Q.get('t')||'0')||0;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const errEl=document.getElementById('err');
 let broken=false;
@@ -634,6 +635,21 @@ void main(){
  o=vec4(finish(col,uv,0.),1.);
 }`;
 
+/* world 9 : a dark departure hall; the finger is a light that passes over it */
+const F9=HEAD+`
+uniform sampler2D uImg,uText;uniform vec2 uMapS,uMapO;uniform vec3 uBg,uTouch;
+void main(){
+ float asp=uRes.x/uRes.y;vec2 uv=vUv;float cm=cardM(uv);
+ vec3 c=texture(uImg,clamp(uv*uMapS+uMapO,0.,1.)).rgb;
+ if(uTouch.z>.003){
+  vec2 tv=(uv-uTouch.xy)*vec2(asp,1.)/(2.*uCard.w);float d=dot(tv,tv),g=uTouch.z*(exp(-d*16.)+.35*exp(-d*3.));
+  c=1.-(1.-c)*(1.-min(1.,g)*(1.-pow(1.-min(c,vec3(.98)),vec3(2.4)))*.9);c+=c*vec3(1.,.8,.5)*g*.5;
+ }
+ vec3 col=mix(fieldS(uv,uv),c,cm);
+ vec4 t=texture(uText,uv);col=col*(1.-t.a)+t.rgb;
+ o=vec4(finish(col,uv,0.),1.);
+}`;
+
 /* world 6 : the company show. below the photo the stage screen continues as a wall of light points; the names run on it like credits and the finger stirs them */
 const F6=HEAD+SIMR+`
 uniform sampler2D uImg,uText,uNames;uniform vec2 uMapS,uMapO;uniform vec3 uBg;uniform vec4 uReg;uniform float uCell;
@@ -848,10 +864,10 @@ function rdy(P){if(P.st===2)return P;pstart(P);P.st=2;const p=P.p,name=P.name;
  P.vs=P.fs=null;
  if(broken&&booted){document.documentElement.classList.remove('gl');document.documentElement.classList.add('nogl')} // a world that fails later falls to the plain page, as at boot
  return P}
-const P0=prog(VS,Q.has('break')?F0+'}':F0,'w0'),P1=prog(VS,F1,'w1'),P2=prog(VS,F2,'w2'),P3=prog(VS,F3,'w3'),P4=prog(VS,F4,'w4'),P5=prog(VS,F5,'w5'),P6=prog(VS,F6,'w6'),P7=prog(VS,F7,'w7'),P8=prog(VS,F8,'w8'),PC=prog(VS,FC,'comp'),PS=prog(VS,FS,'sim'),PP=prog(PVS,PFS,'pts');
+const P0=prog(VS,Q.has('break')?F0+'}':F0,'w0'),P1=prog(VS,F1,'w1'),P2=prog(VS,F2,'w2'),P3=prog(VS,F3,'w3'),P4=prog(VS,F4,'w4'),P5=prog(VS,F5,'w5'),P6=prog(VS,F6,'w6'),P7=prog(VS,F7,'w7'),P8=prog(VS,F8,'w8'),P9=prog(VS,F9,'w9'),PC=prog(VS,FC,'comp'),PS=prog(VS,FS,'sim'),PP=prog(PVS,PFS,'pts');
 const PSC=prog(VS,FSC,'sc');
-const PW=[P0,P1,PSC,P3,P4,P5,P6,P7,P8];PW.forEach((P,i)=>{P.wi=i});
-const LAZY=SHOT<0?[P1,PC,PSC,PS,P3,P4,P5,P6,P8]:[]; // built one by one after the first frames, nearest first
+const PW=[P0,P1,PSC,P3,P4,P5,P6,P7,P8,P9];PW.forEach((P,i)=>{P.wi=i});
+const LAZY=SHOT<0?[P1,PC,PSC,PS,P9,P3,P4,P5,P6,P8]:[]; // built one by one after the first frames, nearest first
 
 const tri=gl.createVertexArray();gl.bindVertexArray(tri);
 {const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
@@ -888,7 +904,7 @@ function simPair(w,h){let a=simTarget(w,h);if(!a&&FLOAT_OK){FLOAT_OK=false;a=sim
 
 /* ---------------------------------------------------------------- state */
 let W=1,H=1,DPR=1,RS=1,CW=1,CH=1,ASP=1,U=1;
-let IM={},TXT=[null,null,null,null,null,null,null,null,null],NM=null,AT=null,fbA=null,fbB=null,sand=null,crum=null;
+let IM={},TXT=[null,null,null,null,null,null,null,null,null,null],NM=null,AT=null,fbA=null,fbB=null,sand=null,crum=null;
 let cur=SHOT>=0?SHOT:0;
 const T={on:false,to:-1,p:0,v:0,dir:[0,-1],target:0,drag:false,finger:[.5,.9],hint:-1,f0:0,p0:0};
 const LY={};           // layouts in css px
@@ -898,7 +914,7 @@ const w1={touch:[.5,.4,0],down:false,beams:[],tear:{edge:.86,edgeT:.86,gap:.006,
 const w2={seg:null,lev:0,levT:0,modes:[1,2,2,3],mix:0,mixT:0,nextMode:0,env:null,shed:0};
 const w3={seg:null};
 const w4={lid:0,touch:[.5,.5,0],rel:-9,relLid:0,was:false,out:0};
-const w5={touch:[.5,.4,0],sp:0};
+const w5={touch:[.5,.4,0],sp:0},w9={touch:[.5,.4,0]};
 const w6={seg:null,scroll:0};
 /* the bowl: everyone they have already played for, a ball each. drawn in 2d into the texture that used to hold the wall of names; the finger stirs them */
 const LOGO=new Image();LOGO.onload=()=>{LOGO.ok=true;BOWL.wrap=null;BOWL.rest=0;BOWL.drawn=false;wake()};LOGO.src='radio/logos.webp';
@@ -979,7 +995,7 @@ const w7={touch:[.5,.3,0]};
 const w8={rip:new Float32Array(16),ri:0,b:[],rp:1,pt:2.4,pw:1,pv:0};
 /* the route. texts and order are v3's */
 const ORDER=[0,1,2,6,8],SNAME_OLD=['עידו ברטל','המופע','המוזיקה','הזמנת מופע להקה','משחק ומסחרי'];
-const isRec=w=>w>=2&&w<=5,stOf=w=>isRec(w)?2:ORDER.indexOf(w);let lastRec=2,menuOpen=false,menuA=0,booted=false;
+const MUS=[2,9,3,4,5],mi=w=>MUS.indexOf(w),isRec=w=>mi(w)>=0,stOf=w=>isRec(w)?2:ORDER.indexOf(w);let lastRec=2,menuOpen=false,menuA=0,booted=false;
 const worldOf=i=>ORDER[i]===2?lastRec:ORDER[i];
 const COMPANIES=['Microsoft','IBM','H&M','Amdocs','Elbit','SodaStream','Radware','Yotpo','Waves','SciPlay','Bank Hapoalim','Migdal','Egged','Minrav','Future Electronics','TOP Group','קמ״ג'];
 const BRANDS=[['Sprite','sprite','sprite.svg'],['Wok to Walk','woktowalk','woktowalk.svg'],['Mitsubishi','mitsubishi','mitsubishi.svg'],['Beyerdynamic','beyerdynamic','beyerdynamic.svg'],['Alpro','alpro','alpro.png'],
@@ -1041,6 +1057,7 @@ const ls=(k,v)=>{try{if(v!==undefined)localStorage.setItem(k,v);return localStor
 let fresh=!ls('lm_seen')&&SHOT<0,sandSeen=!!ls('lm_sand')||SHOT>=0;
 const REC=[{},{},{name:'נסיך מחול'},{name:'מפוררת',sub:'הסינגל הראשון מהאלבום',href:'https://open.spotify.com/track/7LnzEMDhIwsJ0EfWWX3l00',img:'mef'},
  {name:'לך לישון',sub:'מאשאפ',href:'https://open.spotify.com/track/4eDkDCoBi9nz78rxZWFLeX',img:'lech'},{name:'משתגע',sub:'',href:'https://open.spotify.com/track/1Mntz12ChWq53ix2F9xIZA',img:'mish'}];
+REC[9]={name:'אבנים בשיניים',sub:'',href:'https://open.spotify.com/track/41WVbJeruPuVAAZJQGE3SD',img:'avn'};
 const ptr={down:false,id:-1,x:0,y:0,sx:0,sy:0,st:0,mode:'',lx:0,ly:0,lt:0,vx:0,vy:0,moved:false};
 
 /* live.jpg : the brightest points of the photo (image uv) -> where beams grow from */
@@ -1089,13 +1106,13 @@ const PAL=[null,
  {base:'#24212c',ink:'#f8f5f0',acc:'#f8f5f0',ls:.34,gl:'#24212c8c',gb:'#ffffff2e',bb:'#f8f5f0',bf:'#24212c'}][PALN];
 const LILAC='#c4adff',PEACH='#ffb29b',PINK='#ff94bd',BUTTER='#ffe58c';
 /* per world: [light above, light below] */
-const LIGHTS2={0:[LILAC,PEACH],1:[PEACH,BUTTER],2:[BUTTER,PEACH],3:[BUTTER,PINK],4:[PINK,LILAC],5:[LILAC,PEACH],6:[PINK,LILAC],7:[LILAC,BUTTER],8:[BUTTER,PINK]};
+const LIGHTS2={0:[LILAC,PEACH],1:[PEACH,BUTTER],2:[BUTTER,PEACH],3:[BUTTER,PINK],4:[PINK,LILAC],5:[LILAC,PEACH],6:[PINK,LILAC],7:[LILAC,BUTTER],8:[BUTTER,PINK],9:[PINK,LILAC]};
 // one pair of lights for the whole site (it read as six colour schemes when every station had its own); ?turn=1 brings the turning pairs back, ?ls= sets the strength
 for(const k in LIGHTS2)LIGHTS2[k]=['#fbf9f5','#ffe6c4']; // the room has one light
 if(Q.has('ls'))PAL.ls=+Q.get('ls');
 const GL3={base:hx(PAL.base),ink:hx(PAL.ink),acc:hx(PAL.acc)};for(const k in LIGHTS2)GL3[k]=LIGHTS2[k].map(hx);
 /* two grounds for the whole site, the same as the home's: blue for the music and the shows, pink for the campaigns */
-const INKP=hx('#FBC4D9'),WALL={},WCOL=Object.assign({0:CLR.Y,1:CLR.G,2:CLR.B,3:CLR.Y,4:CLR.R,5:CLR.G,6:CLR.B,7:CLR.B,8:CLR.P},CLR.g),WINK=Object.assign({0:CLR.R,1:CLR.Y,2:CLR.P,3:CLR.R,4:CLR.L,5:CLR.Y,6:CLR.P,7:CLR.P,8:CLR.R},CLR.k),WI3={};for(const k in WCOL){WALL[k]=hx(WCOL[k]);WI3[k]=hx(WINK[k])}const INKS=WINK;let INKC=PAL.ink;const ACCINK=PAL.base;
+const INKP=hx('#FBC4D9'),WALL={},WCOL=Object.assign({0:CLR.Y,1:CLR.G,2:CLR.B,3:CLR.Y,4:CLR.R,5:CLR.G,6:CLR.B,7:CLR.B,8:CLR.P,9:CLR.P},CLR.g),WINK=Object.assign({0:CLR.R,1:CLR.Y,2:CLR.P,3:CLR.R,4:CLR.L,5:CLR.Y,6:CLR.P,7:CLR.P,8:CLR.R,9:CLR.B},CLR.k),WI3={};for(const k in WCOL){WALL[k]=hx(WCOL[k]);WI3[k]=hx(WINK[k])}const INKS=WINK;let INKC=PAL.ink;const ACCINK=PAL.base;
 {const st=document.documentElement.style;st.setProperty('--base',PAL.base);st.setProperty('--fg',PAL.ink);st.setProperty('--gl',PAL.gl);st.setProperty('--gb',PAL.gb);st.setProperty('--bb',PAL.bb);st.setProperty('--bf',PAL.bf);
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=PAL.base}
 /* type scale (px at a 393 wide phone): the name, a station's title, an action, a line of detail */
@@ -1142,9 +1159,9 @@ function texts(){
   LY.full={x:W/2-lw/2-50*u,y:ly-as*1.1,w:lw+100*u,h:as*1.5};
  });}
  zone('zPlay',LY.play.x,LY.play.y,LY.play.w,LY.play.h);zone('zFull',LY.full.x,LY.full.y,LY.full.w,LY.full.h);
- // the three covers: the cover, the row of dots, one action
+ // the covers: the cover, the row of dots, one action
  const cb=LY.cover.y+LY.cover.s;LY.listen={};
- for(let n=3;n<=5;n++)drawText(n,c=>{
+ for(const n of MUS.slice(1))drawText(n,c=>{
   c.fillStyle=INKC;const ly=cb+52+54*u,as=TS.act*u;
   c.font='700 '+as+'px Kar';const lw=c.measureText('להאזנה').width;c.fillText('להאזנה',W/2+as*.3,ly);arrow(c,W/2-lw/2-as*.34,ly-as*.33,as*.52,-1);
   LY.listen[n]={x:W/2-lw/2-50*u,y:ly-as*1.1,w:lw+100*u,h:as*1.5};
@@ -1203,7 +1220,7 @@ function layout(){{ // everything that follows the fonts and the screen size; th
    const C=LY.card={};
    {const h0=Math.max(120,Math.min(cw*1.4,low-top-cw*.17));C[0]={x:cx,y:top+Math.round(.4*Math.max(0,low-top-cw*.17-h0)),w:cw,h:h0}}IM.m0=cardMap(IM.portrait,C[0],.58,.5);
    {const un=(212+300/2.42)*U,lo=H-72,h=Math.max(100,Math.min(cw/(IM.live.w/IM.live.h),lo-top-un));C[1]={x:cx,y:top+Math.round(.5*Math.max(0,lo-top-h-un)),w:cw,h}};IM.m1=cardMap(IM.live,C[1],.585,.3);
-   {const cs=Math.max(100,Math.min(cw,low-top-56-60*U)),cy=yo(cs,56+60*U);LY.cover={x:(W-cs)/2,y:cy,s:cs};C[3]=C[4]=C[5]={x:(W-cs)/2,y:cy,w:cs,h:cs};IM.mc={S:[W/cs,H/cs],O:[-LY.cover.x/cs,-cy/cs]}}
+   {const cs=Math.max(100,Math.min(cw,low-top-56-60*U)),cy=yo(cs,56+60*U);LY.cover={x:(W-cs)/2,y:cy,s:cs};C[3]=C[4]=C[5]=C[9]={x:(W-cs)/2,y:cy,w:cs,h:cs};IM.mc={S:[W/cs,H/cs],O:[-LY.cover.x/cs,-cy/cs]}}
    C[6]=R(Math.max(90,Math.min(cw/(IM.corp.w/IM.corp.h),low-top-292*U)),1e4);IM.m6=cardMap(IM.corp,C[6],.56,.4);
    C[7]=R(Math.max(100,Math.min(cw*1.2,low-top-158*U)),158*U);IM.m7=cardMap(IM.portrait,C[7],.43,.12)}
   texts();texts2();navMeasure();if(booted)setWorld(cur,true)}
@@ -1331,7 +1348,7 @@ function prepaint(){for(const w of[cur,neigh('v',1),neigh('v',-1),neigh('h',1),n
 function drawWorld(i,fb,warm){
  if(!warm)paintText(i);
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb?fb.f:null);gl.viewport(0,0,CW,CH);gl.disable(gl.BLEND);
- if(i>=6){drawWorldB(i);return}
+ if(i>=6&&i!==9){drawWorldB(i);return}
  if(i===0){const P=P0,m=IM.m0;common(P);bindT(0,IM.portrait.t,P.u.uImg);bindT(1,TXT[0]||BLANK,P.u.uText);
   gl.uniform2f(P.u.uMapS,m.S[0],m.S[1]);gl.uniform2f(P.u.uMapO,m.O[0],m.O[1]);
   gl.uniform2f(P.u.uPar,w0.par[0],w0.par[1]);gl.uniform2f(P.u.uLight,w0.light[0],w0.light[1]);gl.uniform4fv(P.u.uRip,w0.rip);
@@ -1348,10 +1365,11 @@ function drawWorld(i,fb,warm){
  else if(i===2){const P=PSC,r=LY.sc;common(P);bindT(0,SND.upload(),P.u.uSand);bindT(1,TXT[2]||BLANK,P.u.uText);bindT(2,(IM.sand||IM.page).t,P.u.uPho);
   gl.uniform4f(P.u.uSc,r.x/W,r.y/H,r.w/W,r.h/H);gl.uniform3f(P.u.uGs,SND.GW,SND.GH,SND.MX);gl.uniform4fv(P.u.uPk,SND.pk);gl.uniform4fv(P.u.uTl,SND.tl);
   gl.uniform1f(P.u.uLod,Math.max(0,Math.log2(SND.PW/(LY.sp.w/W*CW))-.75));/* a little sharper than the usual step down: averaged grains look like paste */gl.drawArrays(gl.TRIANGLES,0,3)}
- else{const P=i===3?P3:i===4?P4:P5,m=IM.mc,im=IM[REC[i].img];common(P);bindT(1,TXT[i]||BLANK,P.u.uText);bindT(2,im.t,P.u.uImg);
+ else{const P=i===3?P3:i===4?P4:i===9?P9:P5,m=IM.mc,im=IM[REC[i].img];common(P);bindT(1,TXT[i]||BLANK,P.u.uText);bindT(2,im.t,P.u.uImg);
   gl.uniform2f(P.u.uMapS,m.S[0],m.S[1]);gl.uniform2f(P.u.uMapO,m.O[0],m.O[1]);gl.uniform3f(P.u.uBg,im.bg[0],im.bg[1],im.bg[2]);
   if(i===3){bindT(0,crum.a.t,P.u.uSim);gl.uniform1f(P.u.uEnc,FLOAT_OK?0:1);gl.uniform1f(P.u.uFlat,crumFlat()?1:0);gl.uniform1f(P.u.uCells,Math.max(10,Math.round(13*Math.max(1,ASP/.6))))}
   else if(i===4){gl.uniform1f(P.u.uLid,w4.out);gl.uniform3f(P.u.uTouch,w4.touch[0],w4.touch[1],w4.touch[2])}
+  else if(i===9)gl.uniform3f(P.u.uTouch,w9.touch[0],w9.touch[1],w9.touch[2]);
   else gl.uniform3f(P.u.uTouch,w5.touch[0],w5.touch[1],w5.touch[2]*(RM?.3:1));
   gl.drawArrays(gl.TRIANGLES,0,3)}
 }
@@ -1382,14 +1400,14 @@ function chrome(n){
  placeRow(n);
  document.body.classList.toggle('crec',isRec(n));document.body.classList.toggle('tkt',n===1);
  $('chev').hidden=stOf(n)>=ORDER.length-1;
- $('rowL').hidden=!(isRec(n)&&n<5);$('rowR').hidden=!(isRec(n)&&n>2)}
+ $('rowL').hidden=!(isRec(n)&&mi(n)<MUS.length-1);$('rowR').hidden=!(mi(n)>0)}
 function setWorld(n,quiet){
  if(n!==8&&PL.i>=0)plReset();
  if(isRec(cur)&&!isRec(n)&&playing)stopAudio();
  const moved=booted&&n!==cur;
  cur=n;if(isRec(n))lastRec=n;document.body.dataset.w=n;
  chrome(n);
- document.body.classList.toggle('rec',isRec(n));document.body.classList.toggle('cov',n>=3&&n<=5);
+ document.body.classList.toggle('rec',isRec(n));document.body.classList.toggle('cov',mi(n)>0);
  if(!HZ||!booted)HZ=[...document.querySelectorAll('.hz[data-ws]')];for(const e of HZ)e.style.display=+e.dataset.ws===n?'block':'none';
  placeNav();
  if(moved&&fresh){fresh=false;ls('lm_seen','1')}
@@ -1401,20 +1419,20 @@ function setWorld(n,quiet){
  if(n===0&&!quiet)ripple(.5,.34,.8)}
 function setMenu(o){}
 /* the strip's underline and the record dots follow the travel itself, every frame */
-const NAV={m:[],x:-1,w:-1,on:-1,da:[0,0,0,0],cw:0};let tabEls=null,dotEls=null,tabU=null,tabBox=null,HZ=null,pend=null;
+const NAV={m:[],x:-1,w:-1,on:-1,da:[0,0,0,0,0],cw:0};let tabEls=null,dotEls=null,tabU=null,tabBox=null,HZ=null,pend=null;
 function navMeasure(){if(!tabEls){tabEls=[...document.querySelectorAll('#tabs button')];dotEls=[...document.querySelectorAll('#dots button')];tabU=$('tabU');tabBox=$('tabs').firstElementChild}
  tabEls.forEach((b,i)=>NAV.m[i]=[b.offsetLeft,b.offsetWidth]);NAV.cw=tabBox.clientWidth;NAV.x=-1}
 function navScroll(i,smooth){const m=NAV.m[i];if(!m)return;const l=m[0]-(NAV.cw-m[1])/2;try{tabBox.scrollTo({left:l,behavior:smooth?'smooth':'auto'})}catch(e){tabBox.scrollLeft=l}}
 function navDraw(){
  if(!tabEls||!NAV.m.length)return;
- let a=stOf(cur),b=a,f=0,ra=isRec(cur)?cur-2:-1,rb=ra,commit=false;
+ let a=stOf(cur),b=a,f=0,ra=mi(cur),rb=ra,commit=false;
  if(T.on&&T.hint<0&&T.to>=0){b=stOf(T.to);commit=!T.drag&&T.target===1;
-  f=T.drag||!commit?T.p:T.f0+(1-T.f0)*(1-Math.pow(1-Math.min(1,Math.max(0,(T.p-T.p0)/Math.max(1e-4,1-T.p0))),2.4));if(isRec(T.to))rb=T.to-2}
+  f=T.drag||!commit?T.p:T.f0+(1-T.f0)*(1-Math.pow(1-Math.min(1,Math.max(0,(T.p-T.p0)/Math.max(1e-4,1-T.p0))),2.4));if(isRec(T.to))rb=mi(T.to)}
  if(SHOT<0&&booted)chrome(T.on&&T.hint<0&&T.to>=0&&(T.drag?T.p>(CHR===T.to?.45:.55):T.target===1)?T.to:cur);
  const A=NAV.m[a],B=NAV.m[b],x=A[0]+9+(B[0]-A[0])*f,w=(a?A[1]-18:0)+((b?B[1]-18:0)-(a?A[1]-18:0))*f;
  if(Math.abs(x-NAV.x)>.05||Math.abs(w-NAV.w)>.05){tabU.style.transform='translate3d('+x.toFixed(2)+'px,0,0) scaleX('+(w/100).toFixed(4)+')';NAV.x=x;NAV.w=w}
  const on=commit||f>.5?b:a;if(on!==NAV.on){for(let i=0;i<tabEls.length;i++)tabEls[i].classList.toggle('on',i===on);NAV.on=on}
- for(let i=0;i<4;i++){const v=ra===rb?(i===ra?1:0):(i===ra?1-f:i===rb?f:0);if(Math.abs(v-NAV.da[i])>.004||(v===0||v===1)&&v!==NAV.da[i]){dotEls[i].style.setProperty('--a',v.toFixed(3));NAV.da[i]=v}}}
+ for(let i=0;i<MUS.length;i++){const v=ra===rb?(i===ra?1:0):(i===ra?1-f:i===rb?f:0);if(Math.abs(v-NAV.da[i])>.004||(v===0||v===1)&&v!==NAV.da[i]){dotEls[i].style.setProperty('--a',v.toFixed(3));NAV.da[i]=v}}}
 function placeRow(n){if(!LY.cover)return;if(n===undefined)n=CHR>=0?CHR:cur;const dt=n===2?LY.dots2:LY.cover.y+LY.cover.s+16,my=dt+11;const put=(e,off,v)=>{if(e.style.top===v)return;if(off){e.style.transition='none';e.style.top=v;void e.offsetWidth;e.style.transition=''}else e.style.top=v};
  put($('rowL'),$('rowL').hidden,my+'px');put($('rowR'),$('rowR').hidden,my+'px');
  put($('dots'),!document.body.classList.contains('crec'),dt+'px')}
@@ -1425,19 +1443,19 @@ function travel(i){if(!HOME.on&&cur===8&&i===4&&PL.i>=0&&PL.tg===1){plClose();re
 
 function neigh(axis,sign){ // 'v': sign +1 = next station ; 'h': sign +1 (finger moves right, RTL) = next record
  if(axis==='h'){if(cur===8&&PL.i>=0)return -1; // sideways: the next record inside the music row, otherwise the next station
-  if(isRec(cur)){if(sign>0&&cur<5)return cur+1;if(sign<0&&cur>2)return cur-1}
+  if(isRec(cur)){const m=MUS[mi(cur)+(sign>0?1:-1)];if(m!==undefined)return m}
   return neigh('v',sign>0?1:-1)}
  {const i=stOf(cur)+(sign>0?1:-1);return i<0||i>=ORDER.length?-1:worldOf(i)}
  if(sign>0)return cur===0?1:cur===1?2:-1;
  return cur===1?0:cur>=2?1:-1}
 function land(){T.on=false;if(T.target===1&&T.to>=0)setWorld(T.to);T.p=0;T.v=0;T.to=-1;
- if(pend!==null){const to=pend;pend=null;if(to!==cur){const h=isRec(to)&&isRec(cur);go(to,h?[to>cur?1:-1,0]:[0,stOf(to)>stOf(cur)?-1:1])}}}
+ if(pend!==null){const to=pend;pend=null;if(to!==cur){const h=isRec(to)&&isRec(cur);go(to,h?[mi(to)>mi(cur)?1:-1,0]:[0,stOf(to)>stOf(cur)?-1:1])}}}
 /* the home is not a station of the surface: going to it closes the strips, leaving it opens them on a station that is already there */
 /* ---- the radio. the whole site is one scale: every station has its place on it, and between two stations there is only noise. p is where the needle stands */
-const RST=[0,1,2,3,4,5,6,8],RNM=['עידו','ההופעה 4.2','נסיך מחול','מפוררת','לך לישון','משתגע','הזמנות','משחק ומסחרי'],RL=RST.length-1;
+const RST=[0,1,2,9,3,4,5,6,8],RNM=['עידו','ההופעה 4.2','נסיך מחול','אבנים בשיניים','מפוררת','לך לישון','משתגע','הזמנות','משחק ומסחרי'],RL=RST.length-1;
 /* ---- what it sounds like: between two stations an old transistor radio is searching, the marks tick quietly under it, and a song's page plays a few seconds of the song.
    it goes through the audio context, so the phone's silent switch silences it; a browser only lets it start after the first touch */
-const EAR=window.EAR={x:null,b:{},on:true,at:null,last:0,mark:null,lock:true,cur:null,n:0,am:null,sp:0,st:0,sv:0,ht:0,F:{2:'nas',3:'mef',4:'lech',5:'mish'},
+const EAR=window.EAR={x:null,b:{},on:true,at:null,last:0,mark:null,lock:true,cur:null,n:0,am:null,sp:0,st:0,sv:0,ht:0,F:{2:'nas',9:'avn',3:'mef',4:'lech',5:'mish'},
  load(k,f){return this.b[k]||(this.b[k]=fetch('radio/snd/'+f).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((y,n)=>this.x.decodeAudioData(a,y,n))).catch(()=>{delete this.b[k];return null}))},
  wake(){if(!this.x){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.x=new A();this.x.onstatechange=()=>{this.face();if(this.x.state==='running')this.arrive()};this.out=this.x.createGain();this.out.connect(this.x.destination);this.load('d','tick.wav').then(b=>this.dial=b);this.load('am','am.mp3').then(b=>b&&this.bed(b))}
   if(this.x.state!=='running'&&!document.hidden){const p=this.x.resume();if(p)p.catch(()=>{})}else this.face()},
@@ -1506,6 +1524,7 @@ function touchWorld(x,y,first){
  else if(cur===3){w3.seg=[ptr.lx/W,ptr.ly/H,ux,uy];wake(16)}
  else if(cur===4){w4.touch[0]=ux;w4.touch[1]=uy}
  else if(cur===5){w5.touch[0]=ux;w5.touch[1]=uy}
+ else if(cur===9){w9.touch[0]=ux;w9.touch[1]=uy}
  else if(cur===6)BOWL.poke(x,y,first)
  else if(cur===8){if(first){const i=w8.ri++%4;w8.rip[i*4]=ux;w8.rip[i*4+1]=uy;w8.rip[i*4+2]=now;w8.rip[i*4+3]=1}}
 }
@@ -1592,7 +1611,7 @@ addEventListener('keydown',e=>{const k=e.key;if(PL.i>=0&&PL.tg===1&&cur===8){if(
 $('chev').addEventListener('click',()=>go(neigh('v',1),[0,-1]));
 $('rowL').addEventListener('click',()=>{if(isRec(cur))go(neigh('h',1),[1,0],[.15,.8])});$('rowR').addEventListener('click',()=>{if(isRec(cur))go(neigh('h',-1),[-1,0],[.85,.8])});
 document.querySelectorAll('#tabs button').forEach((b,i)=>b.addEventListener('click',()=>travel(i)));
-document.querySelectorAll('#dots button').forEach((b,i)=>b.addEventListener('click',()=>{const to=i+2;if(isRec(cur)&&to!==cur)go(to,[to>cur?1:-1,0],[to>cur?.15:.85,.5])}));
+document.querySelectorAll('#dots button').forEach((b,i)=>b.addEventListener('click',()=>{const to=MUS[i],r=mi(to)>mi(cur);if(isRec(cur)&&to!==cur)go(to,[r?1:-1,0],[r?.15:.85,.5])}));
 BRANDS.forEach((B,i)=>{const a=document.createElement('a');a.className='hz';a.dataset.ws='8';a.href='v3/campaigns/?open='+B[1];a.draggable=false;a.textContent=(B[2]?B[0]+(B[3]?' · '+B[3]:''):B[3]+' '+B[0]);a.style.borderRadius='50%';a.style.left='0';a.style.top='0';document.body.appendChild(a);(w8.b[i]||(w8.b[i]={x:0,y:0,vx:0,vy:0})).el=a;a.addEventListener('click',e=>{e.preventDefault();plOpen(i)})});
 
 /* ---------------------------------------------------------------- the films of a campaign, inside the campaigns world */
@@ -1709,7 +1728,7 @@ function audioDrive(dt){
 let frames=0,tick=0,firstFrame=false,wakeUntil=1e9;
 function wake(s){PL.wk=performance.now()/1000+1.5;const t=performance.now()/1000+(s||6);if(t>wakeUntil||wakeUntil>1e8)wakeUntil=t}
 document.addEventListener('visibilitychange',()=>wake());addEventListener('pageshow',()=>wake());addEventListener('focus',()=>wake());
-const STATIC={0:1,3:1,4:1,5:1,7:1}; // these worlds are still at rest: nothing is drawn until something moves
+const STATIC={0:1,3:1,4:1,5:1,7:1,9:1}; // these worlds are still at rest: nothing is drawn until something moves
 const WARM=SHOT<0?[1,2,3,4,5,6,7,8,-1]:[];
 const SC={avg:16.7,mx:0,skip:30,bad:0,good:0,raiseAt:20,back:20,fixed:Q.has('rs'),tried:0,fails:0,from:1,base:0,chk:0,frozen:false,trial:0,base0:99};
 if(SC.fixed)RS=Math.max(.4,Math.min(1,+Q.get('rs')||1));
@@ -1759,6 +1778,8 @@ function update(dt){
   w5.sp=Math.max(w5.sp*Math.exp(-dt*5),sp);
   let tg=on?Math.min(1,.2+w5.sp):0;if(SHOT===5&&FX==='crazy'){tg=.85;w5.touch[0]=.5;w5.touch[1]=.22}
   w5.touch[2]+=(tg-w5.touch[2])*sm(on?14:24)}
+ // world 9 : the light comes up under the finger and goes out after it
+ {const on=ptr.down&&cur===9&&(ptr.mode==='pending'||ptr.mode==='matter')||(SHOT===9&&FX==='light');w9.touch[2]+=((on?1:0)-w9.touch[2])*sm(on?9:4)}
  // world 6 : credits roll; 7 : lens follows the finger; 8 : floating brands
  BOWL.run(dt);
  {const on=ptr.down&&cur===7&&!T.on&&(ptr.mode==='matter'||ptr.mode==='pending'&&performance.now()-ptr.st>150)&&!menuOpen||(SHOT===7&&FX==='lens');
@@ -1895,14 +1916,14 @@ async function atlas(){
   // far stations get a plain placeholder now and their real textures after the first frames
   const ph=a=>{const t=tex(gl.LINEAR);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(a));return{t,w:1,h:1,bg:[.05,.043,.04]}};
   const dark=ph([222,216,207,255]);AT=dark.t;
-  IM={portrait,live:{...dark,w:900,h:779,ph:1},ticket:{...ph([51,82,65,255]),ph:1},page:ph([0,0,0,0]),mef:dark,lech:dark,mish:dark,corp:{...dark,w:4,h:3}};
+  IM={portrait,live:{...dark,w:900,h:779,ph:1},ticket:{...ph([51,82,65,255]),ph:1},page:ph([0,0,0,0]),mef:dark,avn:dark,lech:dark,mish:dark,corp:{...dark,w:4,h:3}};
   const get=async([k,u2,pm])=>{try{IM[k]=await loadImg('v3/'+u2,pm,SHOT<0);wake();if(k==='corp'&&LY.card){LY.card[6].h=Math.max(90,Math.min(LY.card[6].w/(IM.corp.w/IM.corp.h),H-126-LY.top-(H<620?458:488)*U));IM.m6=cardMap(IM.corp,LY.card[6],.56,.4);texts2()}if(k==='live'&&LY.card)IM.m1=cardMap(IM.live,LY.card[1],.585,.3)}catch(e){console.warn(e)}};
   const near=Promise.all([['live','live.jpg'],['ticket','ticket_top.jpg']].map(get)); // the next station: asked for now, in place on a quiet frame
   const rest=async()=>{
    const deep=(+Q.get('s')||0)>=4||Q.has('open'); // a link straight to the campaigns gets its logos first
    const ss=loadSand();
    if(deep)try{await atlas()}catch(e){console.warn(e)}
-   for(const a of [['mef','mefureret.jpg'],['lech','lech_lishon.jpg'],['mish','mishtagea.jpg'],['corp','corp.jpg']])await get(a);
+   for(const a of [['avn','avanim.jpg'],['mef','mefureret.jpg'],['lech','lech_lishon.jpg'],['mish','mishtagea.jpg'],['corp','corp.jpg']])await get(a);
    if(!deep)try{await atlas()}catch(e){console.warn(e)}await ss};
   if(SHOT>=0){await Promise.all([hand(),near]);await rest()}
   resize();rdy(PW[cur]);
